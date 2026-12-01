@@ -2,6 +2,9 @@
 declare(strict_types=1);
 $private=dirname(__DIR__,2).'/private_data/control-cms';
 $audits=[];$p=$private.'/audits.json';if(is_file($p)){$v=json_decode((string)file_get_contents($p),true);if(is_array($v))$audits=$v;}
+header('Cache-Control: no-store, private, max-age=0');
+header('Pragma: no-cache');
+header('Referrer-Policy: no-referrer');
 $id=(string)($_GET['id']??'');$token=(string)($_GET['token']??'');$found=null;
 foreach($audits as $a)if(($a['id']??'')===$id){$found=$a;break;}
 if(!$found||!preg_match('/^[a-f0-9]{64}$/',$token)||!hash_equals((string)($found['access_token_hash']??''),hash('sha256',$token))){http_response_code(403);exit('Invalid or expired report access link. Use the recovery form on the audit page.');}
