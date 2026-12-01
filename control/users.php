@@ -97,7 +97,7 @@ $searchableUsers = array_reverse($users);
 </div>
 
 <section class="posts-panel user-list-panel">
-<div class="user-list-heading"><div><p class="eyebrow">ACCOUNT DIRECTORY</p><h2>Every registered account</h2></div><input type="search" id="user-search" placeholder="Search name or email..." aria-label="Search accounts"></div>
+<div class="user-list-heading"><div><p class="eyebrow">ACCOUNT DIRECTORY</p><h2>Every registered account</h2></div><input type="search" id="user-search" placeholder="Search name, User ID or email..." aria-label="Search accounts"></div>
 <p class="muted user-admin-intro">Open an account to edit its details. You can reset a password by setting a new one; existing passwords are never displayed. Suspended members cannot sign in.</p>
 <?php if (!$searchableUsers): ?>
 <div class="empty-state"><span class="empty-icon">♙</span><strong>No accounts yet</strong><p>Registered users and clients will appear here.</p></div>
@@ -112,7 +112,7 @@ $userMessages = count(array_filter($messages, static fn($m) => (string)($m['user
 $role = (string)($u['role'] ?? 'user');
 $status = (string)($u['status'] ?? 'active');
 ?>
-<details class="user-control-card" data-search="<?= h(strtolower((string)($u['name'] ?? '').' '.$email)) ?>">
+<details class="user-control-card" data-search="<?= h(strtolower((string)($u['name'] ?? '').' '.(string)($u['username'] ?? '').' '.$email)) ?>">
 <summary>
 <span class="user-avatar"><?= h(strtoupper(substr((string)($u['name'] ?? 'U'),0,1))) ?></span>
 <span class="user-summary-main"><strong><?= h((string)($u['name'] ?? 'Unnamed account')) ?></strong><small><?= h($email) ?></small></span>
@@ -121,6 +121,8 @@ $status = (string)($u['status'] ?? 'active');
 </summary>
 <div class="user-control-body">
 <div class="user-activity-row">
+<div><small>User ID</small><strong><?= h((string)($u['username'] ?? 'Not recorded')) ?></strong></div>
+<div><small>Registration country</small><strong><?= h((string)($u['registration_country'] ?? 'Not recorded')) ?><?= !empty($u['registration_country_code']) ? ' (' . h((string)$u['registration_country_code']) . ')' : '' ?></strong></div>
 <div><small>Joined</small><strong><?= h(substr((string)($u['created_at'] ?? 'Not recorded'),0,10)) ?></strong></div>
 <div><small>Audit requests</small><strong><?= $userAudits ?></strong></div>
 <div><small>Messages</small><strong><?= $userMessages ?></strong></div>
