@@ -2,4 +2,4 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/grabuild/public_html
-    - /bin/cp -R admin audit blog content control css img js index.html "$DEPLOYPATH"
+    - /bin/cp -R admin audit blog content control css img js "$DEPLOYPATH"
