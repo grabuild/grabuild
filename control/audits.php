@@ -34,14 +34,23 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    elseif($status==='report_ready'&&empty($audits[$index]['report_file']))$error='Upload the PDF report before setting the status to Report Ready.';
    else{
     $audits[$index]['status']=$status;$audits[$index]['admin_note']=$note;$audits[$index]['updated_at']=gmdate('c');
-    $emailSent=false;
+    $mailDetails=null;
     if($status==='report_ready'){
      $token=bin2hex(random_bytes(32));$audits[$index]['access_token_hash']=hash('sha256',$token);
-     $link='https://grabuild.com/audit/download.php?id='.rawurlencode($id).'&token='.$token;
-     $emailSent=@mail((string)$audits[$index]['email'],'Your Grabuild SEO Audit Report is Ready',"Hello ".(string)$audits[$index]['name'].",\n\nYour website audit report is ready.\nAudit ID: ".$id."\nDownload your PDF report using this secure link:\n".$link."\n\nGrabuild");
+     $link='https://grabuild.com/audit/download.php?id='.rawurlencode($id).'&token='.rawurlencode($token);
+     $mailDetails=[
+      'to'=>(string)$audits[$index]['email'],
+      'subject'=>'Your Grabuild SEO Audit Report is Ready',
+      'body'=>"Hello ".(string)$audits[$index]['name'].",\n\nYour website audit report is ready.\nAudit ID: ".$id."\nDownload your PDF report using this secure link:\n".$link."\n\nGrabuild"
+     ];
     }
-    if(write_json('audits.json',$audits))$notice=$status==='report_ready'?('Report saved. '.($emailSent?'A download link email was sent.':'Email delivery could not be confirmed; the customer can recover the access link from the audit page.')):'Audit record updated.';
-    else$error='Could not save the audit update.';
+    if(write_json('audits.json',$audits)){
+     if($mailDetails!==null){
+      $headers="From: Grabuild Audits <audits@grabuild.com>\r\nReply-To: support@grabuild.com\r\nContent-Type: text/plain; charset=UTF-8";
+      $emailSent=@mail($mailDetails['to'],$mailDetails['subject'],$mailDetails['body'],$headers);
+      $notice='Report saved. '.($emailSent?'A download link email was sent.':'Email delivery could not be confirmed; the customer can recover the access link from the audit page.');
+     } else $notice='Audit record updated.';
+    } else $error='Could not save the audit update. No report email was sent.';
    }
   }
  }
