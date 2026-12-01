@@ -36,19 +36,26 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
       $error='The audit system is temporarily busy. Please try again shortly.';
      } else {
       $seqPath=$private.'/audit_sequence.json';
-      $state=[];
+      $next=11750;
+      $sequenceValid=true;
       if(is_file($seqPath)) {
        $decoded=json_decode((string)file_get_contents($seqPath),true);
-       if(is_array($decoded)) $state=$decoded;
+       if(!is_array($decoded) || !isset($decoded['next']) || !is_numeric($decoded['next']) || (int)$decoded['next']<11750) {
+        $sequenceValid=false;
+       } else $next=(int)$decoded['next'];
       }
-      $next=max(11750,(int)($state['next']??11750));
-      $tmp=$private.'/audit_sequence_'.bin2hex(random_bytes(8)).'.tmp';
-      $saved=@file_put_contents($tmp,json_encode(['next'=>$next+1]),LOCK_EX);
-      if($saved===false || !@rename($tmp,$seqPath)) {
-       @unlink($tmp);
-       $error='Could not reserve an Audit ID. Please try again later.';
+      if(!$sequenceValid) {
+       $error='The Audit ID sequence needs administrator attention. Please contact support.';
        $next=null;
-      } else @chmod($seqPath,0600);
+      } else {
+       $tmp=$private.'/audit_sequence_'.bin2hex(random_bytes(8)).'.tmp';
+       $saved=@file_put_contents($tmp,json_encode(['next'=>$next+1]),LOCK_EX);
+       if($saved===false || !@rename($tmp,$seqPath)) {
+        @unlink($tmp);
+        $error='Could not reserve an Audit ID. Please try again later.';
+        $next=null;
+       } else @chmod($seqPath,0600);
+      }
       flock($lock,LOCK_UN); fclose($lock); @chmod($lockPath,0600);
      }
      if($next!==null) {
