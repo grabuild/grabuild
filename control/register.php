@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Create Account | Grabuild</title><link rel="stylesheet" href="assets/style.css"></head>
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Create Account | Grabuild</title><link rel="stylesheet" href="assets/style.css?v=20261201"></head>
 <body class="auth-page"><main class="auth-card"><a class="brand" href="../">GRABUILD<span>.</span></a><p class="eyebrow">MEMBER ACCOUNT</p><h1>Create your account</h1><p class="muted">Register to access your Grabuild dashboard and account tools.</p>
 <?php if ($error): ?><div class="notice error"><?= h($error) ?></div><?php endif; ?>
 <form method="post" autocomplete="on"><input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>"><div class="hp-field" aria-hidden="true"><label>Leave this field empty</label><input name="website" tabindex="-1" autocomplete="off"></div>
