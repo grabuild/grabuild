@@ -112,7 +112,20 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
      $audits[]=$record;
      if(audit_write('audits.json',$audits)){
       $link='https://grabuild.com/audit/download.php?id='.rawurlencode($auditId).'&token='.rawurlencode($token);
-      $sent=audit_mail($email,'Your Grabuild Website Audit ID: '.$auditId,"Hello ".$name.",\n\nYour free website audit request has been received.\nAudit ID: ".$auditId."\nWebsite: ".$url."\nType: ".$type."\n\nKeep this secure report-access link for later: ".$link."\n\nStandard report target: within 72 hours. Free assistance target: within 6 hours where available.\n\nGrabuild");
+      require_once __DIR__ . '/../control/includes/email.php';
+      $typeLabel=['technical'=>'Technical SEO Audit','on-page'=>'On-Page SEO Audit','local'=>'Local SEO Audit'][$type]??$type;
+      $sent=grabuild_send_email(
+       $email,
+       'We Received Your SEO Audit Request | Grabuild',
+       $name,
+       'AUDIT REQUEST RECEIVED',
+       'We’ve received your request',
+       'Thank you for requesting a free website SEO review. Your request has been saved successfully. We’ll email you when your audit moves into review and again when your PDF report is ready.',
+       ['Audit ID'=>'#'.$auditId,'Website'=>$url,'Audit type'=>$typeLabel,'Status'=>'Received'],
+       'Visit the audit page',
+       'https://grabuild.com/audit/',
+       'Our standard report target is within 72 hours. Free assistance is subject to availability.'
+      );
       $notice='Your request has been saved. Your Audit ID is '.$auditId.'. '.($sent?'We have sent the details to your email.':'Email delivery could not be confirmed; please save your Audit ID and return to this page to recover access.');
       $_SESSION['last_audit_id']=$auditId;
      } else $error='We could not save your request. Please try again later.';
