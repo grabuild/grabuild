@@ -90,7 +90,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<titleAccountRecovery> </titleAccountRecovery>
 <title>Account Recovery | Grabuild</title>
 <link rel="stylesheet" href="assets/style.css?v=20261201">
 </head>
@@ -111,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label>Confirm new password</label><input type="password" name="confirm_password" minlength="8" maxlength="12" required autocomplete="new-password">
 <button type="submit">Reset password</button>
 </form>
-<?php elseif ($tokenFromUrl === '' || $notice !== ''): ?>
+<?php elseif ($resetUserIndex === null): ?>
 <form method="post">
 <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
 <label>Registered email address</label><input type="email" name="email" required autocomplete="email">
