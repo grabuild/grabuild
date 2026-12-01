@@ -26,7 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (filter_var($candidate, FILTER_VALIDATE_EMAIL)) $emails[$candidate] = true;
         }
         $emails = array_keys($emails);
-        if ($subject === '' || strlen($subject) > 180 || $body === '' || count($emails) < 1) $error = 'Enter a subject, message and at least one valid email address.';
+        $blocked = array_values(array_intersect($emails, array_keys($state['suppressions'])));
+        if ($blocked) $error = 'One or more recipients have unsubscribed and cannot be contacted through this tool.';
+        elseif ($subject === '' || strlen($subject) > 180 || $body === '' || count($emails) < 1) $error = 'Enter a subject, message and at least one valid email address.';
         elseif (count($emails) > 50) $error = 'For safety, each campaign is limited to 50 recipients.';
         else {
             $id = bin2hex(random_bytes(8));
