@@ -33,7 +33,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    if($uploadError)$error=$uploadError;
    elseif($status==='report_ready'&&empty($audits[$index]['report_file']))$error='Upload the PDF report before setting the status to Report Ready.';
    else{
-    $audits[$index]['status']=$status;$audits[$index]['admin_note']=$note;$audits[$index]['updated_at']=gmdate('c');
     $previousStatus=(string)($audits[$index]['status']??'received');
     $audits[$index]['status']=$status;$audits[$index]['admin_note']=$note;$audits[$index]['updated_at']=gmdate('c');
     $mailDetails=null;
