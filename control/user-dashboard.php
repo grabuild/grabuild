@@ -102,6 +102,7 @@ $firstName = trim(explode(' ', trim((string)($current['name'] ?? 'Member')))[0] 
   <nav aria-label="Member navigation">
     <a class="active" href="user-dashboard.php">Overview</a>
     <a href="#tools">My Tools</a>
+    <a href="bulk-email.php">Bulk Email</a>
     <a href="my-audits.php">My Audits</a>
     <a href="member-messages.php">Messages</a>
     <a href="../audit/">Request Audit</a>
@@ -142,13 +143,14 @@ $firstName = trim(explode(' ', trim((string)($current['name'] ?? 'Member')))[0] 
   <div class="md-section-head"><div><h2>Your tools</h2><p>Free and premium tools assigned to your account.</p></div><span class="md-tools-label">TOOLS LIBRARY</span></div>
   <div class="md-tools-panel">
     <div class="md-tools-head"><h3>Tools available to you</h3><span class="md-tools-label">PERSONAL ACCESS</span></div>
-    <div class="md-tools-empty"><div class="md-tools-empty-icon">✧</div><div><strong>Your tool collection is being prepared</strong><p>Tools will appear here as they are added and enabled for your account. Free and premium access will be clearly labelled.</p></div></div>
+    <a class="md-quick" href="bulk-email.php"><span class="md-quick-icon">✉</span><span><strong>Bulk Email</strong><small>5 starter email credits included</small></span></a>
   </div>
 </section>
 
 <section>
   <div class="md-section-head"><div><h2>Quick access</h2><p>Jump straight to the things you use most.</p></div></div>
   <div class="md-quick-grid">
+    <a class="md-quick" href="bulk-email.php"><span class="md-quick-icon">✉</span><span><strong>Bulk Email</strong><small>Create and manage email campaigns</small></span></a>
     <a class="md-quick" href="my-audits.php"><span class="md-quick-icon">⌕</span><span><strong>My Audits</strong><small>Track your website reviews</small></span></a>
     <a class="md-quick" href="member-messages.php"><span class="md-quick-icon">✉</span><span><strong>Messages</strong><small>Contact Grabuild support</small></span></a>
     <a class="md-quick" href="account.php"><span class="md-quick-icon">◉</span><span><strong>My Profile</strong><small>Manage your personal details</small></span></a>
