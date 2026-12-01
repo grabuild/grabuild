@@ -17,7 +17,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valid()) $error = 'Your session expired. Please reload and try again.';
     else {
         $action = (string)($_POST['action'] ?? '');
-        if ($action === 'delete') {
+        if ($action === 'delete_draft') {
+            $draftKey = trim((string)($_POST['draft_key'] ?? ''));
+            $autosavedDrafts = array_values(array_filter($autosavedDrafts, fn($d) => ($d['draft_key'] ?? '') !== $draftKey));
+            if (write_json('drafts.json', $autosavedDrafts)) $notice = 'Draft removed.';
+            else $error = 'Could not remove draft.';
+        } elseif ($action === 'delete') {
             $slug = clean_slug((string)($_POST['slug'] ?? ''));
             $posts = array_values(array_filter($posts, fn($p) => ($p['slug'] ?? '') !== $slug));
             if (write_json('posts.json', $posts)) $notice = 'Article deleted.';
@@ -105,9 +110,9 @@ $editTags=implode(', ',(array)($editing['tags']??[]));
 <label class="check-row"><input type="checkbox" name="published" value="1" <?=!empty($editing['published'])?'checked':''?>> Publish this article</label>
 <div class="editor-actions"><button type="submit"><?= $editing?'Save changes':'Save article'?></button><?php if($editing):?><a class="cancel-link" href="blog.php">Cancel editing</a><?php endif;?><span id="autosave-status" class="autosave-status">Draft auto-save is on</span></div></form></section>
 <section class="posts-panel"><div class="posts-heading"><div><p class="eyebrow">YOUR CONTENT</p><h2>All articles</h2></div><span class="admin-pill"><?= $publishedCount?> published</span></div>
-<div class="post-filter"><a href="#" class="active" data-filter="all">All articles (<?=count($posts)?>)</a><a href="#" data-filter="published">Published (<?=$publishedCount?>)</a><a href="#" data-filter="draft">Drafts (<?=$draftCount?>)</a></div>
+<div class="post-filter"><a href="#" class="active" data-filter="all">All articles (<?=$totalArticles?>)</a><a href="#" data-filter="published">Published (<?=$publishedCount?>)</a><a href="#" data-filter="draft">Drafts (<?=$draftCount?>)</a></div>
 <?php if(!$allEntries):?><div class="empty-state"><span class="empty-icon">✎</span><strong>No articles yet</strong><p>Create your first article using the editor.</p></div><?php else:?><div class="post-admin-list"><?php foreach($allEntries as $p):$isPub=!empty($p['published']);$isAuto=!empty($p['_autosaved']);?><article class="post-admin-item" data-state="<?=$isPub?'published':'draft'?>">
-<div class="post-admin-main"><?php if(!empty($p['featured_image'])):?><img class="post-thumb" src="<?=h((string)$p['featured_image'])?>" alt="<?=h((string)($p['featured_image_alt']??''))?>"><?php endif;?><div><strong><?=h((string)($p['title']??'Untitled'))?></strong><p><?=h((string)($p['slug']??''))?></p><span class="post-state <?=$isPub?'is-published':'is-draft'?>"><?=$isPub?'Published':'Draft'?></span></div></div>
+<div class="post-admin-main"><?php if(!empty($p['featured_image'])):?><img class="post-thumb" src="<?=h((string)$p['featured_image'])?>" alt="<?=h((string)($p['featured_image_alt']??''))?>"><?php endif;?><div><strong><?=h((string)($p['title']??'Untitled'))?></strong><p><?=h((string)($p['slug']??''))?></p><span class="post-state <?=$isPub?'is-published':'is-draft'?>"><?=$isPub?'Published':($isAuto?'Auto-saved draft':'Draft')?></span></div></div>
 <div class="post-actions"><a href="<?= $isAuto?'blog.php?edit_draft='.rawurlencode((string)$p['draft_key']):'blog.php?edit='.rawurlencode((string)$p['slug']) ?>">Edit</a><?php if($isPub):?><a href="/blog/post.html?slug=<?=rawurlencode((string)$p['slug'])?>" target="_blank" rel="noopener">View</a><?php endif;?><form method="post" onsubmit="return confirm('Delete this article permanently?')"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="slug" value="<?=h((string)$p['slug'])?>"><button type="submit"><?= $isAuto?'Remove draft':'Delete'?></button></form></div></article><?php endforeach;?></div><?php endif;?>
 <p class="hint">Use Edit beside any article to continue writing or update its details.</p></section></div><footer>Grabuild Control Panel · Article publishing</footer></main></div>
 <script>
