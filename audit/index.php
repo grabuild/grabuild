@@ -91,8 +91,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
      $links[]='Audit ID: '.$a['id'].' | Website: '.$a['website_url'].' | Status: '.$a['status'].' | Access: https://grabuild.com/audit/download.php?id='.rawurlencode((string)$a['id']).'&token='.$token;
     }
     unset($a);
-    if($links){audit_write('audits.json',$audits);$sent=audit_mail($email,'Your Grabuild audit details',"Your audit records:\n\n".implode("\n\n",$links)."\n\nKeep these links private.");}
-    $notice='If matching audit records exist, their details and secure access links have been sent to that email address.';
+    if($links){
+     if(audit_write('audits.json',$audits)){
+      $sent=audit_mail($email,'Your Grabuild audit details',"Your audit records:\n\n".implode("\n\n",$links)."\n\nKeep these links private.");
+     } else {
+      $links=[];
+      $error='We could not save the recovery request. Please try again later.';
+     }
+    }
+    if(!$error)$notice='If matching audit records exist, their details and secure access links have been sent to that email address.';
    }
   }
  }
