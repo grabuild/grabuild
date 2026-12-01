@@ -4,6 +4,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_admin();
 
 $posts = read_json('posts.json', []);
+$autosavedDrafts = read_json('drafts.json', []);
 $categories = read_json('categories.json', ['SEO Guides','Technical SEO','Local SEO','Business']);
 $categories = array_values(array_unique(array_filter(array_map('strval', $categories))));
 $notice = ''; $error = ''; $editing = null;
@@ -38,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 foreach($posts as $p) if(($p['slug']??'')===$slug && $slug!==$originalSlug){$error='That URL slug is already in use.';break;}
                 if($error===''){
                     $existing=null;
-                    foreach($posts as $p) if(($p['slug']??'')===$originalSlug || ($draftKey!==''&&($p['draft_key']??'')===$draftKey)) $existing=$p;
+                    foreach($posts as $p) if($originalSlug!=='' && ($p['slug']??'')===$originalSlug) $existing=$p;
                     $record=[
                         'slug'=>$slug,'draft_key'=>$draftKey,'title'=>$title,'excerpt'=>$excerpt,
                         'categories'=>$selectedCategories,'category'=>$selectedCategories[0]??'',
@@ -48,7 +49,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ];
                     if($existing) $posts=array_values(array_filter($posts,fn($p)=>($p['slug']??'')!==($existing['slug']??'')));
                     array_unshift($posts,$record);
-                    if(write_json('posts.json',$posts)){header('Location: blog.php?saved=1');exit;}
+                    if(write_json('posts.json',$posts)){
+                        $autosavedDrafts=array_values(array_filter($autosavedDrafts,fn($d)=>($d['draft_key']??'')!==$draftKey));
+                        write_json('drafts.json',$autosavedDrafts);
+                        header('Location: blog.php?saved=1');exit;
+                    }
                     $error='Could not save the article. Check private storage permissions.';
                 }
             }
@@ -56,9 +61,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 if(isset($_GET['edit'])){$requested=clean_slug((string)$_GET['edit']);foreach($posts as $p)if(($p['slug']??'')===$requested)$editing=$p;}
+if(isset($_GET['edit_draft'])){$requested=(string)$_GET['edit_draft'];foreach($autosavedDrafts as $d)if(($d['draft_key']??'')===$requested)$editing=$d;}
 if(isset($_GET['saved']))$notice='Article saved successfully.';
 $publishedCount=count(array_filter($posts,fn($p)=>!empty($p['published'])));
-$draftCount=count($posts)-$publishedCount; $csrf=csrf_token();
+$draftCount=(count($posts)-$publishedCount)+count($autosavedDrafts); $totalArticles=count($posts)+count($autosavedDrafts); $allEntries=array_merge($posts,array_map(function($d){$d['_autosaved']=true;return $d;},$autosavedDrafts)); $csrf=csrf_token();
 $editCategories=(array)($editing['categories']??(!empty($editing['category'])?[$editing['category']]:[]));
 $editTags=implode(', ',(array)($editing['tags']??[]));
 ?>
@@ -74,11 +80,11 @@ $editTags=implode(', ',(array)($editing['tags']??[]));
 <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><button class="logout" type="submit">Log out</button></form></aside>
 <main class="main-content"><header class="topbar"><div><p class="eyebrow">CONTENT WORKSPACE</p><h1>Blog Management</h1><p class="muted topbar-subtitle">Write, format, optimise and publish your articles.</p></div><a class="text-link" href="/blog/" target="_blank" rel="noopener">View public blog ↗</a></header>
 <?php if($notice):?><div class="notice"><?=h($notice)?></div><?php endif;?><?php if($error):?><div class="notice error"><?=h($error)?></div><?php endif;?>
-<div class="blog-stats"><div class="blog-stat"><span>Total articles</span><strong><?=count($posts)?></strong></div><div class="blog-stat"><span>Published</span><strong><?=$publishedCount?></strong></div><div class="blog-stat"><span>Drafts</span><strong><?=$draftCount?></strong></div></div>
+<div class="blog-stats"><div class="blog-stat"><span>Total articles</span><strong><?=$totalArticles?></strong></div><div class="blog-stat"><span>Published</span><strong><?=$publishedCount?></strong></div><div class="blog-stat"><span>Drafts</span><strong><?=$draftCount?></strong></div></div>
 <div class="blog-admin-layout"><section class="editor-panel">
 <div class="editor-heading"><div><p class="eyebrow"><?= $editing?'EDIT ARTICLE':'ARTICLE EDITOR'?></p><h2><?= $editing?'Edit your article':'Create a new article'?></h2></div><span class="editor-badge">Classic editor</span></div>
 <form method="post" id="article-form"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="save">
-<input type="hidden" name="original_slug" value="<?=h((string)($editing['slug']??''))?>"><input type="hidden" name="draft_key" id="draft-key" value="<?=h((string)($editing['draft_key']??''))?>">
+<input type="hidden" name="original_slug" value="<?=h((string)($editing['original_slug']??$editing['slug']??''))?>"><input type="hidden" name="draft_key" id="draft-key" value="<?=h((string)($editing['draft_key']??''))?>">
 <label for="post-title">Article title</label><input id="post-title" name="title" maxlength="180" required value="<?=h((string)($editing['title']??''))?>" placeholder="Write a clear, useful title">
 <div class="form-two-col"><div><label for="post-slug">URL slug</label><input id="post-slug" name="slug" required pattern="[a-zA-Z0-9-]+" value="<?=h((string)($editing['slug']??''))?>" placeholder="small-business-seo-guide"></div>
 <div><label>Categories</label><div class="category-tools"><button type="button" class="small-action" id="add-category">＋ Add category</button><span class="hint">Choose one or more</span></div></div></div>
@@ -100,9 +106,9 @@ $editTags=implode(', ',(array)($editing['tags']??[]));
 <div class="editor-actions"><button type="submit"><?= $editing?'Save changes':'Save article'?></button><?php if($editing):?><a class="cancel-link" href="blog.php">Cancel editing</a><?php endif;?><span id="autosave-status" class="autosave-status">Draft auto-save is on</span></div></form></section>
 <section class="posts-panel"><div class="posts-heading"><div><p class="eyebrow">YOUR CONTENT</p><h2>All articles</h2></div><span class="admin-pill"><?= $publishedCount?> published</span></div>
 <div class="post-filter"><a href="#" class="active" data-filter="all">All articles (<?=count($posts)?>)</a><a href="#" data-filter="published">Published (<?=$publishedCount?>)</a><a href="#" data-filter="draft">Drafts (<?=$draftCount?>)</a></div>
-<?php if(!$posts):?><div class="empty-state"><span class="empty-icon">✎</span><strong>No articles yet</strong><p>Create your first article using the editor.</p></div><?php else:?><div class="post-admin-list"><?php foreach($posts as $p):$isPub=!empty($p['published']);?><article class="post-admin-item" data-state="<?=$isPub?'published':'draft'?>">
+<?php if(!$allEntries):?><div class="empty-state"><span class="empty-icon">✎</span><strong>No articles yet</strong><p>Create your first article using the editor.</p></div><?php else:?><div class="post-admin-list"><?php foreach($allEntries as $p):$isPub=!empty($p['published']);$isAuto=!empty($p['_autosaved']);?><article class="post-admin-item" data-state="<?=$isPub?'published':'draft'?>">
 <div class="post-admin-main"><?php if(!empty($p['featured_image'])):?><img class="post-thumb" src="<?=h((string)$p['featured_image'])?>" alt="<?=h((string)($p['featured_image_alt']??''))?>"><?php endif;?><div><strong><?=h((string)($p['title']??'Untitled'))?></strong><p><?=h((string)($p['slug']??''))?></p><span class="post-state <?=$isPub?'is-published':'is-draft'?>"><?=$isPub?'Published':'Draft'?></span></div></div>
-<div class="post-actions"><a href="blog.php?edit=<?=rawurlencode((string)$p['slug'])?>">Edit</a><?php if($isPub):?><a href="/blog/post.html?slug=<?=rawurlencode((string)$p['slug'])?>" target="_blank" rel="noopener">View</a><?php endif;?><form method="post" onsubmit="return confirm('Delete this article permanently?')"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="slug" value="<?=h((string)$p['slug'])?>"><button type="submit">Delete</button></form></div></article><?php endforeach;?></div><?php endif;?>
+<div class="post-actions"><a href="<?= $isAuto?'blog.php?edit_draft='.rawurlencode((string)$p['draft_key']):'blog.php?edit='.rawurlencode((string)$p['slug']) ?>">Edit</a><?php if($isPub):?><a href="/blog/post.html?slug=<?=rawurlencode((string)$p['slug'])?>" target="_blank" rel="noopener">View</a><?php endif;?><form method="post" onsubmit="return confirm('Delete this article permanently?')"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="slug" value="<?=h((string)$p['slug'])?>"><button type="submit"><?= $isAuto?'Remove draft':'Delete'?></button></form></div></article><?php endforeach;?></div><?php endif;?>
 <p class="hint">Use Edit beside any article to continue writing or update its details.</p></section></div><footer>Grabuild Control Panel · Article publishing</footer></main></div>
 <script>
 (function(){
@@ -128,7 +134,7 @@ document.getElementById('edit-image-alt').addEventListener('click',()=>{if(!sele
 document.getElementById('post-title').addEventListener('input',e=>{const slug=document.getElementById('post-slug');if(!slug.dataset.touched){slug.value=e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');document.getElementById('slug-preview').textContent=slug.value||'your-article';}});
 document.getElementById('post-slug').addEventListener('input',e=>{e.target.dataset.touched='1';document.getElementById('slug-preview').textContent=e.target.value||'your-article';});
 editor.addEventListener('input',()=>{setDirty();updateCount();});document.querySelectorAll('input[name="categories[]"]').forEach(x=>x.addEventListener('change',setDirty));
-async function autoSave(){if(!dirty||saving)return;const title=document.getElementById('post-title').value.trim();const slug=document.getElementById('post-slug').value.trim()||(title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'draft-'+keyField.value.slice(0,12));const selected=[...document.querySelectorAll('input[name="categories[]"]:checked')].map(x=>x.value);const tags=document.getElementById('post-tags').value.split(',').map(x=>x.trim()).filter(Boolean);const payload={csrf,draft_key:keyField.value,title:title||'Untitled draft',slug,excerpt:document.getElementById('post-excerpt').value,body:editor.innerHTML,categories:selected,tags,featured_image:document.getElementById('featured-image').value,featured_image_alt:document.getElementById('featured-image-alt').value,seo_title:document.getElementById('seo-title').value,meta_description:document.getElementById('meta-description').value,canonical:document.getElementById('canonical-url').value};
+async function autoSave(){if(!dirty||saving)return;const title=document.getElementById('post-title').value.trim();const slug=document.getElementById('post-slug').value.trim()||(title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'draft-'+keyField.value.slice(0,12));const selected=[...document.querySelectorAll('input[name="categories[]"]:checked')].map(x=>x.value);const tags=document.getElementById('post-tags').value.split(',').map(x=>x.trim()).filter(Boolean);const payload={csrf,draft_key:keyField.value,original_slug:document.querySelector('[name=original_slug]').value,title:title||'Untitled draft',slug,excerpt:document.getElementById('post-excerpt').value,body:editor.innerHTML,categories:selected,tags,featured_image:document.getElementById('featured-image').value,featured_image_alt:document.getElementById('featured-image-alt').value,seo_title:document.getElementById('seo-title').value,meta_description:document.getElementById('meta-description').value,canonical:document.getElementById('canonical-url').value};
 const snapshot=JSON.stringify(payload);if(snapshot===lastSaved){dirty=false;return;}saving=true;const status=document.getElementById('autosave-status');status.textContent='Saving draft…';status.className='autosave-status saving';
 try{const r=await fetch('blog-autosave.php',{method:'POST',headers:{'Content-Type':'application/json'},body:snapshot,credentials:'same-origin'});const data=await r.json();if(!r.ok||!data.ok)throw new Error(data.error||'Auto-save failed');lastSaved=snapshot;dirty=false;status.textContent='Draft saved automatically';status.className='autosave-status saved';}catch(e){status.textContent='Auto-save failed · keep this page open and try again';status.className='autosave-status saving';}finally{saving=false;}}
 setInterval(autoSave,5000);
