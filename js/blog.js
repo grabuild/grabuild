@@ -20,7 +20,7 @@ async function getLegacyPosts(){
    if(!r.ok)return null;
    const parsed=parseFrontmatter(await r.text()),d=parsed.data;
    if(d.draft===true)return null;
-   return {slug:file.name.replace(/\\.md$/,""),title:d.title||file.name.replace(/\\.md$/,""),date:d.date||"",category:d.category||"SEO",excerpt:d.excerpt||"",image:d.featured_image||"",seoTitle:d.seo_title||"",description:d.meta_description||"",source:"legacy"};
+   return {slug:file.name.replace(/\\.md$/,""),title:d.title||file.name.replace(/\\.md$/,""),date:d.date||"",category:d.category||"SEO",excerpt:d.excerpt||"",image:d.featured_image||"",imageAlt:d.featured_image_alt||d.title||"",seoTitle:d.seo_title||"",description:d.meta_description||"",source:"legacy"};
   }))).filter(Boolean);
  }catch(e){return [];}
 }
@@ -59,7 +59,7 @@ async function renderArticle(){
  try{
   let d=null,body="";
   const cms=await fetch("/blog/article.php?slug="+encodeURIComponent(slug));
-  if(cms.ok){const article=await cms.json();d={title:article.title,date:article.date,category:article.category,excerpt:article.excerpt,featured_image:article.featured_image,seo_title:article.seo_title,meta_description:article.meta_description,canonical:article.canonical};body=article.body||"";}
+  if(cms.ok){const article=await cms.json();d={title:article.title,date:article.date,category:article.category,excerpt:article.excerpt,featured_image:article.featured_image,featured_image_alt:article.featured_image_alt,seo_title:article.seo_title,meta_description:article.meta_description,canonical:article.canonical};body=article.body||"";}
   else{
    const response=await fetch(LEGACY_RAW+"content/blog/"+encodeURIComponent(slug)+".md");
    if(!response.ok)throw new Error("Not found");
@@ -74,7 +74,7 @@ async function renderArticle(){
   setMeta('meta[property="og:type"]',"content","article");
   const canonical=document.querySelector('link[rel="canonical"]');
   if(canonical)canonical.href=d.canonical||("https://grabuild.com/blog/post.html?slug="+encodeURIComponent(slug));
-  root.innerHTML='<header class="gb-article-header"><p class="gb-blog-eyebrow">'+esc(d.category||"SEO")+' · '+esc(dateText(d.date))+'</p><h1>'+esc(title)+'</h1><p class="gb-article-excerpt">'+esc(d.excerpt||"")+'</p></header>'+(d.featured_image?'<img class="gb-article-cover" src="'+esc(d.featured_image)+'" alt="'+esc(title)+'">':'')+'<div class="gb-article-body">'+safeMarkdown(body)+'</div>';
+  root.innerHTML='<header class="gb-article-header"><p class="gb-blog-eyebrow">'+esc(d.category||"SEO")+' · '+esc(dateText(d.date))+'</p><h1>'+esc(title)+'</h1><p class="gb-article-excerpt">'+esc(d.excerpt||"")+'</p></header>'+(d.featured_image?'<img class="gb-article-cover" src="'+esc(d.featured_image)+'" alt="'+esc(d.featured_image_alt||title)+'">':'')+'<div class="gb-article-body">'+safeMarkdown(body)+'</div>';
  }catch(e){root.innerHTML='<p class="gb-blog-status">This article could not be found. <a href="/blog/">Return to the blog</a>.</p>';}
 }
 document.addEventListener("DOMContentLoaded",function(){renderList();renderArticle();});
