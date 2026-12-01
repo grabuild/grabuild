@@ -163,8 +163,8 @@ function styleSelection(style){if(!restoreSelection()){alert('Select some text f
 document.getElementById('font-size').addEventListener('mousedown',saveSelection);
 document.getElementById('font-size').addEventListener('change',e=>{if(e.target.value)styleSelection({fontSize:e.target.value+'px'});e.target.value='';});
 ['text-colour','highlight-colour'].forEach(id=>document.getElementById(id).addEventListener('mousedown',saveSelection));
-document.getElementById('text-colour').addEventListener('input',e=>styleSelection({color:e.target.value}));
-document.getElementById('highlight-colour').addEventListener('input',e=>styleSelection({backgroundColor:e.target.value}));
+document.getElementById('text-colour').addEventListener('change',e=>styleSelection({color:e.target.value}));
+document.getElementById('highlight-colour').addEventListener('change',e=>styleSelection({backgroundColor:e.target.value}));
 const source=document.getElementById('html-source'),toggleHTML=document.getElementById('toggle-html');let htmlMode=false;
 toggleHTML.addEventListener('click',()=>{if(!htmlMode){source.value=editor.innerHTML;editor.hidden=true;source.hidden=false;toggleHTML.textContent='Visual Editor';htmlMode=true;source.focus();}else{editor.innerHTML=source.value;source.hidden=true;editor.hidden=false;toggleHTML.textContent='HTML Code';htmlMode=false;pushHistory();setDirty();updateCount();}});
 source.addEventListener('input',setDirty);
