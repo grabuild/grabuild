@@ -12,8 +12,11 @@ foreach ($posts as $p) {
         'title' => (string)($p['title'] ?? ''),
         'date' => (string)($p['date'] ?? ''),
         'category' => (string)($p['category'] ?? 'SEO'),
+        'categories' => (array)($p['categories'] ?? []),
+        'tags' => (array)($p['tags'] ?? []),
         'excerpt' => (string)($p['excerpt'] ?? ''),
         'image' => (string)($p['featured_image'] ?? ''),
+        'imageAlt' => (string)($p['featured_image_alt'] ?? ''),
         'seoTitle' => (string)($p['seo_title'] ?? ''),
         'description' => (string)($p['meta_description'] ?? '')
     ];
