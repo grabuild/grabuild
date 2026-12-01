@@ -40,6 +40,7 @@ $inReviewAudits = count(array_filter($audits, fn($audit) => ($audit['status'] ??
     <a href="audits.php">Website Audits</a>
     <a href="messages.php">Messages & Files</a>
     <a href="security.php">Security Monitor</a>
+    <a href="bulk-email-admin.php">Bulk Email Control</a>
   </nav>
   <form method="post" action="logout.php">
     <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
@@ -88,6 +89,7 @@ $inReviewAudits = count(array_filter($audits, fn($audit) => ($audit['status'] ??
     </a>
   </section>
 
+  <section class="module-grid" aria-label="Email campaign management"><a class="module module-link" href="bulk-email-admin.php"><span class="module-icon">E</span><h3>Bulk Email Control</h3><p>Manage campaigns, user credits, reports and unsubscribed addresses.</p><span class="status">Manage email campaigns →</span></a></section>
   <section class="module-grid" aria-label="Security monitoring"><a class="module module-link" href="security.php"><span class="module-icon">S</span><h3>Security Monitor</h3><p>Review unusual login attempts and other recorded security events.</p><span class="status">Open security monitor →</span></a></section>
   <footer>Grabuild Control Panel · Secure administration</footer>
 </main>
