@@ -27,6 +27,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if ($exists) $error = 'An account with this email already exists. Please sign in.';
             elseif ($error === '') {
+                // Cloudflare supplies this code when the site is proxied through its network.
+                // Store the country only; do not retain the visitor's full IP address.
+                $countryCode = strtoupper(trim((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? '')));
+                $countryNames = [
+                    'AU' => 'Australia', 'BD' => 'Bangladesh', 'CA' => 'Canada',
+                    'DE' => 'Germany', 'FR' => 'France', 'IN' => 'India',
+                    'IE' => 'Ireland', 'IT' => 'Italy', 'MY' => 'Malaysia',
+                    'NP' => 'Nepal', 'NL' => 'Netherlands', 'NZ' => 'New Zealand',
+                    'PK' => 'Pakistan', 'SG' => 'Singapore', 'LK' => 'Sri Lanka',
+                    'AE' => 'United Arab Emirates', 'GB' => 'United Kingdom',
+                    'US' => 'United States'
+                ];
+                if (!preg_match('/^[A-Z]{2}$/', $countryCode) || $countryCode === 'XX' || $countryCode === 'T1') {
+                    $countryCode = '';
+                    $countryName = 'Unknown';
+                } else {
+                    $countryName = $countryNames[$countryCode] ?? $countryCode;
+                    if (!isset($countryNames[$countryCode]) && class_exists('Locale')) {
+                        $localeName = Locale::getDisplayRegion('en_' . $countryCode, 'en');
+                        if (is_string($localeName) && $localeName !== '' && $localeName !== $countryCode) {
+                            $countryName = $localeName;
+                        }
+                    }
+                }
+
                 $users[] = [
                     'id' => bin2hex(random_bytes(16)),
                     'username' => $username,
@@ -35,6 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'password_hash' => password_hash($password, PASSWORD_DEFAULT),
                     'role' => 'user',
                     'status' => 'active',
+                    'registration_country' => $countryName,
+                    'registration_country_code' => $countryCode,
                     'created_at' => gmdate('c')
                 ];
                 if (write_json('users.json', $users)) {
