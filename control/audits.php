@@ -34,43 +34,44 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    elseif($status==='report_ready'&&empty($audits[$index]['report_file']))$error='Upload the PDF report before setting the status to Report Ready.';
    else{
     $audits[$index]['status']=$status;$audits[$index]['admin_note']=$note;$audits[$index]['updated_at']=gmdate('c');
+    $previousStatus=(string)($audits[$index]['status']??'received');
+    $audits[$index]['status']=$status;$audits[$index]['admin_note']=$note;$audits[$index]['updated_at']=gmdate('c');
     $mailDetails=null;
-    if($status==='report_ready'){
-     $token=bin2hex(random_bytes(32));$audits[$index]['access_token_hash']=hash('sha256',$token);
-     $link='https://grabuild.com/audit/download.php?id='.rawurlencode($id).'&token='.rawurlencode($token);
-     $customerName=(string)$audits[$index]['name'];
-     $safeName=htmlspecialchars($customerName,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-     $safeId=htmlspecialchars($id,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-     $safeLink=htmlspecialchars($link,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-     $plainBody="Hello ".$customerName.",\n\nGood news — your Grabuild SEO audit report is ready.\nAudit ID: ".$id."\nDownload your PDF report using this secure link:\n".$link."\n\nIf the button does not work, copy and paste the link into your browser.\n\nGrabuild | Practical SEO for Small Businesses";
-     $htmlBody='<!doctype html><html><body style="margin:0;padding:0;background:#F5F5F7;font-family:Arial,Helvetica,sans-serif;color:#29283A;">'
-      .'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#F5F5F7;padding:32px 12px;"><tr><td align="center">'
-      .'<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid #EAE8ED;border-radius:16px;overflow:hidden;">'
-      .'<tr><td style="background:#29283A;padding:25px 30px;"><div style="font-size:25px;font-weight:800;letter-spacing:1px;color:#FFFFFF;">GRABUILD<span style="color:#FF788D;">.</span></div><div style="font-size:11px;letter-spacing:2px;color:#D9D5E2;margin-top:7px;">WEBSITE SEO REVIEW</div></td></tr>'
-      .'<tr><td style="padding:32px 30px 14px;"><div style="display:inline-block;background:#E7F6EC;color:#187A3D;border:1px solid #BDE6C9;border-radius:30px;padding:7px 12px;font-size:12px;font-weight:bold;">&#10003;&nbsp; REPORT READY</div>'
-      .'<h1 style="font-size:26px;line-height:1.25;margin:20px 0 12px;color:#29283A;">Your SEO audit is ready!</h1>'
-      .'<p style="font-size:15px;line-height:1.7;margin:0 0 12px;color:#555466;">Hello '.$safeName.',</p>'
-      .'<p style="font-size:15px;line-height:1.7;margin:0;color:#555466;">We have completed your website review. Your PDF report is now available to download from Grabuild.</p></td></tr>'
-      .'<tr><td style="padding:18px 30px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#FFF3F5;border:1px solid #F8DCE2;border-radius:12px;"><tr><td style="padding:16px 18px;"><div style="font-size:11px;letter-spacing:1px;color:#98616D;font-weight:bold;">YOUR AUDIT REFERENCE</div><div style="font-size:21px;font-weight:bold;color:#29283A;margin-top:6px;">#'.$safeId.'</div></td></tr></table></td></tr>'
-      .'<tr><td align="center" style="padding:12px 30px 22px;"><a href="'.$safeLink.'" style="display:inline-block;background:#FF788D;color:#29283A;text-decoration:none;font-weight:bold;font-size:15px;padding:15px 27px;border-radius:10px;">Download Your PDF Report</a></td></tr>'
-      .'<tr><td style="padding:0 30px 28px;"><p style="font-size:12px;line-height:1.7;color:#777584;margin:0;">If the button does not work, copy this secure link into your browser:<br><a href="'.$safeLink.'" style="color:#C65370;word-break:break-all;">'.$safeLink.'</a></p></td></tr>'
-      .'<tr><td style="background:#F8F7F9;border-top:1px solid #ECEAF0;padding:20px 30px;"><div style="font-size:13px;font-weight:bold;color:#29283A;">GRABUILD<span style="color:#FF788D;">.</span></div><div style="font-size:11px;line-height:1.6;color:#858391;margin-top:5px;">Practical SEO for Small Businesses<br><a href="https://grabuild.com/" style="color:#C65370;text-decoration:none;">grabuild.com</a> &nbsp;|&nbsp; <a href="mailto:support@grabuild.com" style="color:#C65370;text-decoration:none;">Contact support</a></div></td></tr>'
-      .'</table><div style="font-size:10px;color:#9997A2;padding:15px 5px;">This email contains a private link to your audit report. Please do not share it publicly.</div></td></tr></table></body></html>';
-     $mailDetails=[
-      'to'=>(string)$audits[$index]['email'],
-      'subject'=>'Your Grabuild SEO Audit Report is Ready',
-      'plain'=>$plainBody,
-      'html'=>$htmlBody
-     ];
+    if($previousStatus!==$status){
+     $mailDetails=['to'=>(string)$audits[$index]['email'],'name'=>(string)$audits[$index]['name'],'details'=>[
+      'Audit ID'=>'#'.$id,'Website'=>(string)$audits[$index]['website_url'],'Audit type'=>(string)$audits[$index]['audit_type']
+     ]];
+     if($status==='received'){
+      $mailDetails['subject']='We Received Your SEO Audit Request | Grabuild';
+      $mailDetails['eyebrow']='AUDIT REQUEST RECEIVED';$mailDetails['heading']='We’ve received your request';
+      $mailDetails['intro']='Thank you for requesting a website SEO review. Your request has been received and is now in our queue.';
+      $mailDetails['details']['Status']='Received';$mailDetails['button']='View your dashboard';$mailDetails['url']='https://grabuild.com/control/user-login.php';
+     } elseif($status==='in_review'){
+      $mailDetails['subject']='Your SEO Audit Is In Review | Grabuild';
+      $mailDetails['eyebrow']='AUDIT IN REVIEW';$mailDetails['heading']='Your website is being reviewed';
+      $mailDetails['intro']='Our team has started reviewing your website and checking for SEO issues and opportunities. We’ll email you again when your report is ready.';
+      $mailDetails['details']['Status']='In Review';$mailDetails['button']='Visit your dashboard';$mailDetails['url']='https://grabuild.com/control/user-login.php';
+     } else {
+      $token=bin2hex(random_bytes(32));$audits[$index]['access_token_hash']=hash('sha256',$token);
+      $link='https://grabuild.com/audit/download.php?id='.rawurlencode($id).'&token='.rawurlencode($token);
+      $mailDetails['subject']='Your SEO Audit Report Is Ready | Grabuild';
+      $mailDetails['eyebrow']='AUDIT REPORT READY';$mailDetails['heading']='Your SEO audit report is ready';
+      $mailDetails['intro']='We’ve completed your website review. Your PDF report is now available using the secure download link below.';
+      $mailDetails['details']['Status']='Report Ready';$mailDetails['button']='Download PDF report';$mailDetails['url']=$link;
+      $mailDetails['footer']='This is a private link to your audit report. Please do not share it publicly.';
+     }
     }
     if(write_json('audits.json',$audits)){
      if($mailDetails!==null){
-      $boundary='grabuild_alt_'.bin2hex(random_bytes(12));
-      $headers="From: Grabuild Audits <audits@grabuild.com>\r\nReply-To: support@grabuild.com\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"".$boundary."\"";
-      $message="--".$boundary."\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n".$mailDetails['plain']."\r\n\r\n--".$boundary."\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n".$mailDetails['html']."\r\n\r\n--".$boundary."--";
-      $emailSent=@mail($mailDetails['to'],$mailDetails['subject'],$message,$headers);
-      $notice='Report saved. '.($emailSent?'A download link email was sent.':'Email delivery could not be confirmed; the customer can recover the access link from the audit page.');
-     } else $notice='Audit record updated.';
+      require_once __DIR__ . '/includes/email.php';
+      $emailSent=grabuild_send_email(
+       $mailDetails['to'],$mailDetails['subject'],$mailDetails['name'],
+       $mailDetails['eyebrow'],$mailDetails['heading'],$mailDetails['intro'],
+       $mailDetails['details'],$mailDetails['button'],$mailDetails['url'],
+       $mailDetails['footer']??'This is an automated update about your Grabuild SEO audit.'
+      );
+      $notice='Audit updated. '.($emailSent?'The status notification email was sent to the registered address.':'Email delivery could not be confirmed; please check the hosting email configuration.');
+     } else $notice='Audit record updated. No new status email was sent.';
     } else $error='Could not save the audit update. No report email was sent.';
    }
   }
