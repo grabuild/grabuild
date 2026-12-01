@@ -38,7 +38,12 @@ function audit_status_label(string $status): string {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>My Audits | Grabuild</title>
-<link rel="stylesheet" href="assets/style.css?v=20261201">
+<link rel="stylesheet" href="assets/style.css?v=20261201"><style>
+.member-ready{display:inline-flex;align-items:center;gap:6px;background:#E5F6EA;color:#187A3D;border:1px solid #B9E6C6;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800}
+.member-ready .tick{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#239B55;color:white}
+.audit-download-link{display:inline-block;margin-top:8px;padding:9px 13px;background:#29283A;color:#fff;border-radius:9px;font-size:12px;font-weight:700}
+.audit-download-link:hover{background:#49465F;color:#fff}
+</style>
 </head>
 <body>
 <div class="app-shell">
@@ -77,9 +82,10 @@ function audit_status_label(string $status): string {
     <div>
       <strong>Audit #<?= h((string)($audit['id'] ?? '')) ?> · <?= h((string)($audit['website_url'] ?? 'Website')) ?></strong>
       <p><?= h(ucwords(str_replace('-', ' ', (string)($audit['audit_type'] ?? 'SEO')))) ?> · Submitted <?= h(substr((string)($audit['created_at'] ?? ''), 0, 10)) ?></p>
-      <p><span><?= h(audit_status_label((string)($audit['status'] ?? 'received'))) ?></span></p>
+      <p><?php if(($audit['status']??'')==='report_ready'&&!empty($audit['report_file'])): ?><span class="member-ready"><span class="tick">✓</span> Report ready</span><?php else: ?><span><?= h(audit_status_label((string)($audit['status'] ?? 'received'))) ?></span><?php endif; ?></p>
+<?php if(($audit['status']??'')==='report_ready'&&!empty($audit['report_file'])): ?><a class="audit-download-link" href="../audit/download.php?id=<?=rawurlencode((string)$audit['id'])?>">Download PDF report</a><?php endif; ?>
     </div>
-    <a class="text-link" href="../audit/#recover">Recover report access</a>
+    <span class="muted">Downloads: <?= (int)($audit['download_count']??0) ?><?php if(!empty($audit['last_downloaded_at'])): ?> · Last download: <?=h(date('d M Y, H:i',strtotime((string)$audit['last_downloaded_at'])))?><?php endif; ?></span>
   </article>
 <?php endforeach; ?>
 </div>
