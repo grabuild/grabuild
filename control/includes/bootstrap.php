@@ -1,15 +1,34 @@
 <?php
 declare(strict_types=1);
 
+// Authentication pages and private control-panel pages must never be cached.
+if (!headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('Vary: Cookie');
+}
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
-    $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    // Support HTTPS behind Cloudflare/reverse proxies as well as direct HTTPS.
+    $forwardedProto = strtolower(trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0]));
+    $secure = (
+        (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+        $forwardedProto === 'https' ||
+        (($_SERVER['REQUEST_SCHEME'] ?? '') === 'https')
+    );
+
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.use_trans_sid', '0');
+    session_cache_limiter('nocache');
     session_name('grabuild_control_session');
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',
         'secure' => $secure,
         'httponly' => true,
-        'samesite' => 'Strict',
+        'samesite' => 'Lax',
     ]);
     session_start();
 }
