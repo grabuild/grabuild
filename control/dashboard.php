@@ -23,7 +23,7 @@ $adminEmail = (string)($_SESSION['admin_email'] ?? 'Administrator');
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Grabuild</title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=20261201">
 </head>
 <body>
 <div class="app-shell">
