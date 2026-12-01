@@ -26,7 +26,7 @@ $inReviewAudits = count(array_filter($audits, fn($audit) => ($audit['status'] ??
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Grabuild</title>
-<link rel="stylesheet" href="assets/style.css?v=20261201">
+<link rel="stylesheet" href="assets/style.css?v=20261202">
 </head>
 <body>
 <div class="app-shell">
