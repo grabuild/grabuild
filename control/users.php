@@ -52,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $users[$index]['email'] = $email;
                 $users[$index]['role'] = $role;
                 $users[$index]['status'] = $status;
+                $users[$index]['website_approved'] = (($_POST['website_approved'] ?? '0') === '1');
                 if ($newPassword !== '') $users[$index]['password_hash'] = password_hash($newPassword, PASSWORD_DEFAULT);
                 if (write_json('users.json', $users)) {
                     $notice = $newPassword !== '' ? 'Account updated and password reset successfully.' : 'Account updated successfully.';
@@ -133,6 +134,7 @@ $status = (string)($u['status'] ?? 'active');
 <div><label>Email address</label><input type="email" name="email" maxlength="190" required value="<?= h($email) ?>"></div>
 <div><label>Account type</label><select name="role"><option value="user" <?= $role === 'user' ? 'selected' : '' ?>>User</option><option value="client" <?= $role === 'client' ? 'selected' : '' ?>>Client</option></select></div>
 <div><label>Account status</label><select name="status"><option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Active — can sign in</option><option value="suspended" <?= $status === 'suspended' ? 'selected' : '' ?>>Suspended — sign-in blocked</option></select></div>
+<div><label>Website backlink</label><select name="website_approved"><option value="0" <?= empty($u['website_approved']) ? 'selected' : '' ?>>Pending approval</option><option value="1" <?= !empty($u['website_approved']) ? 'selected' : '' ?>>Approved</option></select><small><?= h((string)($u['website'] ?? 'No website added')) ?></small></div>
 <div class="password-reset-field"><label>Set a new password (optional)</label><input type="password" name="new_password" minlength="12" autocomplete="new-password" placeholder="Leave blank to keep current password"><small>At least 12 characters. The password is securely hashed before saving.</small></div>
 </div>
 <div class="user-edit-actions"><button type="submit">Save account changes</button><a href="audits.php">Manage audits</a><a href="messages.php">Open messages</a></div>
