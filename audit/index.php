@@ -51,7 +51,8 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
      $token=bin2hex(random_bytes(32)); $a['access_token_hash']=hash('sha256',$token);
      $links[]='Audit ID: '.$a['id'].' | Website: '.$a['website_url'].' | Status: '.$a['status'].' | Access: https://grabuild.com/audit/download.php?id='.rawurlencode((string)$a['id']).'&token='.$token;
     }
-    unset($a);\n    if($links){audit_write('audits.json',$audits);$sent=audit_mail($email,'Your Grabuild audit details',"Your audit records:\n\n".implode("\n\n",$links)."\n\nKeep these links private.");}
+    unset($a);
+    if($links){audit_write('audits.json',$audits);$sent=audit_mail($email,'Your Grabuild audit details',"Your audit records:\n\n".implode("\n\n",$links)."\n\nKeep these links private.");}
     $notice='If matching audit records exist, their details and secure access links have been sent to that email address.';
    }
   }
