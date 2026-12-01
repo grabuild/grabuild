@@ -43,6 +43,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if ($error === '') {
                 $users[$index]['name'] = $name;
+                $previousEmail = strtolower((string)($users[$index]['email'] ?? ''));
+                if ($previousEmail !== '' && $previousEmail !== $email) {
+                    $history = is_array($users[$index]['email_history'] ?? null) ? $users[$index]['email_history'] : [];
+                    if (!in_array($previousEmail, $history, true)) $history[] = $previousEmail;
+                    $users[$index]['email_history'] = $history;
+                }
                 $users[$index]['email'] = $email;
                 $users[$index]['role'] = $role;
                 $users[$index]['status'] = $status;
@@ -99,7 +105,8 @@ $searchableUsers = array_reverse($users);
 <?php foreach ($searchableUsers as $u):
 $uid = (string)($u['id'] ?? '');
 $email = strtolower((string)($u['email'] ?? ''));
-$userAudits = count(array_filter($audits, static fn($a) => strtolower((string)($a['email'] ?? '')) === $email));
+$emailHistory = array_merge([$email], is_array($u['email_history'] ?? null) ? $u['email_history'] : []);
+$userAudits = count(array_filter($audits, static fn($a) => in_array(strtolower((string)($a['email'] ?? '')), $emailHistory, true)));
 $userMessages = count(array_filter($messages, static fn($m) => (string)($m['user_id'] ?? '') === $uid));
 $role = (string)($u['role'] ?? 'user');
 $status = (string)($u['status'] ?? 'active');
