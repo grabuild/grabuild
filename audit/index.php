@@ -80,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
    flock($guard,LOCK_UN);
    fclose($guard);
    @chmod($guardPath,0600);
+   }
   } elseif($action==='recover') {
    $email=strtolower(trim((string)($_POST['recover_email']??'')));
    if(!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter the email address used for the audit request.';
