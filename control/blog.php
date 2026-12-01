@@ -80,20 +80,17 @@ $editTags=implode(', ',(array)($editing['tags']??[]));
 <style>
 .category-picker{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 14px}.category-choice{display:inline-flex;align-items:center;gap:7px;background:#f2efff;border:1px solid #ddd5ff;border-radius:9px;padding:8px 11px;font-size:13px}.category-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.small-action{border:0;border-radius:9px;padding:9px 13px;background:#eee9ff;color:#4730a0;font-weight:700;cursor:pointer}.tag-input{width:100%}.alt-field{margin-top:9px}.autosave-status{font-size:12px;color:#68708a}.autosave-status.saving{color:#a45a00}.autosave-status.saved{color:#16804a}.post-filter{display:flex;gap:8px;margin:12px 0 16px}.post-filter a{padding:7px 12px;border-radius:20px;background:#f0eff7;color:#4d4b60;text-decoration:none;font-size:13px}.post-filter a.active{background:#282044;color:white}.post-admin-item[hidden]{display:none!important}
 
-.modern-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:13px;background:linear-gradient(145deg,#f8f9fc,#f2f4f9);border:1px solid #e5e8f0;border-radius:13px}
-.toolbar-group{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:6px;min-width:0;padding:10px 11px;background:#fff;border:1px solid #e7eaf1;border-radius:10px;box-shadow:0 2px 7px rgba(36,48,76,.035)}
-.toolbar-group-title{display:flex;align-items:center;flex:0 0 100%;width:100%;margin:0 0 3px;padding:0 0 7px;border-bottom:1px solid #f0f1f5;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#7c8499}
-.modern-toolbar button,.modern-toolbar select,.toolbar-color{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;min-width:34px;min-height:32px;margin:0;padding:6px 9px;border:1px solid #e2e6ee;border-radius:7px;background:#fff;color:#394563;font:600 12px 'Hanken Grotesk',sans-serif;box-shadow:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.modern-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px;background:#f7f8fb;border:1px solid #e7eaf0;border-radius:8px}
+.toolbar-group{display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:center;gap:3px;min-width:0;padding:3px 5px;background:transparent;border:0;border-right:1px solid #e4e7ee;border-radius:0;box-shadow:none}
+.toolbar-group-title{display:inline-flex;align-items:center;flex:0 0 auto;width:auto;margin:0 4px 0 0;padding:0;border:0;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#81889a}
+.modern-toolbar button,.modern-toolbar select,.toolbar-color{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:3px;min-width:27px;min-height:26px;margin:0;padding:3px 6px;border:1px solid #e2e6ee;border-radius:5px;background:#fff;color:#394563;font:600 11px 'Hanken Grotesk',sans-serif;box-shadow:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .modern-toolbar button:hover{background:#fff1f3;border-color:#ffcbd4;color:#a83e56;box-shadow:none;transform:none}
 .modern-toolbar button:focus-visible{outline:2px solid rgba(255,120,141,.35);outline-offset:1px}
 .modern-toolbar button:disabled{opacity:.35;cursor:not-allowed;background:#f7f8fa}
-.modern-toolbar select{width:auto;max-width:78px;min-width:70px;padding:6px 7px;background:#fbfcfe}
-.toolbar-color{min-width:39px;padding:4px 6px;font-weight:800}
-.toolbar-color input{width:21px;height:21px;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
-.toolbar-group:nth-child(4){grid-column:1/-1}
-.toolbar-group:nth-child(4) button{min-width:44px}
-.toolbar-group:last-child{grid-column:auto}
-@media(max-width:650px){.modern-toolbar{grid-template-columns:1fr;padding:9px;gap:8px}.toolbar-group:nth-child(4){grid-column:auto}.toolbar-group{padding:9px}.modern-toolbar button{min-height:30px;padding:5px 8px;font-size:11px}}
+.modern-toolbar select{width:auto;max-width:68px;min-width:58px;padding:3px 5px;background:#fbfcfe}
+.toolbar-color{min-width:29px;padding:2px 4px;font-weight:800}
+.toolbar-color input{width:17px;height:17px;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
+@media(max-width:650px){.modern-toolbar{gap:3px;padding:5px}.toolbar-group{gap:2px;padding:3px;border-right:0;border-bottom:1px solid #e7eaf0}.toolbar-group-title{font-size:8px;margin-right:3px}.modern-toolbar button{min-height:25px;padding:3px 5px;font-size:10px}.modern-toolbar select{max-width:65px;min-width:55px}}
 .html-source{display:block;width:100%;min-height:68vh;padding:24px;border:0;outline:0;resize:vertical;background:#172033;color:#D9E5FF;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
 .html-source[hidden]{display:none}
 .article-editor img{cursor:pointer}
