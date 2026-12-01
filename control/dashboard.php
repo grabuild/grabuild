@@ -18,7 +18,7 @@ require_admin();
 <nav>
 <a class="active" href="dashboard.php">Overview</a>
 <a href="blog.php">Blog Management</a><a href="users.php">Users & Clients</a>
-<a href="#audits">Website Audits</a><a href="#messages">Messages & Files</a>
+<a href="#audits">Website Audits</a><a href="messages.php">Messages & Files</a>
 <a href="#settings">Settings</a>
 </nav>
 <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>"><button class="logout" type="submit">Log out</button></form>
@@ -30,7 +30,7 @@ require_admin();
 <a class="module module-link" id="blog" href="blog.php"><span class="module-icon">B</span><h3>Blog Management</h3><p>Create, edit and optimise posts.</p><span class="status">Open module</span></a>
 <a class="module module-link" id="users" href="users.php"><span class="module-icon">U</span><h3>Users & Clients</h3><p>Manage registrations and client access.</p><span class="status">Open module</span></a>
 <article class="module" id="audits"><span class="module-icon">A</span><h3>Website Audits</h3><p>Review requests and deliver reports.</p><span class="status">Planned</span></article>
-<article class="module" id="messages"><span class="module-icon">M</span><h3>Messages & Files</h3><p>Communicate and share documents.</p><span class="status">Planned</span></article>
+<a class="module module-link" id="messages" href="messages.php"><span class="module-icon">M</span><h3>Messages & Files</h3><p>Read member messages and exchange documents.</p><span class="status">Open module</span></a>
 <article class="module" id="settings"><span class="module-icon">S</span><h3>Settings</h3><p>Manage site and account settings.</p><span class="status">Planned</span></article>
 </div>
 <footer>Grabuild Admin · New CMS foundation</footer>
