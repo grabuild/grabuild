@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(\.htaccess|.*\.json|.*\.log)$">
+  Require all denied
+</FilesMatch>
