@@ -15,6 +15,9 @@ foreach ($messages as $message) {
     $threads[(string)($message['thread_id'] ?? '')] = true;
 }
 $adminEmail = (string)($_SESSION['admin_email'] ?? 'Administrator');
+$draftPosts = count($posts) - $publishedPosts;
+$receivedAudits = count(array_filter($audits, fn($audit) => ($audit['status'] ?? '') === 'received'));
+$inReviewAudits = count(array_filter($audits, fn($audit) => ($audit['status'] ?? '') === 'in_review'));
 ?>
 <!doctype html>
 <html lang="en-GB">
@@ -48,32 +51,39 @@ $adminEmail = (string)($_SESSION['admin_email'] ?? 'Administrator');
     <span class="admin-pill"><?= h($adminEmail) ?></span>
   </header>
 
+  <section class="dashboard-summary"><div><p class="eyebrow">WORKSPACE OVERVIEW</p><h2>Everything at a glance</h2><p class="muted">A quick view of your content, members and incoming audit work.</p></div><a class="primary-link" href="blog.php">Write an article <span>↗</span></a></section>
+  <section class="dashboard-stats" aria-label="Website statistics">
+    <article class="dashboard-stat"><span class="stat-icon">✎</span><div><small>Articles</small><strong><?= count($posts) ?></strong><em><?= $publishedPosts ?> published · <?= $draftPosts ?> drafts</em></div></article>
+    <article class="dashboard-stat"><span class="stat-icon">◎</span><div><small>Members</small><strong><?= count($users) ?></strong><em>Registered accounts</em></div></article>
+    <article class="dashboard-stat"><span class="stat-icon">⌕</span><div><small>Audit requests</small><strong><?= count($audits) ?></strong><em><?= $receivedAudits ?> new · <?= $inReviewAudits ?> in review</em></div></article>
+    <article class="dashboard-stat"><span class="stat-icon">✉</span><div><small>Conversations</small><strong><?= count($threads) ?></strong><em>Member message threads</em></div></article>
+  </section>
   <section class="welcome">
-    <p class="eyebrow">WELCOME BACK</p>
-    <h2>Your website, one place.</h2>
-    <p class="muted">Manage blog content, member accounts, SEO audit requests and client conversations from one workspace.</p>
+    <p class="eyebrow">QUICK ACCESS</p>
+    <h2>Manage your website with clarity.</h2>
+    <p class="muted">Choose a workspace below to manage content, members, audit requests or client conversations.</p>
   </section>
 
   <section class="module-grid" aria-label="Control panel overview">
     <a class="module module-link" href="blog.php">
       <span class="module-icon">B</span><h3>Blog Management</h3>
       <p>Create, edit, optimise and publish website articles.</p>
-      <span class="status"><?= count($posts) ?> total · <?= $publishedPosts ?> published</span>
+      <span class="status">Open article editor →</span>
     </a>
     <a class="module module-link" href="users.php">
       <span class="module-icon">U</span><h3>Users & Clients</h3>
       <p>Review registrations, client roles and account access.</p>
-      <span class="status"><?= count($users) ?> registered accounts</span>
+      <span class="status">Manage member access →</span>
     </a>
     <a class="module module-link" href="audits.php">
       <span class="module-icon">A</span><h3>Website Audits</h3>
       <p>Review audit requests, update progress and deliver PDF reports.</p>
-      <span class="status"><?= count($audits) ?> total · <?= $pendingAudits ?> in progress</span>
+      <span class="status">Review audit submissions →</span>
     </a>
     <a class="module module-link" href="messages.php">
       <span class="module-icon">M</span><h3>Messages & Files</h3>
       <p>Read member messages, reply and access shared documents.</p>
-      <span class="status"><?= count($threads) ?> conversations</span>
+      <span class="status">Open conversations →</span>
     </a>
   </section>
 
