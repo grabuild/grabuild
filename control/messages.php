@@ -84,6 +84,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'created_at' => gmdate('c')
                 ];
                 if (write_json('messages.json', $messages)) {
+                    $member = null;
+                    foreach ($users as $u) {
+                        if ((string)($u['id'] ?? '') === $owner) { $member = $u; break; }
+                    }
+                    if ($member && filter_var((string)($member['email'] ?? ''), FILTER_VALIDATE_EMAIL)) {
+                        $subject = 'New message in your Grabuild account';
+                        $bodyText = "Hello " . (string)($member['name'] ?? 'Member') . ",\n\nYou have received a new message from Grabuild. Sign in to your dashboard to read the message";
+                        if ($attachment) $bodyText .= " and access the attached file";
+                        $bodyText .= ".\n\nhttps://grabuild.com/control/user-dashboard.php\n\nGrabuild";
+                        $headers = "From: Grabuild <support@grabuild.com>\\r\\nReply-To: support@grabuild.com\\r\\nContent-Type: text/plain; charset=UTF-8";
+                        @mail((string)$member['email'], $subject, $bodyText, $headers);
+                    }
                     header('Location: messages.php?sent=1');
                     exit;
                 }
