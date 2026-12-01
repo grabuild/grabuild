@@ -29,8 +29,29 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     foreach($audits as $a) if(($a['site_key']??'')===$host && strtotime((string)($a['created_at']??''))>time()-30*86400){$recent=true;break;}
     if($recent) $error='A free audit for this website has already been requested within the last 30 days.';
     else {
-     $seqPath=$private.'/audit_sequence.json'; $fp=@fopen($seqPath,'c+'); $next=11750;
-     if($fp && flock($fp,LOCK_EX)){ $raw=stream_get_contents($fp); $state=json_decode($raw?:'{}',true); $next=max(11750,(int)($state['next']??11750)); ftruncate($fp,0); rewind($fp); fwrite($fp,json_encode(['next'=>$next+1])); fflush($fp); flock($fp,LOCK_UN); fclose($fp); @chmod($seqPath,0600); } elseif($fp) fclose($fp);
+     $lockPath=$private.'/audit_sequence.lock'; $lock=@fopen($lockPath,'c');
+     $next=null;
+     if(!$lock || !flock($lock,LOCK_EX)) {
+      if($lock) fclose($lock);
+      $error='The audit system is temporarily busy. Please try again shortly.';
+     } else {
+      $seqPath=$private.'/audit_sequence.json';
+      $state=[];
+      if(is_file($seqPath)) {
+       $decoded=json_decode((string)file_get_contents($seqPath),true);
+       if(is_array($decoded)) $state=$decoded;
+      }
+      $next=max(11750,(int)($state['next']??11750));
+      $tmp=$private.'/audit_sequence_'.bin2hex(random_bytes(8)).'.tmp';
+      $saved=@file_put_contents($tmp,json_encode(['next'=>$next+1]),LOCK_EX);
+      if($saved===false || !@rename($tmp,$seqPath)) {
+       @unlink($tmp);
+       $error='Could not reserve an Audit ID. Please try again later.';
+       $next=null;
+      } else @chmod($seqPath,0600);
+      flock($lock,LOCK_UN); fclose($lock); @chmod($lockPath,0600);
+     }
+     if($next!==null) {
      $auditId=(string)$next; $token=bin2hex(random_bytes(32));
      $record=['id'=>$auditId,'name'=>$name,'email'=>$email,'phone'=>$phone,'website_url'=>$url,'site_key'=>$host,'audit_type'=>$type,'status'=>'received','created_at'=>gmdate('c'),'updated_at'=>gmdate('c'),'report_file'=>null,'report_name'=>null,'access_token_hash'=>hash('sha256',$token),'admin_note'=>''];
      $audits[]=$record;
@@ -40,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
       $notice='Your request has been saved. Your Audit ID is '.$auditId.'. '.($sent?'We have sent the details to your email.':'Email delivery could not be confirmed; please save your Audit ID and return to this page to recover access.');
       $_SESSION['last_audit_id']=$auditId;
      } else $error='We could not save your request. Please try again later.';
+     }
     }
    }
   } elseif($action==='recover') {
