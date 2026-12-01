@@ -12,7 +12,6 @@ if($key===''||$slug===''||($title===''&&trim(strip_tags($body))==='')){echo json
 if(strlen($title)>180||strlen($body)>150000){http_response_code(413);echo json_encode(['ok'=>false,'error'=>'Draft is too large.']);exit;}
 $drafts=read_json('drafts.json',[]);$existing=null;
 foreach($drafts as $p)if(($p['draft_key']??'')===$key){$existing=$p;break;}
-foreach($posts as $p)if(($p['slug']??'')===$slug&&($p['draft_key']??'')!==$key){$slug.='-'.substr(hash('sha256',$key),0,5);break;}
 $allCats=read_json('categories.json',['SEO Guides','Technical SEO','Local SEO','Business']);
 $cats=array_values(array_intersect(array_map('strval',(array)($data['categories']??[])),array_map('strval',$allCats)));
 $tags=array_values(array_unique(array_filter(array_map('trim',(array)($data['tags']??[])))));
