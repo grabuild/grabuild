@@ -312,6 +312,11 @@
           <path d="M7 17 17 7M17 7H8M17 7v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </a>
+      <div class="member-header-actions" id="memberHeaderActions">
+        <a class="btn2 btn2--ghost" href="/control/user-login.php" id="memberSignIn">Sign in</a>
+        <a class="btn2" href="/control/register.php" id="memberRegister">Create an account</a>
+        <a class="member-header-profile" href="/control/user-dashboard.php" id="memberProfile" hidden aria-label="Open your dashboard"><span id="memberHeaderAvatar">U</span><span id="memberHeaderName">My Dashboard</span></a>
+      </div>
     </nav>
 
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
@@ -1068,5 +1073,41 @@ document.addEventListener("DOMContentLoaded", async function () {
 });
 </script>
 <!-- END GRABUILD CMS CONNECTION -->
+<style>
+.member-header-actions{display:flex;align-items:center;gap:9px}
+.member-header-profile{display:inline-flex;align-items:center;gap:9px;padding:5px 13px 5px 5px;border:1px solid rgba(255,255,255,.22);border-radius:999px;color:inherit;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+.member-header-profile[hidden]{display:none}
+#memberHeaderAvatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#FF788D;color:#171717;font-weight:800}
+#memberHeaderAvatar img{width:100%;height:100%;object-fit:cover}
+@media(max-width:900px){.member-header-actions{flex-wrap:wrap}}
+</style>
+<script>
+(function(){
+ const sign=document.getElementById('memberSignIn');
+ const register=document.getElementById('memberRegister');
+ const profile=document.getElementById('memberProfile');
+ if(!profile)return;
+ fetch('/control/session-status.php',{credentials:'same-origin',cache:'no-store'})
+ .then(function(response){return response.ok?response.json():null;})
+ .then(function(data){
+  if(!data||!data.logged_in)return;
+  if(sign)sign.remove();
+  if(register)register.remove();
+  profile.hidden=false;
+  profile.href=data.dashboard||'/control/user-dashboard.php';
+  const name=document.getElementById('memberHeaderName');
+  const avatar=document.getElementById('memberHeaderAvatar');
+  if(name)name.textContent=data.name||'My Dashboard';
+  if(avatar&&data.avatar){
+   const img=document.createElement('img');
+   img.src='/control/'+String(data.avatar).replace(/^\/+/, '');
+   img.alt='';
+   avatar.textContent='';
+   avatar.appendChild(img);
+  }else if(avatar){avatar.textContent=(data.name||'U').trim().charAt(0).toUpperCase();}
+ }).catch(function(){});
+})();
+</script>
+
 </body>
 </html>
