@@ -1,19 +1,23 @@
 <?php
 declare(strict_types=1);
-$secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-session_name('grabuild_audit_session');
-session_set_cookie_params(['lifetime'=>0,'path'=>'/audit/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);
-session_start();
+require_once __DIR__ . '/../control/includes/bootstrap.php';
+$memberCurrent = null;
+if (!empty($_SESSION['user_id'])) {
+ $memberUsers = read_json('users.json', []);
+ foreach ($memberUsers as $member) if (($member['id'] ?? '') === $_SESSION['user_id'] && ($member['status'] ?? 'active') === 'active') { $memberCurrent = $member; break; }
+ if (!$memberCurrent) unset($_SESSION['user_id'], $_SESSION['user_email'], $_SESSION['user_name']);
+}
+$memberLoggedIn = is_array($memberCurrent);
 $private = dirname(__DIR__, 2) . '/private_data/control-cms';
 if (!is_dir($private)) @mkdir($private,0700,true);
 function audit_h(string $v): string { return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
 function audit_read(string $file): array { global $private; $p=$private.'/'.$file; if(!is_file($p))return []; $v=json_decode((string)file_get_contents($p),true); return is_array($v)?$v:[]; }
 function audit_write(string $file,array $data): bool { global $private; $p=$private.'/'.$file; $j=json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES); if($j===false)return false; $ok=file_put_contents($p,$j,LOCK_EX)!==false; if($ok)@chmod($p,0600); return $ok; }
 function audit_mail(string $to,string $subject,string $body): bool { $headers="From: Grabuild Audits <audits@grabuild.com>\r\nReply-To: support@grabuild.com\r\nContent-Type: text/plain; charset=UTF-8"; return @mail($to,$subject,$body,$headers); }
-if (empty($_SESSION['audit_csrf'])) $_SESSION['audit_csrf']=bin2hex(random_bytes(32));
+
 $error=''; $notice=''; $auditId='';
 if ($_SERVER['REQUEST_METHOD']==='POST') {
- if (!isset($_POST['csrf']) || !hash_equals($_SESSION['audit_csrf'],(string)$_POST['csrf'])) $error='Your session expired. Reload the page and try again.';
+ if (!csrf_valid()) $error='Your session expired. Reload the page and try again.';
  else {
   $action=(string)($_POST['action']??'request');
   if ($action==='request') {
@@ -145,7 +149,45 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
  }
 }
 ?>
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>Free Website SEO Audit | Grabuild</title><meta name="description" content="Request a free website SEO audit from Grabuild. Choose a technical, on-page or local SEO review and receive your report by email."><link rel="stylesheet" href="../control/assets/style.css?v=20261201"><style>.audit-wrap{max-width:980px;margin:50px auto;padding:24px}.audit-head{text-align:center;margin-bottom:30px}.audit-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}.audit-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:25px}.audit-box input,.audit-box select{margin-bottom:4px}.audit-box button{margin-top:18px}.audit-box .muted{font-size:13px}.audit-box .eyebrow{margin:0 0 10px}.audit-note{border-left:3px solid var(--accent);padding:12px 15px;background:#FFF0F3;color:#69404A;border:1px solid #F7DDE2;border-radius:10px;margin:20px 0;font-size:13px}.audit-brand{display:block;margin-bottom:28px}.audit-trap{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}@media(max-width:760px){.audit-grid{grid-template-columns:1fr}.audit-wrap{margin:20px auto;padding:15px}}</style></head><body><main class="audit-wrap"><a class="brand audit-brand" href="../">GRABUILD<span>.</span></a><header class="audit-head"><p class="eyebrow">FREE WEBSITE REVIEW</p><h1>Request Your Free SEO Audit</h1><p class="muted">Choose the review that best fits your website. No account or login required.</p></header>
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>Free Website SEO Audit | Grabuild</title><meta name="description" content="Request a free website SEO audit from Grabuild. Choose a technical, on-page or local SEO review and receive your report by email."><link rel="stylesheet" href="../control/assets/style.css?v=20261203"><style>
+.audit-page{min-height:100vh;background:#F7F6F3;color:#29283A}
+.audit-page .main-content{max-width:1500px;padding:clamp(20px,4vw,48px)}
+.audit-page .sidebar{background:#29283A;color:#fff;padding:27px 18px}
+.audit-page .sidebar .brand{color:#fff;font-size:24px}
+.audit-page .sidebar .eyebrow{color:#B9B2D6;margin:36px 0 13px}
+.audit-page .sidebar nav a{color:#D4D1E0;border-radius:11px;padding:12px 13px}
+.audit-page .sidebar nav a:hover,.audit-page .sidebar nav a.active{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 #FF91A5}
+.audit-page .logout{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff}
+.audit-page .topbar{border:0;padding:0 0 18px}
+.audit-page .topbar h1{font-size:30px;margin:0}
+.audit-wrap{max-width:1080px;margin:12px auto 35px;padding:0}
+.audit-head{text-align:center;margin-bottom:26px}
+.audit-head .eyebrow{color:#A16B9C;margin:0 0 9px}
+.audit-head h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:0 0 10px;color:#29283A}
+.audit-head>p:last-child{color:#77798B;font-size:14px;margin:0}
+.audit-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.audit-box{background:#fff;border:1px solid #ECEAF0;border-radius:19px;padding:clamp(19px,3vw,28px);box-shadow:0 8px 26px rgba(48,42,74,.045);min-width:0}
+.audit-box .eyebrow{font-size:10px;letter-spacing:1.3px;font-weight:800;color:#A16B9C;margin:0 0 8px}
+.audit-box h2{font-size:21px;margin:0 0 19px;color:#29283A}
+.audit-box label{display:block!important;font-size:13px;font-weight:700;color:#454357;margin:15px 0 7px}
+.audit-box input,.audit-box select{display:block;width:100%;min-height:47px;margin:0!important;padding:11px 13px;border:1px solid #DEDCE6;border-radius:11px;background:#fff;color:#29283A;font:inherit;font-size:14px;box-sizing:border-box}
+.audit-box input:focus,.audit-box select:focus{outline:3px solid #F47F9625;border-color:#F47F96}
+.audit-box button{margin-top:18px;width:100%;min-height:48px;border-radius:12px}
+.audit-box .muted{font-size:12px;line-height:1.65;color:#77798B;margin:14px 0 0}
+.audit-note{border:1px solid #F7DDE2;border-left:3px solid #FF788D;border-radius:11px;background:#FFF3F5;color:#69404A;padding:14px 15px;margin:19px 0;font-size:12px;line-height:1.8}
+.audit-brand{display:block;margin-bottom:20px}
+.audit-trap{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.audit-footer{text-align:center;margin-top:24px;color:#9692A2;font-size:12px}
+@media(max-width:850px){.audit-page .sidebar{position:relative;height:auto;padding:18px}.audit-page .sidebar .eyebrow{margin:18px 0 9px}.audit-page .sidebar nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.audit-page .logout{margin-top:14px}.audit-page .main-content{padding:20px 15px}}
+@media(max-width:680px){.audit-grid{grid-template-columns:1fr}.audit-page .sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}.audit-page .topbar h1{font-size:25px}}
+</style></head><body class="audit-page">
+<?php if ($memberLoggedIn): ?>
+<div class="app-shell"><aside class="sidebar"><a class="brand" href="../">GRABUILD<span>.</span></a><p class="eyebrow">MEMBER WORKSPACE</p><nav aria-label="Member navigation"><a href="../control/user-dashboard.php">Overview</a><a href="../control/user-dashboard.php#tools">My Tools</a><a href="../control/my-audits.php">My Audits</a><a href="../control/member-messages.php">Messages</a><a class="active" href="./">Request Audit</a><a href="../control/account.php">My Profile</a></nav><form method="post" action="../control/user-logout.php"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><button class="logout" type="submit">Log out</button></form></aside>
+<main class="main-content"><header class="topbar"><div><p class="eyebrow">MEMBER WORKSPACE</p><h1>Request an SEO Audit</h1></div><a href="../control/user-dashboard.php">Back to overview</a></header>
+<?php else: ?>
+<main class="audit-wrap"><a class="brand audit-brand" href="../">GRABUILD<span>.</span></a>
+<?php endif; ?>
+<div class="audit-wrap"><header class="audit-head"><p class="eyebrow">FREE WEBSITE REVIEW</p><h1>Request Your Free SEO Audit</h1><p>Choose the review that best fits your website. <?= $memberLoggedIn ? 'Your request will be added to your member workspace.' : 'No account or login required.' ?></p></header>
 <?php if($error):?><div class="notice error"><?=audit_h($error)?></div><?php endif;?><?php if($notice):?><div class="notice"><?=audit_h($notice)?></div><?php endif;?>
-<div class="audit-grid"><section class="audit-box"><p class="eyebrow">NEW REQUEST</p><h2>Get your audit</h2><form method="post"><input type="hidden" name="csrf" value="<?=audit_h($_SESSION['audit_csrf'])?>"><input type="hidden" name="action" value="request"><label>Your name</label><input name="name" maxlength="100" required autocomplete="name"><label>Email address</label><input type="email" name="email" maxlength="190" required autocomplete="email"><label>Phone number</label><input type="tel" name="phone" maxlength="25" required autocomplete="tel"><label>Website URL</label><input type="url" name="website_url" placeholder="https://example.com" required><label>Audit type</label><select name="audit_type" required><option value="">Choose an audit</option><option value="technical">Technical SEO Audit</option><option value="on-page">On-Page SEO Audit</option><option value="local">Local SEO Audit</option></select><p class="muted">Your details are used to process this audit and contact you about its report. No marketing opt-in is required.</p><button type="submit">Request Free Audit</button></form></section>
-<aside class="audit-box" id="recover"><p class="eyebrow">REPORT ACCESS</p><h2>Already requested?</h2><p class="muted">Use the secure link sent to your email to access a completed report. If you have lost your Audit ID, request recovery below.</p><div class="audit-note"><strong>Report target:</strong> within 72 hours.<br><strong>Free assistance:</strong> target response within 6 hours, subject to availability.</div><form method="post"><input type="hidden" name="csrf" value="<?=audit_h($_SESSION['audit_csrf'])?>"><input type="hidden" name="action" value="recover"><label>Registered email address</label><input type="email" name="recover_email" required placeholder="you@example.com"><button type="submit">Recover Audit Details</button></form></aside></div><p class="muted" style="text-align:center;margin-top:28px;font-size:12px">© Grabuild · <a class="text-link" href="../">Back to website</a></p></main></body></html>
+<div class="audit-grid"><section class="audit-box"><p class="eyebrow">NEW REQUEST</p><h2>Get your audit</h2><form method="post"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="request"><label for="audit-name">Your name</label><input id="audit-name" name="name" maxlength="100" required autocomplete="name" value="<?= $memberLoggedIn ? audit_h((string)($memberCurrent['name']??'')) : '' ?>"><label for="audit-email">Email address</label><input id="audit-email" type="email" name="email" maxlength="190" required autocomplete="email" value="<?= $memberLoggedIn ? audit_h((string)($memberCurrent['email']??'')) : '' ?>"><label for="audit-phone">Phone number</label><input id="audit-phone" type="tel" name="phone" maxlength="25" required autocomplete="tel"><label for="audit-url">Website URL</label><input id="audit-url" type="url" name="website_url" placeholder="https://example.com" required><label for="audit-type">Audit type</label><select id="audit-type" name="audit_type" required><option value="">Choose an audit</option><option value="technical">Technical SEO Audit</option><option value="on-page">On-Page SEO Audit</option><option value="local">Local SEO Audit</option></select><p class="muted">Your details are used to process this audit and contact you about its report. No marketing opt-in is required.</p><button type="submit">Request Free Audit</button></form></section>
+<aside class="audit-box" id="recover"><p class="eyebrow">REPORT ACCESS</p><h2>Already requested?</h2><p class="muted">Use the secure link sent to your email to access a completed report. If you have lost your Audit ID, request recovery below.</p><div class="audit-note"><strong>Report target:</strong> within 72 hours.<br><strong>Free assistance:</strong> target response within 6 hours, subject to availability.</div><form method="post"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="recover"><label for="recover-email">Registered email address</label><input id="recover-email" type="email" name="recover_email" required placeholder="you@example.com"><button type="submit">Recover Audit Details</button></form></aside></div><p class="audit-footer">© Grabuild · <a href="../">Back to website</a></p></div></main><?php if($memberLoggedIn): ?></div><?php endif; ?></body></html>
