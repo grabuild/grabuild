@@ -31,3 +31,20 @@ collections:
               - { label: "Short Introduction", name: "intro", widget: "text" }
               - { label: "About Heading", name: "about_heading", widget: "string" }
               - { label: "About Description", name: "about_description", widget: "text" }
+
+  - name: "blog"
+    label: "Blog Posts"
+    folder: "content/blog"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    fields:
+      - { label: "Post Title", name: "title", widget: "string" }
+      - { label: "Publish Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Category", name: "category", widget: "string" }
+      - { label: "Short Description", name: "excerpt", widget: "text" }
+      - { label: "Featured Image", name: "featured_image", widget: "image", required: false }
+      - { label: "SEO Title", name: "seo_title", widget: "string", required: false }
+      - { label: "Meta Description", name: "meta_description", widget: "text", required: false }
+      - { label: "Article Content", name: "body", widget: "markdown" }
