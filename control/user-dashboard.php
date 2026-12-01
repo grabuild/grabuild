@@ -31,7 +31,7 @@ $firstName = trim(explode(' ', trim((string)($current['name'] ?? 'Member')))[0] 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="googlebot" content="noindex,nofollow,noarchive">
-<title>My Dashboard | Grabuild</title>
+<title>My Dashboard | Welcome &quot;<?= h((string)($current['name'] ?? 'User')) ?>&quot;</title>
 <link rel="stylesheet" href="assets/style.css?v=20261203">
 <style>
 .member-dashboard{--md-ink:#25283A;--md-muted:#77798B;--md-line:#ECEAF0;--md-paper:#FFF;--md-bg:#F7F6F3;--md-pink:#F47F96;--md-purple:#8875D8;--md-blue:#6C9DCE;--md-green:#78AD9B;min-height:100vh;background:var(--md-bg)}
