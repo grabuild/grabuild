@@ -286,3 +286,65 @@ body{background:#F3F5FB;color:#18233D}
   .editor-toolbar{gap:5px}
   .editor-toolbar button{padding:8px 9px}
 }
+
+
+/* Super Admin user and client account manager */
+.user-control-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.user-control-stat{padding:17px 19px;border:1px solid #E2E7F2;border-radius:14px;background:#fff;box-shadow:var(--shadow);border-top:4px solid #6479E8}
+.user-control-stat span{display:block;font-size:12px;color:#66738F;font-weight:600}
+.user-control-stat strong{display:block;font:700 28px 'Bricolage Grotesque',sans-serif;color:#202D55;margin-top:5px}
+.user-control-stat.stat-green{border-top-color:#24B47E}
+.user-control-stat.stat-orange{border-top-color:#F2A93B}
+.user-control-stat.stat-purple{border-top-color:#9A72E8}
+.user-list-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.user-list-heading h2{margin-bottom:0}
+.user-list-heading input{max-width:300px;background:#F9FAFF}
+.user-admin-intro{font-size:13px;margin:10px 0 18px}
+.user-control-list{gap:12px}
+.user-control-card{border:1px solid #E1E6F2;border-radius:13px;background:#fff;overflow:hidden}
+.user-control-card[hidden]{display:none}
+.user-control-card summary{list-style:none;display:flex;align-items:center;gap:13px;padding:15px 17px;cursor:pointer}
+.user-control-card summary::-webkit-details-marker{display:none}
+.user-control-card summary:hover{background:#F8F9FF}
+.user-avatar{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:#E9EDFF;color:#4058BE;font:800 18px 'Bricolage Grotesque',sans-serif}
+.user-summary-main{display:grid;gap:4px;min-width:0;flex:1}
+.user-summary-main strong{font-size:14px;color:#202D55}
+.user-summary-main small{font-size:12px;color:#74809A;overflow-wrap:anywhere}
+.user-summary-tags{display:flex;gap:7px;flex-wrap:wrap}
+.user-summary-tags em{font-style:normal;font-size:10px;font-weight:800;padding:5px 8px;border-radius:99px;white-space:nowrap}
+.role-tag{background:#EEF0FF;color:#485EC5}
+.role-client{background:#F1EAFE;color:#7950B8}
+.account-active{background:#E9F8F0;color:#18764F}
+.account-suspended{background:#FFF0E8;color:#B85B25}
+.user-summary-arrow{color:#69779B;font-size:20px;transition:transform .2s}
+.user-control-card[open] .user-summary-arrow{transform:rotate(180deg)}
+.user-control-body{padding:0 18px 18px;border-top:1px solid #EDF0F7;background:#FCFCFF}
+.user-activity-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:15px 0}
+.user-activity-row div{padding:11px 13px;border:1px solid #E8EBF5;border-radius:10px;background:#fff}
+.user-activity-row small{display:block;color:#74809A;font-size:11px}
+.user-activity-row strong{display:block;color:#26365F;font-size:17px;margin-top:3px}
+.user-edit-form{padding:16px;background:#fff;border:1px solid #E7EAF3;border-radius:12px}
+.user-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.user-edit-grid label{margin-top:8px}
+.user-edit-grid input,.user-edit-grid select{background:#FCFCFF}
+.password-reset-field{grid-column:1/-1}
+.password-reset-field small{display:block;margin-top:6px;color:#77829A;font-size:11px}
+.user-edit-actions{display:flex;align-items:center;gap:17px;flex-wrap:wrap;margin-top:14px}
+.user-edit-actions button{width:auto;margin:0;padding:11px 18px;background:linear-gradient(135deg,#FF788D,#FF9AA8);border:0;color:#391D27}
+.user-edit-actions a{font-size:12px;font-weight:800;color:#4058BE}
+@media(max-width:850px){.user-control-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .user-list-heading{align-items:stretch;flex-direction:column}
+ .user-list-heading input{max-width:none}
+ .user-control-card summary{gap:9px;flex-wrap:wrap}
+ .user-summary-main{min-width:calc(100% - 65px)}
+ .user-summary-tags{margin-left:51px}
+ .user-summary-arrow{margin-left:auto}
+ .user-edit-grid{grid-template-columns:1fr}
+ .password-reset-field{grid-column:auto}
+ .user-activity-row{gap:6px}
+ .user-activity-row div{padding:9px}
+ .user-activity-row strong{font-size:15px}
+ .user-edit-actions{align-items:stretch;flex-direction:column}
+ .user-edit-actions button{width:100%}
+}
