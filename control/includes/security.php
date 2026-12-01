@@ -17,7 +17,7 @@ function grabuild_security_event(string $event, string $severity = 'medium', str
     $country = strtoupper(trim((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? '')));
     if (!preg_match('/^[A-Z]{2}$/', $country) || in_array($country, ['XX','T1'], true)) $country = 'Unknown';
 
-    $path = dirname(__DIR__, 2) . '/private_data/control-cms/security_events.json';
+    $path = dirname(__DIR__, 3) . '/private_data/control-cms/security_events.json';
     $dir = dirname($path);
     if (!is_dir($dir)) @mkdir($dir, 0700, true);
     if (!is_dir($dir)) return;
