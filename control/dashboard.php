@@ -17,7 +17,7 @@ require_admin();
 <p class="eyebrow">ADMIN PANEL</p>
 <nav>
 <a class="active" href="dashboard.php">Overview</a>
-<a href="#blog">Blog Management</a><a href="#users">Users & Clients</a>
+<a href="blog.php">Blog Management</a><a href="#users">Users & Clients</a>
 <a href="#audits">Website Audits</a><a href="#messages">Messages & Files</a>
 <a href="#settings">Settings</a>
 </nav>
@@ -27,7 +27,7 @@ require_admin();
 <header class="topbar"><div><p class="eyebrow">GRABUILD CONTROL</p><h1>Dashboard</h1></div><span class="admin-pill"><?= h((string)$_SESSION['admin_email']) ?></span></header>
 <section class="welcome"><p class="eyebrow">WELCOME BACK</p><h2>Your website, one place.</h2><p class="muted">The new control panel foundation is ready. Modules will be activated step by step.</p></section>
 <div class="module-grid">
-<article class="module" id="blog"><span class="module-icon">B</span><h3>Blog Management</h3><p>Create, edit and optimise posts.</p><span class="status">Next module</span></article>
+<a class="module module-link" id="blog" href="blog.php"><span class="module-icon">B</span><h3>Blog Management</h3><p>Create, edit and optimise posts.</p><span class="status">Open module</span></a>
 <article class="module" id="users"><span class="module-icon">U</span><h3>Users & Clients</h3><p>Manage registrations and client access.</p><span class="status">Planned</span></article>
 <article class="module" id="audits"><span class="module-icon">A</span><h3>Website Audits</h3><p>Review requests and deliver reports.</p><span class="status">Planned</span></article>
 <article class="module" id="messages"><span class="module-icon">M</span><h3>Messages & Files</h3><p>Communicate and share documents.</p><span class="status">Planned</span></article>
