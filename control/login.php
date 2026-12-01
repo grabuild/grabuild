@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/security.php';
 
 if (is_admin_logged_in()) {
     header('Location: dashboard.php');
@@ -15,6 +16,7 @@ if (!$admin) {
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valid()) {
+        grabuild_security_event('Admin login rejected: invalid CSRF token', 'high', (string)($_POST['email'] ?? ''), 'Login form token validation failed');
         $error = 'Your session expired. Please try again.';
     } else {
         $email = strtolower(trim((string)($_POST['email'] ?? '')));
@@ -22,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $storedEmail = strtolower((string)($admin['email'] ?? ''));
         $hash = (string)($admin['password_hash'] ?? '');
         if ($email !== '' && hash_equals($storedEmail, $email) && $hash !== '' && password_verify($password, $hash)) {
+            grabuild_security_event('Admin login successful', 'low', $storedEmail, 'Administrator authenticated');
             session_regenerate_id(true);
             $_SESSION['admin_id'] = 'primary-admin';
             $_SESSION['admin_email'] = $storedEmail;
@@ -29,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: dashboard.php');
             exit;
         }
+        grabuild_security_event('Admin login failed', 'high', $email, 'Incorrect admin credentials');
         usleep(350000);
         $error = 'Email or password is incorrect.';
     }
