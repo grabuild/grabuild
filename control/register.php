@@ -65,6 +65,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'created_at' => gmdate('c')
                 ];
                 if (write_json('users.json', $users)) {
+                    require_once __DIR__ . '/includes/email.php';
+                    grabuild_send_email(
+                        $email,
+                        'Welcome to Grabuild - Your Account Is Ready',
+                        $name,
+                        'ACCOUNT REGISTRATION',
+                        'Welcome to Grabuild!',
+                        'Your account has been created successfully. You can now sign in and manage your profile, SEO audits and dashboard activity.',
+                        ['User ID' => $username, 'Registered email' => $email, 'Account status' => 'Active'],
+                        'Open your dashboard',
+                        'https://grabuild.com/control/user-dashboard.php',
+                        'If you did not create this account, please contact support@grabuild.com.'
+                    );
                     session_regenerate_id(true);
                     $_SESSION['user_id'] = end($users)['id'];
                     $_SESSION['user_email'] = $email;
