@@ -1,10 +1,11 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/security.php';
 if (!empty($_SESSION['user_id'])) { header('Location: user-dashboard.php'); exit; }
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!csrf_valid()) $error = 'Your session expired. Please try again.';
+    if (!csrf_valid()) { grabuild_security_event('Member login rejected: invalid CSRF token', 'high', (string)($_POST['identifier'] ?? ''), 'Login form token validation failed'); $error = 'Your session expired. Please try again.'; }
     else {
         $identifier = trim((string)($_POST['identifier'] ?? ''));
         $identifierEmail = strtolower($identifier);
@@ -17,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($matchesEmail || $matchesUsername) { $found = $user; break; }
         }
         if ($found && ($found['status'] ?? 'active') === 'active' && password_verify($password, (string)($found['password_hash'] ?? ''))) {
+            grabuild_security_event('Member login successful', 'low', (string)$found['email'], 'Member authenticated');
             session_regenerate_id(true);
             $_SESSION['user_id'] = (string)$found['id'];
             $_SESSION['user_email'] = (string)$found['email'];
@@ -25,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: user-dashboard.php');
             exit;
         }
+        grabuild_security_event('Member login failed', 'medium', $identifier, 'Incorrect credentials or unavailable account');
         usleep(350000);
         $error = 'Email or password is incorrect, or the account is unavailable.';
     }
