@@ -80,15 +80,20 @@ $editTags=implode(', ',(array)($editing['tags']??[]));
 <style>
 .category-picker{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 14px}.category-choice{display:inline-flex;align-items:center;gap:7px;background:#f2efff;border:1px solid #ddd5ff;border-radius:9px;padding:8px 11px;font-size:13px}.category-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.small-action{border:0;border-radius:9px;padding:9px 13px;background:#eee9ff;color:#4730a0;font-weight:700;cursor:pointer}.tag-input{width:100%}.alt-field{margin-top:9px}.autosave-status{font-size:12px;color:#68708a}.autosave-status.saving{color:#a45a00}.autosave-status.saved{color:#16804a}.post-filter{display:flex;gap:8px;margin:12px 0 16px}.post-filter a{padding:7px 12px;border-radius:20px;background:#f0eff7;color:#4d4b60;text-decoration:none;font-size:13px}.post-filter a.active{background:#282044;color:white}.post-admin-item[hidden]{display:none!important}
 
-.modern-toolbar{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px;padding:10px;background:#f7f8fc;border:1px solid #e1e5ef;border-radius:12px}
-.toolbar-group{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:7px;background:#fff;border:1px solid #e3e7f0;border-radius:9px;min-width:0}
-.toolbar-group-title{width:100%;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#818aa3;padding:0 3px 2px}
-.modern-toolbar button,.modern-toolbar select,.toolbar-color{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;border:1px solid #d6dcec;border-radius:7px;background:#fff;color:#33436f;padding:6px 9px;font:600 12px 'Hanken Grotesk',sans-serif;cursor:pointer}
-.modern-toolbar button:hover{background:#f0edff;border-color:#bcb1f5}
-.modern-toolbar button:disabled{opacity:.4;cursor:not-allowed}
-.modern-toolbar select{max-width:86px}
-.toolbar-color{cursor:pointer;font-weight:800;padding:4px 7px}
-.toolbar-color input{width:22px;height:22px;padding:0;border:0;background:transparent;cursor:pointer}
+.modern-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:13px;background:linear-gradient(145deg,#f8f9fc,#f2f4f9);border:1px solid #e5e8f0;border-radius:13px}
+.toolbar-group{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:6px;min-width:0;padding:10px 11px;background:#fff;border:1px solid #e7eaf1;border-radius:10px;box-shadow:0 2px 7px rgba(36,48,76,.035)}
+.toolbar-group-title{display:flex;align-items:center;flex:0 0 100%;width:100%;margin:0 0 3px;padding:0 0 7px;border-bottom:1px solid #f0f1f5;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#7c8499}
+.modern-toolbar button,.modern-toolbar select,.toolbar-color{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;min-width:34px;min-height:32px;margin:0;padding:6px 9px;border:1px solid #e2e6ee;border-radius:7px;background:#fff;color:#394563;font:600 12px 'Hanken Grotesk',sans-serif;box-shadow:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.modern-toolbar button:hover{background:#fff1f3;border-color:#ffcbd4;color:#a83e56;box-shadow:none;transform:none}
+.modern-toolbar button:focus-visible{outline:2px solid rgba(255,120,141,.35);outline-offset:1px}
+.modern-toolbar button:disabled{opacity:.35;cursor:not-allowed;background:#f7f8fa}
+.modern-toolbar select{width:auto;max-width:78px;min-width:70px;padding:6px 7px;background:#fbfcfe}
+.toolbar-color{min-width:39px;padding:4px 6px;font-weight:800}
+.toolbar-color input{width:21px;height:21px;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
+.toolbar-group:nth-child(4){grid-column:1/-1}
+.toolbar-group:nth-child(4) button{min-width:44px}
+.toolbar-group:last-child{grid-column:auto}
+@media(max-width:650px){.modern-toolbar{grid-template-columns:1fr;padding:9px;gap:8px}.toolbar-group:nth-child(4){grid-column:auto}.toolbar-group{padding:9px}.modern-toolbar button{min-height:30px;padding:5px 8px;font-size:11px}}
 .html-source{display:block;width:100%;min-height:68vh;padding:24px;border:0;outline:0;resize:vertical;background:#172033;color:#D9E5FF;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
 .html-source[hidden]{display:none}
 .article-editor img{cursor:pointer}
