@@ -17,6 +17,12 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
  else {
   $action=(string)($_POST['action']??'request');
   if ($action==='request') {
+   $guardPath=$private.'/audit_requests.lock';
+   $guard=@fopen($guardPath,'c');
+   if(!$guard || !flock($guard,LOCK_EX)){
+    if($guard) fclose($guard);
+    $error='The audit system is temporarily busy. Please try again shortly.';
+   } else {
    $name=trim((string)($_POST['name']??'')); $email=strtolower(trim((string)($_POST['email']??''))); $phone=trim((string)($_POST['phone']??'')); $url=trim((string)($_POST['website_url']??'')); $type=(string)($_POST['audit_type']??'');
    $parts=parse_url($url); $host=strtolower((string)($parts['host']??'')); $host=preg_replace('/^www\./','',$host);
    if ($name===''||strlen($name)>100) $error='Please enter your name.';
@@ -71,6 +77,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
      }
     }
    }
+   flock($guard,LOCK_UN);
+   fclose($guard);
+   @chmod($guardPath,0600);
   } elseif($action==='recover') {
    $email=strtolower(trim((string)($_POST['recover_email']??'')));
    if(!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter the email address used for the audit request.';
