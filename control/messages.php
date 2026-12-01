@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $bodyText = "Hello " . (string)($member['name'] ?? 'Member') . ",\n\nYou have received a new message from Grabuild. Sign in to your dashboard to read the message";
                         if ($attachment) $bodyText .= " and access the attached file";
                         $bodyText .= ".\n\nhttps://grabuild.com/control/user-dashboard.php\n\nGrabuild";
-                        $headers = "From: Grabuild <support@grabuild.com>\\r\\nReply-To: support@grabuild.com\\r\\nContent-Type: text/plain; charset=UTF-8";
+                        $headers = "From: Grabuild <support@grabuild.com>\r\nReply-To: support@grabuild.com\\r\\nContent-Type: text/plain; charset=UTF-8";
                         @mail((string)$member['email'], $subject, $bodyText, $headers);
                     }
                     header('Location: messages.php?sent=1');
