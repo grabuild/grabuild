@@ -6,7 +6,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_name('grabuild_control_session');
     session_set_cookie_params([
         'lifetime' => 0,
-        'path' => '/control/',
+        'path' => '/',
         'secure' => $secure,
         'httponly' => true,
         'samesite' => 'Strict',
