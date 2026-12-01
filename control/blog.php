@@ -88,7 +88,7 @@ if (isset($_GET['edit'])) {
 if (isset($_GET['saved'])) $notice = 'Post saved successfully.';
 $publishedCount = count(array_filter($posts, fn($p) => !empty($p['published'])));
 ?>
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Blog Management | Grabuild</title><link rel="stylesheet" href="assets/style.css"></head>
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Blog Management | Grabuild</title><link rel="stylesheet" href="assets/style.css?v=20261201"></head>
 <body><div class="app-shell"><aside class="sidebar"><a class="brand" href="../">GRABUILD<span>.</span></a><p class="eyebrow">ADMIN PANEL</p><nav><a href="dashboard.php">Overview</a><a class="active" href="blog.php">Blog Management</a><a href="users.php">Users & Clients</a><a href="audits.php">Website Audits</a><a href="messages.php">Messages & Files</a></nav><form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>"><button class="logout" type="submit">Log out</button></form></aside>
 <main class="main-content"><header class="topbar"><div><p class="eyebrow">CONTENT</p><h1>Blog Management</h1></div><a class="text-link" href="/blog/" target="_blank" rel="noopener">View public blog ↗</a></header>
 <?php if ($notice): ?><div class="notice"><?= h($notice) ?></div><?php endif; ?><?php if ($error): ?><div class="notice error"><?= h($error) ?></div><?php endif; ?>
