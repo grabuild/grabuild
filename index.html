@@ -1078,7 +1078,16 @@ document.addEventListener("DOMContentLoaded", async function () {
 .member-header-profile[hidden]{display:none}
 #memberHeaderAvatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#FF788D;color:#171717;font-weight:800}
 #memberHeaderAvatar img{width:100%;height:100%;object-fit:cover}
-@media(max-width:900px){.member-header-actions{flex-wrap:wrap}}
+/* Keep both header actions visible and aligned */
+#primaryNav{flex:1;justify-content:flex-end;min-width:0}
+#primaryNav .nav-links{gap:clamp(.5rem,1.1vw,1rem)}
+#primaryNav .nav-links a{font-size:clamp(.78rem,.9vw,.92rem);white-space:nowrap}
+.member-header-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.member-header-actions .btn2{white-space:nowrap}
+@media(max-width:767px){
+  #primaryNav .member-header-actions{display:flex;flex-wrap:wrap;gap:9px}
+  #primaryNav.open .member-header-actions .btn2{display:inline-flex;margin-top:.6rem}
+}
 </style>
 <script>
 (function(){
