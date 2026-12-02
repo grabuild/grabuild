@@ -2,6 +2,21 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 require_admin();
+
+// Serialize admin edits with public audit submissions and report downloads.
+$auditDataLockPath = $PRIVATE_DIR . '/audits.lock';
+$auditDataLock = @fopen($auditDataLockPath, 'c');
+if (!$auditDataLock || !flock($auditDataLock, LOCK_EX)) {
+    if ($auditDataLock) fclose($auditDataLock);
+    http_response_code(503);
+    exit('Audit records are temporarily busy. Please try again.');
+}
+register_shutdown_function(static function () use ($auditDataLock, $auditDataLockPath): void {
+    flock($auditDataLock, LOCK_UN);
+    fclose($auditDataLock);
+    @chmod($auditDataLockPath, 0600);
+});
+
 $audits=read_json('audits.json',[]);
 $error='';$notice='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
