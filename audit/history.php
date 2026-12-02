@@ -73,8 +73,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['logout_history'])) {
 $email = $confirmed ? strtolower((string)$_SESSION['audit_verified_email']) : '';
 $records = [];
 if ($confirmed && $email !== '') {
-    foreach (read_json('audits.json', []) as $audit) {
-        if (strtolower((string)($audit['email'] ?? '')) === $email) $records[] = $audit;
+    $auditReadLockPath = $PRIVATE_DIR . '/audits.lock';
+    $auditReadLock = @fopen($auditReadLockPath, 'c');
+    if ($auditReadLock && flock($auditReadLock, LOCK_SH)) {
+        foreach (read_json('audits.json', []) as $audit) {
+            if (strtolower((string)($audit['email'] ?? '')) === $email) $records[] = $audit;
+        }
+        flock($auditReadLock, LOCK_UN);
+        fclose($auditReadLock);
+    } else {
+        if ($auditReadLock) fclose($auditReadLock);
+        $error = 'Your audit records are temporarily unavailable. Please reload this page.';
     }
     usort($records, static fn($a, $b) => strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? '')));
 }
