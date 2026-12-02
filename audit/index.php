@@ -150,7 +150,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
      if($portalLock)fclose($portalLock);
      $notice='If matching audit records exist, a secure history-access link will be sent to that email address. Check your inbox.';
     } else {
-     $audits=audit_read('audits.json');
+     $auditsLockPath=$private.'/audits.lock';
+     $auditsLock=@fopen($auditsLockPath,'c');
+     $audits=[];
+     if($auditsLock&&flock($auditsLock,LOCK_SH)){
+      $audits=audit_read('audits.json');
+      flock($auditsLock,LOCK_UN);fclose($auditsLock);
+     } else {
+      if($auditsLock)fclose($auditsLock);
+     }
      $matches=false;
      foreach($audits as $a)if(strtolower((string)($a['email']??''))===$email){$matches=true;break;}
      if($matches){
