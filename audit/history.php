@@ -7,7 +7,7 @@ header('Pragma: no-cache');
 header('Referrer-Policy: no-referrer');
 header('X-Content-Type-Options: nosniff');
 
-$token = (string)($_GET['token'] ?? $_POST['token'] ?? '');
+$token = (string)($_POST['token'] ?? $_GET['token'] ?? '');
 $tokenHash = preg_match('/^[a-f0-9]{64}$/', $token) ? hash('sha256', $token) : '';
 $tokens = read_json('audit_portal_tokens.json', []);
 $entry = $tokenHash !== '' ? ($tokens[$tokenHash] ?? null) : null;
@@ -18,22 +18,44 @@ $tokenValid = is_array($entry)
 $error = '';
 $confirmed = !empty($_SESSION['audit_verified_email'])
     && (int)($_SESSION['audit_verified_until'] ?? 0) >= time();
+if (!$confirmed && isset($_SESSION['audit_verified_email'])) {
+    unset($_SESSION['audit_verified_email'], $_SESSION['audit_verified_until']);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_access'])) {
     if (!csrf_valid()) {
         $error = 'Your session expired. Open the email link again.';
-    } elseif (!$tokenValid) {
+    } elseif ($tokenHash === '') {
         $error = 'This access link has expired or has already been used. Request a new link.';
     } else {
-        session_regenerate_id(true);
-        $_SESSION['audit_verified_email'] = strtolower((string)$entry['email']);
-        $_SESSION['audit_verified_until'] = time() + 43200;
-        unset($tokens[$tokenHash]);
-        if (!write_json('audit_portal_tokens.json', $tokens)) {
-            unset($_SESSION['audit_verified_email'], $_SESSION['audit_verified_until']);
-            $error = 'We could not complete secure access. Please request a new link.';
+        $lockPath = $PRIVATE_DIR . '/audit_portal_tokens.lock';
+        $lock = @fopen($lockPath, 'c');
+        if (!$lock || !flock($lock, LOCK_EX)) {
+            if ($lock) fclose($lock);
+            $error = 'Secure access is temporarily unavailable. Please try again.';
         } else {
-            $confirmed = true;
+            // Re-read under the same lock used when recovery links are created.
+            $tokens = read_json('audit_portal_tokens.json', []);
+            $entry = $tokens[$tokenHash] ?? null;
+            $tokenValid = is_array($entry)
+                && filter_var((string)($entry['email'] ?? ''), FILTER_VALIDATE_EMAIL)
+                && (int)($entry['expires_at'] ?? 0) >= time();
+            if (!$tokenValid) {
+                $error = 'This access link has expired or has already been used. Request a new link.';
+            } else {
+                unset($tokens[$tokenHash]);
+                if (!write_json('audit_portal_tokens.json', $tokens)) {
+                    $error = 'We could not complete secure access. Please request a new link.';
+                } else {
+                    session_regenerate_id(true);
+                    $_SESSION['audit_verified_email'] = strtolower((string)$entry['email']);
+                    $_SESSION['audit_verified_until'] = time() + 43200;
+                    $confirmed = true;
+                }
+            }
+            flock($lock, LOCK_UN);
+            fclose($lock);
+            @chmod($lockPath, 0600);
         }
     }
 }
@@ -42,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['logout_history'])) {
     if (csrf_valid()) {
         unset($_SESSION['audit_verified_email'], $_SESSION['audit_verified_until']);
         $confirmed = false;
+        session_regenerate_id(true);
     } else {
         $error = 'Your session expired. Please try again.';
     }
