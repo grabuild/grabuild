@@ -19,7 +19,7 @@ $error = '';
 $confirmed = !empty($_SESSION['audit_verified_email'])
     && (int)($_SESSION['audit_verified_until'] ?? 0) >= time();
 if (!$confirmed && isset($_SESSION['audit_verified_email'])) {
-    unset($_SESSION['audit_verified_email'], $_SESSION['audit_verified_until']);
+    unset($_SESSION['audit_verified_email'], $_SESSION['audit_verified_audit_id'], $_SESSION['audit_verified_until']);
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_access'])) {
@@ -49,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_access'])) {
                 } else {
                     session_regenerate_id(true);
                     $_SESSION['audit_verified_email'] = strtolower((string)$entry['email']);
+                    $_SESSION['audit_verified_audit_id'] = preg_match('/^[0-9]{1,12}$/', (string)($entry['audit_id'] ?? '')) ? (string)$entry['audit_id'] : '';
                     $_SESSION['audit_verified_until'] = time() + 43200;
                     $confirmed = true;
                 }
@@ -77,7 +78,10 @@ if ($confirmed && $email !== '') {
     $auditReadLock = @fopen($auditReadLockPath, 'c');
     if ($auditReadLock && flock($auditReadLock, LOCK_SH)) {
         foreach (read_json('audits.json', []) as $audit) {
-            if (strtolower((string)($audit['email'] ?? '')) === $email) $records[] = $audit;
+            if (strtolower((string)($audit['email'] ?? '')) === $email) {
+                $filterId = (string)($_SESSION['audit_verified_audit_id'] ?? '');
+                if ($filterId === '' || (string)($audit['id'] ?? '') === $filterId) $records[] = $audit;
+            }
         }
         flock($auditReadLock, LOCK_UN);
         fclose($auditReadLock);
@@ -92,7 +96,7 @@ function history_status(string $status): string {
     return [
         'received' => 'Request Received',
         'in_review' => 'Under Review',
-        'report_ready' => 'Report Available',
+        'report_ready' => 'Report Ready',
         'completed' => 'Completed'
     ][$status] ?? ucwords(str_replace('_', ' ', $status));
 }
@@ -134,7 +138,7 @@ function history_date(string $value): string {
 <section class="history-card">
 <p class="eyebrow" style="margin:0 0 8px">PRIVATE AUDIT PORTAL</p>
 <h1>Your Audit History</h1>
-<p class="history-muted">Verified email: <?=history_h($email)?>. All audit requests registered with this email address are listed below.</p>
+<p class="history-muted">Verified email: <?=history_h($email)?>. All audit requests for this verified email are listed below. If you searched by Audit ID, only that request is shown.</p>
 <form method="post" style="text-align:right"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><button class="history-button" type="submit" name="logout_history" value="1">Sign out of history</button></form>
 <?php if (!$records): ?>
 <div class="history-empty">No audit requests were found for this email address.</div>
