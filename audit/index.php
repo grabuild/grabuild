@@ -13,7 +13,7 @@ if (!is_dir($private)) @mkdir($private,0700,true);
 function audit_h(string $v): string { return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
 function audit_read(string $file): array { global $private; $p=$private.'/'.$file; if(!is_file($p))return []; $v=json_decode((string)file_get_contents($p),true); return is_array($v)?$v:[]; }
 function audit_write(string $file,array $data): bool { global $private; $p=$private.'/'.$file; $j=json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES); if($j===false)return false; $ok=file_put_contents($p,$j,LOCK_EX)!==false; if($ok)@chmod($p,0600); return $ok; }
-function audit_mail(string $to,string $subject,string $body): bool { $headers="From: Grabuild Audits <audits@grabuild.com>\r\nReply-To: support@grabuild.com\r\nContent-Type: text/plain; charset=UTF-8"; return @mail($to,$subject,$body,$headers); }
+function audit_mail(string $to,string $subject,string $body): bool { require_once __DIR__ . '/../control/includes/email.php'; return grabuild_smtp_send($to,$subject,$body,"Content-Type: text/plain; charset=UTF-8"); }
 
 $error=''; $notice=''; $auditId='';
 if ($_SERVER['REQUEST_METHOD']==='POST') {
