@@ -858,12 +858,12 @@
 
         <div class="field">
           <button type="submit" class="btn2">
-            Send Message via WhatsApp
+            Send Enquiry
           </button>
         </div>
 
-        <p class="form-note">
-          Your message will open in WhatsApp so you can review and send it directly to Grabuild.
+        <p class="form-note" id="formNote" role="status" aria-live="polite">
+          Your enquiry will be sent to Grabuild. You can also contact us directly on WhatsApp.
         </p>
 
       </form>
@@ -925,11 +925,10 @@
 <script src="js/vendor/bootstrap.bundle.min.js"></script>
 <script src="js/main.js"></script>
 
-<!-- Pricing selection and WhatsApp contact form -->
+<!-- Pricing selection and email contact form -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
-  /* Select the chosen pricing plan in the contact form */
+  // Keep pricing-plan selection.
   document.querySelectorAll('.price-card [data-plan]').forEach(function(button) {
     button.addEventListener('click', function() {
       var plan = button.getAttribute('data-plan');
@@ -939,48 +938,68 @@ document.addEventListener('DOMContentLoaded', function () {
         var matchingOption = Array.from(select.options).find(function(option) {
           return option.value.toLowerCase().includes(plan.toLowerCase());
         });
-
-        if (matchingOption) {
-          select.value = matchingOption.value;
-        }
+        if (matchingOption) select.value = matchingOption.value;
       }
     });
   });
 
-  /* Send the contact form details through WhatsApp */
+  // Send enquiry to Grabuild by email; keep WhatsApp contact available.
   var contactForm = document.getElementById('grabuildContactForm');
+  var note = document.getElementById('formNote');
 
-  if (contactForm) {
-    contactForm.addEventListener('submit', function(event) {
-      event.preventDefault();
+  if (!contactForm || !note) return;
 
-      if (!contactForm.reportValidity()) {
-        return;
+  contactForm.addEventListener('submit', async function(event) {
+    event.preventDefault();
+    if (!contactForm.reportValidity()) return;
+
+    var button = contactForm.querySelector('button[type="submit"]');
+    var originalText = button.textContent.trim();
+    button.disabled = true;
+    button.textContent = 'Sending...';
+    note.textContent = 'Sending your enquiry...';
+
+    try {
+      var response = await fetch('/contact-submit.php', {
+        method: 'POST',
+        body: new FormData(contactForm),
+        headers: { 'Accept': 'application/json' }
+      });
+
+      var result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Your enquiry could not be sent.');
       }
 
-      var name = document.getElementById('contactName').value.trim();
-      var email = document.getElementById('contactEmail').value.trim();
-      var website = document.getElementById('contactWebsite').value.trim();
-      var service = document.getElementById('contactService').value;
-      var message = document.getElementById('contactMessage').value.trim();
+      contactForm.reset();
+      note.replaceChildren();
 
-      var whatsappMessage =
-        "Hello Grabuild,\n\n" +
-        "I would like to enquire about your SEO services.\n\n" +
-        "Name: " + name + "\n" +
-        "Email: " + email + "\n" +
-        "Website: " + (website || "Not provided") + "\n" +
-        "Service: " + service + "\n\n" +
-        "Message:\n" + message;
+      var status = document.createElement('span');
+      status.textContent = 'Thank you! Your enquiry has been emailed to Grabuild. ';
+      note.appendChild(status);
 
-      var whatsappURL =
-        "https://wa.me/8801614730573?text=" +
-        encodeURIComponent(whatsappMessage);
+      var whatsapp = document.createElement('a');
+      whatsapp.href = 'https://wa.me/8801614730573';
+      whatsapp.target = '_blank';
+      whatsapp.rel = 'noopener noreferrer';
+      whatsapp.textContent = 'Contact us on WhatsApp';
+      note.appendChild(whatsapp);
 
-      window.open(whatsappURL, "_blank", "noopener,noreferrer");
-    });
-  }
-
+    } catch (error) {
+      note.textContent = error.message || 'Something went wrong. Please try again or contact us on WhatsApp.';
+      var separator = document.createTextNode(' ');
+      note.appendChild(separator);
+      var whatsappLink = document.createElement('a');
+      whatsappLink.href = 'https://wa.me/8801614730573';
+      whatsappLink.target = '_blank';
+      whatsappLink.rel = 'noopener noreferrer';
+      whatsappLink.textContent = 'Contact us on WhatsApp';
+      note.appendChild(whatsappLink);
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  });
 });
 </script>
 <!-- GRABUILD CMS CONNECTION -->
