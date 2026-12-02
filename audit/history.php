@@ -16,6 +16,7 @@ $tokenValid = is_array($entry)
     && (int)($entry['expires_at'] ?? 0) >= time();
 
 $error = '';
+$justVerified = false;
 $confirmed = !empty($_SESSION['audit_verified_email'])
     && (int)($_SESSION['audit_verified_until'] ?? 0) >= time();
 if (!$confirmed && isset($_SESSION['audit_verified_email'])) {
@@ -52,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_access'])) {
                     $_SESSION['audit_verified_audit_id'] = preg_match('/^[0-9]{1,12}$/', (string)($entry['audit_id'] ?? '')) ? (string)$entry['audit_id'] : '';
                     $_SESSION['audit_verified_until'] = time() + 43200;
                     $confirmed = true;
+                    $justVerified = true;
                 }
             }
             flock($lock, LOCK_UN);
@@ -59,6 +61,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_access'])) {
             @chmod($lockPath, 0600);
         }
     }
+}
+
+if ($justVerified) {
+    header('Location: ./#recover', true, 303);
+    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['logout_history'])) {
