@@ -229,7 +229,9 @@
       var existingDots = dotsWrap.querySelectorAll("button");
       if (existingDots.length === cards.length) {
         dots = Array.prototype.slice.call(existingDots);
-      } else if (!existingDots.length) {
+      } else {
+        // Keep the controls in sync when the number of testimonials changes.
+        dotsWrap.replaceChildren();
         cards.forEach(function (_, i) {
           var dot = document.createElement("button");
           dot.type = "button";
@@ -319,50 +321,6 @@
     updateUI();
   }
 
-  /* ------------------------------------------------- contact form ------ */
-  function initContactForm() {
-    var form = document.getElementById("contactForm");
-    if (!form) return;
-    var note = document.getElementById("formNote");
-
-    var setInvalid = function (input, bad) {
-      var field = input.closest(".field") || (input.parentNode && input.parentNode.closest(".field"));
-      if (field) field.classList.toggle("invalid", bad);
-    };
-
-    var validateEmail = function (v) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-    };
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var name = form.querySelector("#cf-name");
-      var email = form.querySelector("#cf-email");
-      var msg = form.querySelector("#cf-msg");
-      var ok = true;
-
-      if (name && !name.value.trim()) { setInvalid(name, true); ok = false; } else if (name) setInvalid(name, false);
-      if (email && !validateEmail(email.value.trim())) { setInvalid(email, true); ok = false; } else if (email) setInvalid(email, false);
-      if (msg && msg.value.trim().length < 2) { setInvalid(msg, true); ok = false; } else if (msg) setInvalid(msg, false);
-
-      if (!ok) {
-        var firstBad = form.querySelector(".field.invalid input, .field.invalid textarea");
-        if (firstBad) firstBad.focus();
-        if (note) note.classList.remove("show");
-        return;
-      }
-
-      if (note) note.classList.add("show");
-      form.reset();
-    });
-
-    // clear invalid state as the user fixes fields
-    form.addEventListener("input", function (e) {
-      var field = e.target.closest && e.target.closest(".field.invalid");
-      if (field) field.classList.remove("invalid");
-    });
-  }
-
   /* ----------------------------------------------------------- boot ---- */
   function boot() {
     initStickyHeader();
@@ -373,7 +331,6 @@
     initCounters();
     initFilters();
     initTestimonials();
-    initContactForm();
   }
 
   if (document.readyState === "loading") {
