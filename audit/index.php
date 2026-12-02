@@ -141,22 +141,27 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
    $email=strtolower(trim((string)($_POST['recover_email']??'')));
    if(!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter the email address used for the audit request.';
    else {
-    $audits=audit_read('audits.json'); $links=[];
-    foreach($audits as &$a) if(strtolower((string)($a['email']??''))===$email){
-     $token=bin2hex(random_bytes(32)); $a['access_token_hash']=hash('sha256',$token);
-     $links[]='Audit ID: '.$a['id'].' | Website: '.$a['website_url'].' | Status: '.$a['status'].' | Access: https://grabuild.com/audit/download.php?id='.rawurlencode((string)$a['id']).'&token='.$token;
+    $audits=audit_read('audits.json');
+    $matches=false;
+    foreach($audits as $a) if(strtolower((string)($a['email']??''))===$email){$matches=true;break;}
+    if($matches) {
+     $tokens=audit_read('audit_portal_tokens.json');
+     $now=time();
+     foreach($tokens as $key=>$entry) if(!is_array($entry)||(int)($entry['expires_at']??0)<$now) unset($tokens[$key]);
+     $portalToken=bin2hex(random_bytes(32));
+     $tokens[hash('sha256',$portalToken)]=['email'=>$email,'expires_at'=>$now+1800,'created_at'=>gmdate('c')];
+     if(audit_write('audit_portal_tokens.json',$tokens)) {
+      $portalLink='https://grabuild.com/audit/history.php?token='.rawurlencode($portalToken);
+      $sent=audit_mail($email,'Secure access to your Grabuild audit history',"You requested access to your Grabuild audit history.\n\nOpen this secure link within 30 minutes:\n".$portalLink."\n\nFor your security, the link can be used once. If you did not request this, you can ignore this email.");
+      if(!$sent) {
+       unset($tokens[hash('sha256',$portalToken)]);
+       audit_write('audit_portal_tokens.json',$tokens);
+      }
+     } else $error='We could not create a secure access link. Please try again later.';
     }
-    unset($a);
-    if($links){
-     if(audit_write('audits.json',$audits)){
-      $sent=audit_mail($email,'Your Grabuild audit details',"Your audit records:\n\n".implode("\n\n",$links)."\n\nKeep these links private.");
-     } else {
-      $links=[];
-      $error='We could not save the recovery request. Please try again later.';
-     }
-    }
-    if(!$error)$notice='If matching audit records exist, their details and secure access links have been sent to that email address.';
+    if(!$error)$notice='If matching audit records exist, a secure history-access link will be sent to that email address. Check your inbox.';
    }
+
   }
  }
 }
@@ -202,4 +207,4 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 <div class="audit-wrap"><header class="audit-head"><p class="eyebrow">FREE WEBSITE REVIEW</p><h1>Request Your Free SEO Audit</h1><p>Choose the review that best fits your website. <?= $memberLoggedIn ? 'Your request will be added to your member workspace.' : 'No account or login required.' ?></p></header>
 <?php if($error):?><div class="notice error"><?=audit_h($error)?></div><?php endif;?><?php if($notice):?><div class="notice"><?=audit_h($notice)?></div><?php endif;?>
 <div class="audit-grid"><section class="audit-box"><p class="eyebrow">NEW REQUEST</p><h2>Get your audit</h2><form method="post"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="request"><label for="audit-name">Your name</label><input id="audit-name" name="name" maxlength="100" required autocomplete="name" value="<?= $memberLoggedIn ? audit_h((string)($memberCurrent['name']??'')) : '' ?>"><label for="audit-email">Email address</label><input id="audit-email" type="email" name="email" maxlength="190" required autocomplete="email" value="<?= $memberLoggedIn ? audit_h((string)($memberCurrent['email']??'')) : '' ?>"><label for="audit-phone">Phone number</label><input id="audit-phone" type="tel" name="phone" maxlength="25" required autocomplete="tel"><label for="audit-url">Website URL</label><input id="audit-url" type="url" name="website_url" placeholder="https://example.com" required><label for="audit-type">Audit type</label><select id="audit-type" name="audit_type" required><option value="">Choose an audit</option><option value="technical">Technical SEO Audit</option><option value="on-page">On-Page SEO Audit</option><option value="local">Local SEO Audit</option></select><p class="muted">Your details are used to process this audit and contact you about its report. No marketing opt-in is required.</p><button type="submit">Request Free Audit</button></form></section>
-<aside class="audit-box" id="recover"><p class="eyebrow">REPORT ACCESS</p><h2>Already requested?</h2><p class="muted">Use the secure link sent to your email to access a completed report. If you have lost your Audit ID, request recovery below.</p><div class="audit-note"><strong>Report target:</strong> within 72 hours.<br><strong>Free assistance:</strong> target response within 6 hours, subject to availability.</div><form method="post"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="recover"><label for="recover-email">Registered email address</label><input id="recover-email" type="email" name="recover_email" required placeholder="you@example.com"><button type="submit">Recover Audit Details</button></form></aside></div><p class="audit-footer">© Grabuild · <a href="../">Back to website</a></p></div></main><?php if($memberLoggedIn): ?></div><?php endif; ?></body></html>
+<aside class="audit-box" id="recover"><p class="eyebrow">REPORT ACCESS</p><h2>Already requested?</h2><p class="muted">Request a secure email link to view every previous and new audit, check progress and download available reports.</p><div class="audit-note"><strong>Report target:</strong> within 72 hours.<br><strong>Free assistance:</strong> target response within 6 hours, subject to availability.</div><form method="post"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="recover"><label for="recover-email">Registered email address</label><input id="recover-email" type="email" name="recover_email" required placeholder="you@example.com"><button type="submit">Email Me a Secure History Link</button></form></aside></div><p class="audit-footer">© Grabuild · <a href="../">Back to website</a></p></div></main><?php if($memberLoggedIn): ?></div><?php endif; ?></body></html>
