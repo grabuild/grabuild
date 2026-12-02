@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
  else {
   $action=(string)($_POST['action']??'request');
   if ($action==='request') {
-   $guardPath=$private.'/audit_requests.lock';
+   $guardPath=$private.'/audits.lock';
    $guard=@fopen($guardPath,'c');
    if(!$guard || !flock($guard,LOCK_EX)){
     if($guard) fclose($guard);
@@ -85,12 +85,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
       $seqPath=$private.'/audit_sequence.json';
       $next=11750;
       $sequenceValid=true;
+      $maxExistingId=11749;
+      foreach($audits as $existingAudit){$existingId=(string)($existingAudit['id']??'');if(preg_match('/^[0-9]{1,12}$/',$existingId))$maxExistingId=max($maxExistingId,(int)$existingId);}
       if(is_file($seqPath)) {
        $decoded=json_decode((string)file_get_contents($seqPath),true);
        if(!is_array($decoded) || !isset($decoded['next']) || !is_numeric($decoded['next']) || (int)$decoded['next']<11750) {
         $sequenceValid=false;
        } else $next=(int)$decoded['next'];
       }
+      $next=max($next,$maxExistingId+1);
       if(!$sequenceValid) {
        $error='The Audit ID sequence needs administrator attention. Please contact support.';
        $next=null;
@@ -141,32 +144,45 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
    $email=strtolower(trim((string)($_POST['recover_email']??'')));
    if(!filter_var($email,FILTER_VALIDATE_EMAIL)) $error='Enter the email address used for the audit request.';
    else {
-    $audits=audit_read('audits.json');
-    $matches=false;
-    foreach($audits as $a) if(strtolower((string)($a['email']??''))===$email){$matches=true;break;}
-    if($matches) {
-     $tokens=audit_read('audit_portal_tokens.json');
-     $now=time();
-     $recentRecoveries=0;
-     foreach($tokens as $key=>$entry) {
-      if(!is_array($entry)||(int)($entry['expires_at']??0)<$now) { unset($tokens[$key]); continue; }
-      if(strtolower((string)($entry['email']??''))===$email && strtotime((string)($entry['created_at']??''))>$now-3600) $recentRecoveries++;
-     }
-     if($recentRecoveries<5) {
-     $portalToken=bin2hex(random_bytes(32));
-     $tokens[hash('sha256',$portalToken)]=['email'=>$email,'expires_at'=>$now+1800,'created_at'=>gmdate('c')];
-     if(audit_write('audit_portal_tokens.json',$tokens)) {
-      $portalLink='https://grabuild.com/audit/history.php?token='.rawurlencode($portalToken);
-      $sent=audit_mail($email,'Secure access to your Grabuild audit history',"You requested access to your Grabuild audit history.\n\nOpen this secure link within 30 minutes:\n".$portalLink."\n\nFor your security, the link can be used once. If you did not request this, you can ignore this email.");
-      if(!$sent) {
-       unset($tokens[hash('sha256',$portalToken)]);
-       audit_write('audit_portal_tokens.json',$tokens);
+    $portalLockPath=$private.'/audit_portal_tokens.lock';
+    $portalLock=@fopen($portalLockPath,'c');
+    if(!$portalLock||!flock($portalLock,LOCK_EX)){
+     if($portalLock)fclose($portalLock);
+     $notice='If matching audit records exist, a secure history-access link will be sent to that email address. Check your inbox.';
+    } else {
+     $audits=audit_read('audits.json');
+     $matches=false;
+     foreach($audits as $a)if(strtolower((string)($a['email']??''))===$email){$matches=true;break;}
+     if($matches){
+      $rateFile='audit_portal_recovery_limits.json';
+      $ratePath=$private.'/'.$rateFile;
+      $limits=audit_read($rateFile);
+      if(is_file($ratePath)&&!is_array(json_decode((string)@file_get_contents($ratePath),true)))$limits=[];
+      $now=time();
+      $rateKey=hash('sha256',$email);
+      $recent=array_values(array_filter($limits[$rateKey]??[],static fn($t)=>is_numeric($t)&&(int)$t>$now-3600));
+      if(count($recent)<5){
+       $recent[]=$now;
+       $limits[$rateKey]=$recent;
+       if(audit_write($rateFile,$limits)){
+        $tokens=audit_read('audit_portal_tokens.json');
+        foreach($tokens as $key=>$entry)if(!is_array($entry)||(int)($entry['expires_at']??0)<$now)unset($tokens[$key]);
+        $portalToken=bin2hex(random_bytes(32));
+        $tokenHash=hash('sha256',$portalToken);
+        $tokens[$tokenHash]=['email'=>$email,'expires_at'=>$now+1800,'created_at'=>gmdate('c')];
+        if(audit_write('audit_portal_tokens.json',$tokens)){
+         $portalLink='https://grabuild.com/audit/history.php?token='.rawurlencode($portalToken);
+         $sent=audit_mail($email,'Secure access to your Grabuild audit history',"You requested access to your Grabuild audit history.\n\nOpen this secure link within 30 minutes:\n".$portalLink."\n\nFor your security, the link can be used once. If you did not request this, you can ignore this email.");
+         if(!$sent){unset($tokens[$tokenHash]);audit_write('audit_portal_tokens.json',$tokens);}
+        }
+       }
       }
-     } else $error='We could not create a secure access link. Please try again later.';
      }
+     flock($portalLock,LOCK_UN);fclose($portalLock);@chmod($portalLockPath,0600);
+     $notice='If matching audit records exist, a secure history-access link will be sent to that email address. Check your inbox.';
     }
-    if(!$error)$notice='If matching audit records exist, a secure history-access link will be sent to that email address. Check your inbox.';
    }
+  }
 
   }
  }
