@@ -159,6 +159,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
       $limits=audit_read($rateFile);
       if(is_file($ratePath)&&!is_array(json_decode((string)@file_get_contents($ratePath),true)))$limits=[];
       $now=time();
+      foreach($limits as $key=>$times){
+       if(!is_array($times)){$limits[$key]=[];continue;}
+       $limits[$key]=array_values(array_filter($times,static fn($t)=>is_numeric($t)&&(int)$t>$now-3600));
+       if(!$limits[$key])unset($limits[$key]);
+      }
       $rateKey=hash('sha256',$email);
       $recent=array_values(array_filter($limits[$rateKey]??[],static fn($t)=>is_numeric($t)&&(int)$t>$now-3600));
       if(count($recent)<5){
@@ -184,7 +189,6 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
    }
   }
 
-  }
  }
 }
 ?>
