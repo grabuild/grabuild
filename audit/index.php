@@ -147,7 +147,12 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     if($matches) {
      $tokens=audit_read('audit_portal_tokens.json');
      $now=time();
-     foreach($tokens as $key=>$entry) if(!is_array($entry)||(int)($entry['expires_at']??0)<$now) unset($tokens[$key]);
+     $recentRecoveries=0;
+     foreach($tokens as $key=>$entry) {
+      if(!is_array($entry)||(int)($entry['expires_at']??0)<$now) { unset($tokens[$key]); continue; }
+      if(strtolower((string)($entry['email']??''))===$email && strtotime((string)($entry['created_at']??''))>$now-3600) $recentRecoveries++;
+     }
+     if($recentRecoveries<5) {
      $portalToken=bin2hex(random_bytes(32));
      $tokens[hash('sha256',$portalToken)]=['email'=>$email,'expires_at'=>$now+1800,'created_at'=>gmdate('c')];
      if(audit_write('audit_portal_tokens.json',$tokens)) {
@@ -158,6 +163,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
        audit_write('audit_portal_tokens.json',$tokens);
       }
      } else $error='We could not create a secure access link. Please try again later.';
+     }
     }
     if(!$error)$notice='If matching audit records exist, a secure history-access link will be sent to that email address. Check your inbox.';
    }
