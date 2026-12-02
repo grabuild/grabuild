@@ -232,6 +232,26 @@ if($accessEmail!=='' && $accessUntil>=time()){
 } else {
  unset($_SESSION['audit_verified_email'],$_SESSION['audit_verified_audit_id'],$_SESSION['audit_verified_until']);
 }
+// Select the most relevant request for the report/status panel below the service targets.
+$targetAuditRecord = $accessRecords[0] ?? null;
+if (!$targetAuditRecord) {
+ $targetAuditId = (string)($_SESSION['last_audit_id'] ?? '');
+ $targetEmail = $memberLoggedIn ? strtolower((string)($memberCurrent['email'] ?? '')) : '';
+ if ($targetAuditId !== '' || $targetEmail !== '') {
+  $targetLockPath = $private . '/audits.lock';
+  $targetLock = @fopen($targetLockPath, 'c');
+  if ($targetLock && flock($targetLock, LOCK_SH)) {
+   $targetAudits = audit_read('audits.json');
+   flock($targetLock, LOCK_UN);
+   fclose($targetLock);
+   foreach (array_reverse($targetAudits) as $candidate) {
+    $sameId = $targetAuditId !== '' && (string)($candidate['id'] ?? '') === $targetAuditId;
+    $sameMember = $targetEmail !== '' && strtolower((string)($candidate['email'] ?? '')) === $targetEmail;
+    if ($sameId || $sameMember) { $targetAuditRecord = $candidate; break; }
+   }
+  } elseif ($targetLock) fclose($targetLock);
+ }
+}
 function audit_status_label(string $status): string {
  return ['received'=>'Request Received','in_review'=>'Under Review','report_ready'=>'Report Ready','completed'=>'Completed'][$status]??ucwords(str_replace('_',' ',$status));
 }
@@ -278,6 +298,26 @@ function audit_status_label(string $status): string {
 <?php if($error):?><div class="notice error"><?=audit_h($error)?></div><?php endif;?><?php if($notice):?><div class="notice"><?=audit_h($notice)?></div><?php endif;?>
 <div class="audit-grid"><section class="audit-box"><p class="eyebrow">NEW REQUEST</p><h2>Get your audit</h2><form method="post"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="request"><label for="audit-name">Your name</label><input id="audit-name" name="name" maxlength="100" required autocomplete="name" value="<?= $memberLoggedIn ? audit_h((string)($memberCurrent['name']??'')) : '' ?>"><label for="audit-email">Email address</label><input id="audit-email" type="email" name="email" maxlength="190" required autocomplete="email" value="<?= $memberLoggedIn ? audit_h((string)($memberCurrent['email']??'')) : '' ?>"><label for="audit-phone">Phone number</label><input id="audit-phone" type="tel" name="phone" maxlength="25" required autocomplete="tel"><label for="audit-url">Website URL</label><input id="audit-url" type="url" name="website_url" placeholder="https://example.com" required><label for="audit-type">Audit type</label><select id="audit-type" name="audit_type" required><option value="">Choose an audit</option><option value="technical">Technical SEO Audit</option><option value="on-page">On-Page SEO Audit</option><option value="local">Local SEO Audit</option></select><p class="muted">Your details are used to process this audit and contact you about its report. No marketing opt-in is required.</p><button type="submit">Request Free Audit</button></form></section>
 <aside class="audit-box" id="recover"><p class="eyebrow">REPORT ACCESS</p><h2>Already requested?</h2><p class="muted">Search using your registered email address to view all audits, or enter an Audit ID to view one request. Verify access securely by email.</p><div class="audit-note"><strong>Report target:</strong> within 72 hours.<br><strong>Free assistance:</strong> target response within 6 hours, subject to availability.</div>
+<section class="audit-file-panel" aria-live="polite" style="margin:0 0 19px;padding:17px;border:1px solid #E8E5ED;border-radius:13px;background:#FAF9FC">
+ <p class="eyebrow" style="margin-bottom:7px">YOUR AUDIT FILE</p>
+ <?php if($targetAuditRecord): ?>
+  <p style="margin:0 0 10px;font-size:13px;color:#77798B">Audit #<?=audit_h((string)($targetAuditRecord['id']??''))?></p>
+  <?php if(($targetAuditRecord['status']??'')==='report_ready'&&!empty($targetAuditRecord['report_file'])): ?>
+   <?php if($accessEmail!=='' && $accessUntil>=time()): ?>
+    <strong style="display:block;color:#187747;margin-bottom:10px">🎉 Congratulations! Your Audit Report Is Ready</strong>
+    <a class="history-download" style="display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:46px;box-sizing:border-box;padding:11px 15px;border-radius:9px;background:#FF788D;color:#24151A;font-size:13px;font-weight:800;text-decoration:none" href="download.php?id=<?=rawurlencode((string)$targetAuditRecord['id'])?>">↓ Download Audit File (PDF)</a>
+   <?php else: ?>
+    <span style="display:inline-block;padding:10px 13px;border-radius:9px;background:#EAF6EF;color:#187747;font-size:12px;font-weight:700">Current Status: Report Ready</span>
+    <p class="muted">Your PDF is ready. Verify your email below to access the secure download.</p>
+   <?php endif; ?>
+  <?php else: ?>
+   <span style="display:inline-block;padding:10px 13px;border-radius:9px;background:#EEF2F7;color:#35445A;font-size:12px;font-weight:700">Current Status: <?=audit_h(audit_status_label((string)($targetAuditRecord['status']??'received')))?></span>
+   <p class="muted">Your audit file is not ready yet. The current status will appear here until your report is uploaded.</p>
+  <?php endif; ?>
+ <?php else: ?>
+  <p class="muted" style="margin:0">Your audit file or current status will appear here after you submit a request.</p>
+ <?php endif; ?>
+</section>
 <?php if($accessRecords): ?>
 <div class="audit-results" style="margin:18px 0;padding:16px;border:1px solid #DCEFE3;background:#F3FBF6;border-radius:13px">
 <?php foreach($accessRecords as $result): ?>
