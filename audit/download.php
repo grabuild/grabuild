@@ -20,7 +20,10 @@ if($index===null){flock($lock,LOCK_UN);fclose($lock);http_response_code(404);exi
 $audit=$audits[$index];
 $tokenValid=preg_match('/^[a-f0-9]{64}$/',$token)===1 && hash_equals((string)($audit['access_token_hash']??''),hash('sha256',$token));
 $memberValid=!empty($_SESSION['user_id']) && strtolower((string)($_SESSION['user_email']??''))===strtolower((string)($audit['email']??''));
-if(!$tokenValid&&!$memberValid){flock($lock,LOCK_UN);fclose($lock);http_response_code(403);exit('Please sign in to your member account or use the secure report link sent to your email.');}
+$portalValid=!empty($_SESSION['audit_verified_email'])
+    && (int)($_SESSION['audit_verified_until']??0)>=time()
+    && strtolower((string)$_SESSION['audit_verified_email'])===strtolower((string)($audit['email']??''));
+if(!$tokenValid&&!$memberValid&&!$portalValid){flock($lock,LOCK_UN);fclose($lock);http_response_code(403);exit('Please verify your email through the audit history portal or use your secure report link.');}
 if(($audit['status']??'')!=='report_ready'||empty($audit['report_file'])){flock($lock,LOCK_UN);fclose($lock);http_response_code(409);exit('Your report is not ready yet.');}
 $file=basename((string)$audit['report_file']);
 $path=$PRIVATE_DIR.'/audit-reports/'.$file;
@@ -31,7 +34,7 @@ if($content===false||substr($content,0,5)!=='%PDF-'){flock($lock,LOCK_UN);fclose
 // Count only a valid, readable report download request; retain an audit trail.
 $audits[$index]['download_count']=(int)($audits[$index]['download_count']??0)+1;
 $audits[$index]['last_downloaded_at']=gmdate('c');
-$audits[$index]['last_downloaded_by']=$memberValid?'member':'secure_link';
+$audits[$index]['last_downloaded_by']=$memberValid?'member':($portalValid?'verified_audit_portal':'secure_link');
 if(!write_json('audits.json',$audits)){flock($lock,LOCK_UN);fclose($lock);http_response_code(503);exit('Download could not be recorded. Please try again.');}
 flock($lock,LOCK_UN);fclose($lock);
 
