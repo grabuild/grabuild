@@ -73,10 +73,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
    elseif(!filter_var($url,FILTER_VALIDATE_URL)||!in_array(strtolower((string)($parts['scheme']??'')),['http','https'],true)||$host===''||!preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/',$host)) $error='Please enter a complete website URL, including https://.';
    elseif(!in_array($type,['technical','on-page','local'],true)) $error='Please select an audit type.';
    else {
-    $audits=audit_read('audits.json'); $recent=false;
-    foreach($audits as $a) if(($a['site_key']??'')===$host && strtotime((string)($a['created_at']??''))>time()-30*86400){$recent=true;break;}
-    if($recent) $error='A free audit for this website has already been requested within the last 30 days.';
-    else {
+    $audits=audit_read('audits.json');
+    // Repeat requests are allowed; retain all previous audit records.
+    {
      $lockPath=$private.'/audit_sequence.lock'; $lock=@fopen($lockPath,'c');
      $next=null;
      if(!$lock || !flock($lock,LOCK_EX)) {
