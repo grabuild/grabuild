@@ -18,7 +18,16 @@ if (!$current || ($current['status'] ?? 'active') !== 'active') {
     exit;
 }
 
+$auditReadLockPath = $PRIVATE_DIR . '/audits.lock';
+$auditReadLock = @fopen($auditReadLockPath, 'c');
+if (!$auditReadLock || !flock($auditReadLock, LOCK_SH)) {
+    if ($auditReadLock) fclose($auditReadLock);
+    http_response_code(503);
+    exit('Your audit records are temporarily unavailable. Please try again.');
+}
 $allAudits = read_json('audits.json', []);
+flock($auditReadLock, LOCK_UN);
+fclose($auditReadLock);
 $myAudits = array_values(array_filter($allAudits, static function ($audit) use ($current) {
     return strtolower((string)($audit['email'] ?? '')) === strtolower((string)$current['email']);
 }));
