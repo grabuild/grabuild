@@ -156,8 +156,9 @@ function history_date(string $value): string {
 <span class="history-status"><?=history_h(history_status((string)($audit['status'] ?? 'received')))?></span>
 </div>
 <div>
-<?php if (($audit['status'] ?? '') === 'report_ready' && !empty($audit['report_file'])): ?>
-<a class="history-download" href="download.php?id=<?=rawurlencode((string)$audit['id'])?>">Download PDF report</a>
+<?php if (!empty($audit['report_file'])): ?>
+<a class="history-download" href="download.php?id=<?=rawurlencode((string)$audit['id'])?>">↓ Download PDF report</a>
+<p class="history-muted" style="margin:8px 0 0">Your PDF report is ready.</p>
 <?php else: ?>
 <span class="history-muted">Report not ready yet</span>
 <?php endif; ?>
