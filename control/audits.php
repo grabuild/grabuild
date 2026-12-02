@@ -28,7 +28,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   elseif(!in_array($status,$allowed,true))$error='Invalid audit status.';
   elseif(strlen($note)>3000)$error='Admin note must be 3,000 characters or fewer.';
   else{
-   $uploadError='';
+   $uploadError='';$reportUploaded=false;
    if(isset($_FILES['report'])&&($_FILES['report']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
     $f=$_FILES['report'];
     if(($f['error']??UPLOAD_ERR_OK)!==UPLOAD_ERR_OK)$uploadError='Report upload failed.';
@@ -41,39 +41,30 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       $dir=$PRIVATE_DIR.'/audit-reports';if(!is_dir($dir))@mkdir($dir,0700,true);
       $stored=bin2hex(random_bytes(20)).'.pdf';
       if(!is_dir($dir)||!move_uploaded_file($f['tmp_name'],$dir.'/'.$stored))$uploadError='Could not save the report outside the public folder.';
-      else{@chmod($dir.'/'.$stored,0600);$audits[$index]['report_file']=$stored;$audits[$index]['report_name']='Grabuild-Audit-'.$id.'.pdf';}
+      else{@chmod($dir.'/'.$stored,0600);$audits[$index]['report_file']=$stored;$audits[$index]['report_name']='Grabuild-Audit-'.$id.'.pdf';$reportUploaded=true;}
      }
     }
    }
    if($uploadError)$error=$uploadError;
-   elseif($status==='report_ready'&&empty($audits[$index]['report_file']))$error='Upload the PDF report before setting the status to Report Ready.';
+   elseif(($status==='report_ready'||!empty($reportUploaded))&&empty($audits[$index]['report_file']))$error='Upload the PDF report before setting the status to Report Ready.';
    else{
-    $previousStatus=(string)($audits[$index]['status']??'received');
+    // A newly uploaded PDF is the only admin action that triggers a report email.
+    // Uploading a report automatically marks the request as ready, regardless of the dropdown value.
+    if(!empty($reportUploaded))$status='report_ready';
     $audits[$index]['status']=$status;$audits[$index]['admin_note']=$note;$audits[$index]['updated_at']=gmdate('c');
     $mailDetails=null;
-    if($previousStatus!==$status){
-     $mailDetails=['to'=>(string)$audits[$index]['email'],'name'=>(string)$audits[$index]['name'],'details'=>[
-      'Audit ID'=>'#'.$id,'Website'=>(string)$audits[$index]['website_url'],'Audit type'=>(string)$audits[$index]['audit_type']
-     ]];
-     if($status==='received'){
-      $mailDetails['subject']='We Received Your SEO Audit Request | Grabuild';
-      $mailDetails['eyebrow']='AUDIT REQUEST RECEIVED';$mailDetails['heading']='We’ve received your request';
-      $mailDetails['intro']='Thank you for requesting a website SEO review. Your request has been received and is now in our queue.';
-      $mailDetails['details']['Status']='Received';$mailDetails['button']='View your dashboard';$mailDetails['url']='https://grabuild.com/control/user-login.php';
-     } elseif($status==='in_review'){
-      $mailDetails['subject']='Your SEO Audit Is In Review | Grabuild';
-      $mailDetails['eyebrow']='AUDIT IN REVIEW';$mailDetails['heading']='Your website is being reviewed';
-      $mailDetails['intro']='Our team has started reviewing your website and checking for SEO issues and opportunities. We’ll email you again when your report is ready.';
-      $mailDetails['details']['Status']='In Review';$mailDetails['button']='Visit your dashboard';$mailDetails['url']='https://grabuild.com/control/user-login.php';
-     } else {
-      $token=bin2hex(random_bytes(32));$audits[$index]['access_token_hash']=hash('sha256',$token);
-      $link='https://grabuild.com/audit/download.php?id='.rawurlencode($id).'&token='.rawurlencode($token);
-      $mailDetails['subject']='Your SEO Audit Report Is Ready | Grabuild';
-      $mailDetails['eyebrow']='AUDIT REPORT READY';$mailDetails['heading']='Your SEO audit report is ready';
-      $mailDetails['intro']='We’ve completed your website review. Your PDF report is now available using the secure download link below.';
-      $mailDetails['details']['Status']='Report Ready';$mailDetails['button']='Download PDF report';$mailDetails['url']=$link;
-      $mailDetails['footer']='This is a private link to your audit report. Please do not share it publicly.';
-     }
+    if(!empty($reportUploaded)&&$status==='report_ready'){
+     $token=bin2hex(random_bytes(32));$audits[$index]['access_token_hash']=hash('sha256',$token);
+     $link='https://grabuild.com/audit/download.php?id='.rawurlencode($id).'&token='.rawurlencode($token);
+     $mailDetails=[
+      'to'=>(string)$audits[$index]['email'],'name'=>(string)$audits[$index]['name'],
+      'details'=>['Audit ID'=>'#'.$id,'Website'=>(string)$audits[$index]['website_url'],'Audit type'=>(string)$audits[$index]['audit_type'],'Status'=>'Report Ready'],
+      'subject'=>'Your SEO Audit Report Is Ready | Grabuild',
+      'eyebrow'=>'AUDIT REPORT READY','heading'=>'Your SEO audit report is ready',
+      'intro'=>'We’ve completed your website review. Your PDF report is now available using the secure download link below.',
+      'button'=>'Download PDF report','url'=>$link,
+      'footer'=>'This is a private link to your audit report. Please do not share it publicly.'
+     ];
     }
     if(write_json('audits.json',$audits)){
      if($mailDetails!==null){
@@ -81,11 +72,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       $emailSent=grabuild_send_email(
        $mailDetails['to'],$mailDetails['subject'],$mailDetails['name'],
        $mailDetails['eyebrow'],$mailDetails['heading'],$mailDetails['intro'],
-       $mailDetails['details'],$mailDetails['button'],$mailDetails['url'],
-       $mailDetails['footer']??'This is an automated update about your Grabuild SEO audit.'
+       $mailDetails['details'],$mailDetails['button'],$mailDetails['url'],$mailDetails['footer']
       );
-      $notice='Audit updated. '.($emailSent?'The status notification email was sent to the registered address.':'Email delivery could not be confirmed; please check the hosting email configuration.');
-     } else $notice='Audit record updated. No new status email was sent.';
+      $notice='PDF uploaded and audit marked Report Ready. '.($emailSent?'The report-ready email was sent to the registered address.':'Email delivery could not be confirmed; please check the hosting email configuration.');
+     } else $notice='Audit status updated. No email was sent.';
     } else $error='Could not save the audit update. No report email was sent.';
    }
   }
