@@ -24,7 +24,7 @@ $portalValid=!empty($_SESSION['audit_verified_email'])
     && (int)($_SESSION['audit_verified_until']??0)>=time()
     && strtolower((string)$_SESSION['audit_verified_email'])===strtolower((string)($audit['email']??''));
 if(!$tokenValid&&!$memberValid&&!$portalValid){flock($lock,LOCK_UN);fclose($lock);http_response_code(403);exit('Please verify your email through the audit history portal or use your secure report link.');}
-if(($audit['status']??'')!=='report_ready'||empty($audit['report_file'])){flock($lock,LOCK_UN);fclose($lock);http_response_code(409);exit('Your report is not ready yet.');}
+if(empty($audit['report_file'])){flock($lock,LOCK_UN);fclose($lock);http_response_code(409);exit('Your report is not ready yet.');}
 $file=basename((string)$audit['report_file']);
 $path=$PRIVATE_DIR.'/audit-reports/'.$file;
 if(!is_file($path)||!is_readable($path)){flock($lock,LOCK_UN);fclose($lock);http_response_code(404);exit('Report file not found.');}
