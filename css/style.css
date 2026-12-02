@@ -1064,3 +1064,18 @@ main { display: block; }
   .contact-list a,
   .footer-col a { overflow-wrap: anywhere; }
 }
+
+
+/* ------------------------------------------------ testimonial usability --- */
+.tst-track {
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: .25rem;
+}
+.tst-card { scroll-snap-stop: always; }
+
+@media (max-width: 767px) {
+  .tst-track { -webkit-overflow-scrolling: touch; }
+  .tst-card { flex-basis: 100%; }
+  .tst-nav { min-height: 44px; }
+  .tst-dots button { min-width: 12px; min-height: 12px; }
+}
