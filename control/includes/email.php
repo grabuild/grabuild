@@ -2,92 +2,15 @@
 declare(strict_types=1);
 
 /**
- * SMTP transport. Credentials are loaded only from a private file outside public_html.
- * Expected config: ['host'=>'mail.grabuild.com','port'=>465,'encryption'=>'ssl',
- * 'username'=>'audit@grabuild.com','password'=>'...'].
+ * Use the hosting account's native PHP mail transport.
+ * This restores the original cPanel mail() delivery method and does not require SMTP credentials.
  */
-function grabuild_smtp_send(string $to, string $subject, string $body, string $extraHeaders = ''): bool {
-    $configPath = dirname(__DIR__, 3) . '/private_data/control-cms/smtp-config.php';
-    if (!is_file($configPath)) {
-        error_log('Grabuild SMTP: private SMTP configuration file is missing.');
+function grabuild_mail_send(string $to, string $subject, string $body, string $headers = ''): bool {
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        error_log('Grabuild mail: invalid recipient address.');
         return false;
     }
-    $config = require $configPath;
-    if (!is_array($config)) return false;
-    $host = (string)($config['host'] ?? 'mail.grabuild.com');
-    $port = (int)($config['port'] ?? 465);
-    $encryption = strtolower((string)($config['encryption'] ?? 'ssl'));
-    $username = (string)($config['username'] ?? 'audit@grabuild.com');
-    $password = (string)($config['password'] ?? '');
-    if (!filter_var($to, FILTER_VALIDATE_EMAIL) || $password === '' ||
-        !in_array($encryption, ['ssl','tls'], true) || $port < 1 || $port > 65535) {
-        error_log('Grabuild SMTP: configuration or recipient is invalid.');
-        return false;
-    }
-    $remote = ($encryption === 'ssl' ? 'ssl://' : '') . $host . ':' . $port;
-    $context = stream_context_create(['ssl'=>['verify_peer'=>true,'verify_peer_name'=>true,'peer_name'=>$host]]);
-    $socket = @stream_socket_client($remote, $errno, $errstr, 20, STREAM_CLIENT_CONNECT, $context);
-    if (!$socket) {
-        error_log('Grabuild SMTP connection failed: ' . $errstr . ' (' . $errno . ')');
-        return false;
-    }
-    stream_set_timeout($socket, 20);
-    $read = static function() use ($socket): array {
-        $lines = ''; $code = 0;
-        while (($line = fgets($socket, 515)) !== false) {
-            $lines .= $line;
-            if (preg_match('/^(\d{3}) /', $line, $m)) { $code = (int)$m[1]; break; }
-        }
-        return [$code, $lines];
-    };
-    $command = static function(string $cmd, array $expected) use ($socket, $read): bool {
-        if (fwrite($socket, $cmd . "\r\n") === false) return false;
-        [$code, $reply] = $read();
-        if (!in_array($code, $expected, true)) {
-            error_log('Grabuild SMTP command failed (' . $code . '): ' . trim($reply));
-            return false;
-        }
-        return true;
-    };
-    try {
-        [$code] = $read();
-        if ($code !== 220) throw new RuntimeException('SMTP greeting rejected: ' . $code);
-        if (!$command('EHLO grabuild.com', [250])) throw new RuntimeException('EHLO failed');
-        if ($encryption === 'tls') {
-            if (!$command('STARTTLS', [220])) throw new RuntimeException('STARTTLS failed');
-            if (!@stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) throw new RuntimeException('TLS negotiation failed');
-            if (!$command('EHLO grabuild.com', [250])) throw new RuntimeException('EHLO after TLS failed');
-        }
-        if (!$command('AUTH LOGIN', [334])) throw new RuntimeException('SMTP AUTH LOGIN rejected');
-        if (!$command(base64_encode($username), [334])) throw new RuntimeException('SMTP username rejected');
-        if (!$command(base64_encode($password), [235])) throw new RuntimeException('SMTP password rejected');
-        if (!$command('MAIL FROM:<' . $username . '>', [250])) throw new RuntimeException('MAIL FROM rejected');
-        if (!$command('RCPT TO:<' . $to . '>', [250, 251])) throw new RuntimeException('Recipient rejected');
-        if (!$command('DATA', [354])) throw new RuntimeException('DATA rejected');
-        $contentType = 'text/plain; charset=UTF-8';
-        if (preg_match('/^Content-Type:\s*(.+)$/im', $extraHeaders, $m)) $contentType = trim($m[1]);
-        $mime = "From: Grabuild Audits <" . $username . ">\r\n"
-            . "To: <" . $to . ">\r\n"
-            . "Reply-To: " . $username . "\r\n"
-            . "Subject: " . (function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader($subject, 'UTF-8') : $subject) . "\r\n"
-            . "Date: " . date(DATE_RFC2822) . "\r\n"
-            . "MIME-Version: 1.0\r\n"
-            . "Content-Type: " . $contentType . "\r\n"
-            . "X-Mailer: Grabuild Audit System\r\n\r\n";
-        $data = $mime . str_replace(["\r\n", "\r"], "\n", $body);
-        $data = str_replace("\n", "\r\n", $data);
-        $data = preg_replace('/(^|\r\n)\./', '$1..', $data);
-        if (fwrite($socket, $data . "\r\n.\r\n") === false) throw new RuntimeException('SMTP message write failed');
-        [$finalCode, $finalReply] = $read();
-        if ($finalCode !== 250) throw new RuntimeException('SMTP message rejected: ' . trim($finalReply));
-        $command('QUIT', [221, 250]);
-        fclose($socket);
-        return true;
-    } catch (Throwable $ex) {
-        error_log('Grabuild SMTP delivery failed: ' . $ex->getMessage());
-        fclose($socket);
-        return false;
-    }
+    return @mail($to, $subject, $body, $headers);
 }
 
 /**
@@ -160,5 +83,5 @@ function grabuild_send_email(
     $message = "--" . $boundary . "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"
         . $plain . "\r\n--" . $boundary . "\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"
         . $html . "\r\n--" . $boundary . "--";
-    return grabuild_smtp_send($to, $subject, $message, $headers);
+    return grabuild_mail_send($to, $subject, $message, $headers);
 }
