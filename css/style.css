@@ -1075,7 +1075,7 @@ main { display: block; }
 
 @media (max-width: 767px) {
   .tst-track { -webkit-overflow-scrolling: touch; }
-  .tst-card { flex-basis: 100%; }
+  .tst-card { flex-basis: calc(100% - .5rem); }
   .tst-nav { min-height: 44px; }
   .tst-dots button { min-width: 12px; min-height: 12px; }
 }
