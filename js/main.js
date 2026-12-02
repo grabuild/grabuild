@@ -23,13 +23,20 @@
   function initMobileNav() {
     var toggle = document.getElementById("navToggle");
     var nav = document.getElementById("primaryNav");
+    var header = document.getElementById("siteHeader");
     if (!toggle || !nav) return;
 
-    var close = function () {
+    var isOpen = function () {
+      return nav.classList.contains("open");
+    };
+
+    var close = function (restoreFocus) {
       nav.classList.remove("open");
       toggle.setAttribute("aria-expanded", "false");
       toggle.setAttribute("aria-label", "Open menu");
+      if (restoreFocus) toggle.focus();
     };
+
     var open = function () {
       nav.classList.add("open");
       toggle.setAttribute("aria-expanded", "true");
@@ -37,20 +44,44 @@
     };
 
     toggle.addEventListener("click", function () {
-      if (nav.classList.contains("open")) { close(); } else { open(); }
+      if (isOpen()) close(false);
+      else open();
     });
 
-    // close after tapping a link
+    // Close after selecting a navigation link.
     nav.addEventListener("click", function (e) {
-      if (e.target.closest("a")) close();
+      var link = e.target.closest && e.target.closest("a");
+      if (link) close(false);
     });
 
-    // close on escape
+    // Close when the user taps or clicks outside the mobile menu.
+    document.addEventListener("pointerdown", function (e) {
+      if (!isOpen()) return;
+      if (nav.contains(e.target) || toggle.contains(e.target)) return;
+      close(false);
+    });
+
+    // Escape closes the menu and returns focus to the menu button.
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("open")) {
-        close();
-        toggle.focus();
+      if (e.key === "Escape" && isOpen()) close(true);
+    });
+
+    // Do not leave the mobile menu open after switching to desktop width.
+    var desktopQuery = window.matchMedia ? window.matchMedia("(min-width: 992px)") : null;
+    if (desktopQuery) {
+      var onBreakpointChange = function (event) {
+        if (event.matches) close(false);
+      };
+      if (desktopQuery.addEventListener) {
+        desktopQuery.addEventListener("change", onBreakpointChange);
+      } else if (desktopQuery.addListener) {
+        desktopQuery.addListener(onBreakpointChange);
       }
+    }
+
+    // Keep the menu closed when a page is restored from the back-forward cache.
+    window.addEventListener("pageshow", function () {
+      if (header && window.innerWidth >= 992) close(false);
     });
   }
 
@@ -183,53 +214,108 @@
     var prev = document.getElementById("tstPrev");
     var next = document.getElementById("tstNext");
     var dotsWrap = document.getElementById("tstDots");
-    if (!track) return;
-    var cards = track.querySelectorAll(".tst-card");
+    if (!track || track.getAttribute("data-slider-ready") === "true") return;
+
+    var cards = Array.prototype.slice.call(track.querySelectorAll(".tst-card"));
     if (!cards.length) return;
 
-    var scrollAmt = function () {
-      var card = cards[0];
-      var gap = parseFloat(getComputedStyle(track).columnGap || "24") || 24;
-      return card.getBoundingClientRect().width + gap;
+    track.setAttribute("data-slider-ready", "true");
+
+    var reducedMotion = prefersReduced;
+    var dots = [];
+
+    // Reuse authored dots when present; otherwise create accessible controls.
+    if (dotsWrap) {
+      var existingDots = dotsWrap.querySelectorAll("button");
+      if (existingDots.length === cards.length) {
+        dots = Array.prototype.slice.call(existingDots);
+      } else if (!existingDots.length) {
+        cards.forEach(function (_, i) {
+          var dot = document.createElement("button");
+          dot.type = "button";
+          dot.setAttribute("aria-label", "Go to testimonial " + (i + 1));
+          dot.setAttribute("aria-pressed", "false");
+          dotsWrap.appendChild(dot);
+          dots.push(dot);
+        });
+      }
+    }
+
+    var getCardLeft = function (index) {
+      var trackLeft = track.getBoundingClientRect().left;
+      var cardLeft = cards[index].getBoundingClientRect().left;
+      return Math.max(0, track.scrollLeft + cardLeft - trackLeft);
     };
 
-    // build dots
-    var dots = [];
-    if (dotsWrap) {
+    var getActiveIndex = function () {
+      var current = track.scrollLeft;
+      var active = 0;
+      var smallestDistance = Infinity;
+
       cards.forEach(function (_, i) {
-        var d = document.createElement("button");
-        d.type = "button";
-        d.setAttribute("aria-label", "Go to testimonial " + (i + 1));
-        d.addEventListener("click", function () {
-          track.scrollTo({ left: scrollAmt() * i, behavior: prefersReduced ? "auto" : "smooth" });
-        });
-        dotsWrap.appendChild(d);
-        dots.push(d);
+        var distance = Math.abs(getCardLeft(i) - current);
+        if (distance < smallestDistance) {
+          smallestDistance = distance;
+          active = i;
+        }
+      });
+
+      return active;
+    };
+
+    var goTo = function (index) {
+      var safeIndex = Math.max(0, Math.min(index, cards.length - 1));
+      track.scrollTo({
+        left: getCardLeft(safeIndex),
+        behavior: reducedMotion ? "auto" : "smooth"
+      });
+    };
+
+    var updateUI = function () {
+      var activeIndex = getActiveIndex();
+      var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+
+      dots.forEach(function (dot, i) {
+        var active = i === activeIndex;
+        dot.classList.toggle("active", active);
+        dot.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+
+      if (prev) prev.disabled = maxScroll <= 2 || track.scrollLeft <= 2;
+      if (next) next.disabled = maxScroll <= 2 || track.scrollLeft >= maxScroll - 2;
+    };
+
+    dots.forEach(function (dot, i) {
+      dot.addEventListener("click", function () { goTo(i); });
+    });
+
+    if (prev) {
+      prev.addEventListener("click", function () {
+        goTo(getActiveIndex() - 1);
       });
     }
 
-    var updateUI = function () {
-      var idx = Math.round(track.scrollLeft / scrollAmt());
-      dots.forEach(function (d, i) { d.classList.toggle("active", i === idx); });
-      var maxScroll = track.scrollWidth - track.clientWidth - 2;
-      if (prev) prev.disabled = track.scrollLeft <= 2;
-      if (next) next.disabled = track.scrollLeft >= maxScroll;
-    };
-
-    if (prev) prev.addEventListener("click", function () {
-      track.scrollBy({ left: -scrollAmt(), behavior: prefersReduced ? "auto" : "smooth" });
-    });
-    if (next) next.addEventListener("click", function () {
-      track.scrollBy({ left: scrollAmt(), behavior: prefersReduced ? "auto" : "smooth" });
-    });
+    if (next) {
+      next.addEventListener("click", function () {
+        goTo(getActiveIndex() + 1);
+      });
+    }
 
     var ticking = false;
     track.addEventListener("scroll", function () {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(function () { updateUI(); ticking = false; });
+      window.requestAnimationFrame(function () {
+        updateUI();
+        ticking = false;
+      });
     }, { passive: true });
-    window.addEventListener("resize", updateUI);
+
+    window.addEventListener("resize", function () {
+      window.requestAnimationFrame(updateUI);
+    }, { passive: true });
+
+    // Native horizontal scrolling remains enabled for touch and trackpad users.
     updateUI();
   }
 
