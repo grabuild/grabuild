@@ -140,6 +140,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
    fclose($guard);
    @chmod($guardPath,0600);
    }
+  } elseif($action==='logout_access') {
+   unset($_SESSION['audit_verified_email'],$_SESSION['audit_verified_audit_id'],$_SESSION['audit_verified_until']);
+   $notice='You have signed out of your audit results.';
   } elseif($action==='recover') {
    $lookup=strtolower(trim((string)($_POST['recover_lookup']??'')));
    $auditIdLookup='';
@@ -210,6 +213,28 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 
  }
 }
+
+// Load audit results only after the email ownership has been verified.
+$accessRecords=[];
+$accessEmail=strtolower((string)($_SESSION['audit_verified_email']??''));
+$accessUntil=(int)($_SESSION['audit_verified_until']??0);
+if($accessEmail!=='' && $accessUntil>=time()){
+ $accessId=(string)($_SESSION['audit_verified_audit_id']??'');
+ $readLockPath=$private.'/audits.lock';
+ $readLock=@fopen($readLockPath,'c');
+ if($readLock && flock($readLock,LOCK_SH)){
+  foreach(audit_read('audits.json') as $item){
+   if(strtolower((string)($item['email']??''))===$accessEmail && ($accessId==='' || (string)($item['id']??'')===$accessId))$accessRecords[]=$item;
+  }
+  flock($readLock,LOCK_UN);fclose($readLock);
+ } else { if($readLock)fclose($readLock); $error='Audit records are temporarily unavailable. Please reload this page.'; }
+ usort($accessRecords,static fn($a,$b)=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
+} else {
+ unset($_SESSION['audit_verified_email'],$_SESSION['audit_verified_audit_id'],$_SESSION['audit_verified_until']);
+}
+function audit_status_label(string $status): string {
+ return ['received'=>'Request Received','in_review'=>'Under Review','report_ready'=>'Report Ready','completed'=>'Completed'][$status]??ucwords(str_replace('_',' ',$status));
+}
 ?>
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>Free Website SEO Audit | Grabuild</title><meta name="description" content="Request a free website SEO audit from Grabuild. Choose a technical, on-page or local SEO review and receive your report by email."><link rel="stylesheet" href="../control/assets/style.css?v=20261203"><style>
 .audit-page{min-height:100vh;background:#F7F6F3;color:#29283A}
@@ -252,4 +277,22 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 <div class="audit-wrap"><header class="audit-head"><p class="eyebrow">FREE WEBSITE REVIEW</p><h1>Request Your Free SEO Audit</h1><p>Choose the review that best fits your website. <?= $memberLoggedIn ? 'Your request will be added to your member workspace.' : 'No account or login required.' ?></p></header>
 <?php if($error):?><div class="notice error"><?=audit_h($error)?></div><?php endif;?><?php if($notice):?><div class="notice"><?=audit_h($notice)?></div><?php endif;?>
 <div class="audit-grid"><section class="audit-box"><p class="eyebrow">NEW REQUEST</p><h2>Get your audit</h2><form method="post"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="request"><label for="audit-name">Your name</label><input id="audit-name" name="name" maxlength="100" required autocomplete="name" value="<?= $memberLoggedIn ? audit_h((string)($memberCurrent['name']??'')) : '' ?>"><label for="audit-email">Email address</label><input id="audit-email" type="email" name="email" maxlength="190" required autocomplete="email" value="<?= $memberLoggedIn ? audit_h((string)($memberCurrent['email']??'')) : '' ?>"><label for="audit-phone">Phone number</label><input id="audit-phone" type="tel" name="phone" maxlength="25" required autocomplete="tel"><label for="audit-url">Website URL</label><input id="audit-url" type="url" name="website_url" placeholder="https://example.com" required><label for="audit-type">Audit type</label><select id="audit-type" name="audit_type" required><option value="">Choose an audit</option><option value="technical">Technical SEO Audit</option><option value="on-page">On-Page SEO Audit</option><option value="local">Local SEO Audit</option></select><p class="muted">Your details are used to process this audit and contact you about its report. No marketing opt-in is required.</p><button type="submit">Request Free Audit</button></form></section>
-<aside class="audit-box" id="recover"><p class="eyebrow">REPORT ACCESS</p><h2>Already requested?</h2><p class="muted">Search using your registered email address to view all audits, or enter an Audit ID to view one request. Verify access securely by email.</p><div class="audit-note"><strong>Report target:</strong> within 72 hours.<br><strong>Free assistance:</strong> target response within 6 hours, subject to availability.</div><form method="post"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="recover"><label for="recover-lookup">Email address or Audit ID</label><input id="recover-lookup" type="text" name="recover_lookup" required maxlength="190" autocomplete="email" placeholder="you@example.com or 11750"><button type="submit">Email Me a Secure History Link</button></form></aside></div><p class="audit-footer">© Grabuild · <a href="../">Back to website</a></p></div></main><?php if($memberLoggedIn): ?></div><?php endif; ?></body></html>
+<aside class="audit-box" id="recover"><p class="eyebrow">REPORT ACCESS</p><h2>Already requested?</h2><p class="muted">Search using your registered email address to view all audits, or enter an Audit ID to view one request. Verify access securely by email.</p><div class="audit-note"><strong>Report target:</strong> within 72 hours.<br><strong>Free assistance:</strong> target response within 6 hours, subject to availability.</div>
+<?php if($accessRecords): ?>
+<div class="audit-results" style="margin:18px 0;padding:16px;border:1px solid #DCEFE3;background:#F3FBF6;border-radius:13px">
+<?php foreach($accessRecords as $result): ?>
+<div style="padding:12px 0;border-bottom:1px solid #E3EEE7">
+<?php if(($result['status']??'')==='report_ready'&&!empty($result['report_file'])): ?>
+<strong style="display:block;color:#187747;margin-bottom:8px">🎉 Congratulations! Your Audit Report Is Ready</strong>
+<a class="history-download" style="display:inline-block;padding:11px 15px;border-radius:9px;background:#FF788D;color:#24151A;font-size:12px;font-weight:700;text-decoration:none" href="download.php?id=<?=rawurlencode((string)$result['id'])?>">↓ Download PDF Report</a>
+<?php else: ?>
+<strong style="display:block;margin-bottom:8px">Audit #<?=audit_h((string)($result['id']??''))?></strong>
+<span style="display:inline-block;padding:10px 13px;border-radius:9px;background:#EEF2F7;color:#35445A;font-size:12px;font-weight:700">Current Status: <?=audit_h(audit_status_label((string)($result['status']??'received')))?></span>
+<p class="muted">Your report is not ready yet. You can check this section again later.</p>
+<?php endif; ?>
+</div>
+<?php endforeach; ?>
+<form method="post" style="margin-top:12px"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="logout_access"><button type="submit" style="margin-top:0">Sign out of audit results</button></form>
+</div>
+<?php endif; ?>
+<form method="post"><input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="recover"><label for="recover-lookup">Email address or Audit ID</label><input id="recover-lookup" type="text" name="recover_lookup" required maxlength="190" autocomplete="email" placeholder="you@example.com or 11750"><button type="submit">Email Me a Secure History Link</button></form></aside></div><p class="audit-footer">© Grabuild · <a href="../">Back to website</a></p></div></main><?php if($memberLoggedIn): ?></div><?php endif; ?></body></html>
