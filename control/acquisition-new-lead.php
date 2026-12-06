@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(($_POST['action'] ?? 'add'
     else {
         $fh = fopen((string)$_FILES['lead_csv']['tmp_name'], 'rb');
         $firstLine = $fh ? (string)fgets($fh) : '';
-        $delimiter = (substr_count($firstLine, ';') > substr_count($firstLine, ',') && substr_count($firstLine, ';') >= substr_count($firstLine, "\\t")) ? ';' : ((substr_count($firstLine, "\\t") > substr_count($firstLine, ',')) ? "\\t" : ',');
+        $delimiter = (substr_count($firstLine, ';') > substr_count($firstLine, ',') && substr_count($firstLine, ';') >= substr_count($firstLine, "\t")) ? ';' : ((substr_count($firstLine, "\t") > substr_count($firstLine, ',')) ? "\t" : ',');
         if ($fh) rewind($fh);
         $rawHeader = $fh ? fgetcsv($fh, 0, $delimiter) : false;
         $normaliseHeader = static function($value): string {
@@ -170,14 +170,41 @@ $csrf = csrf_token();
 <!doctype html><html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Add Business Lead | Grabuild Control</title><link rel="stylesheet" href="assets/style.css?v=20261206-nav">
-<style>.new-lead-wrap{max-width:850px;margin:22px auto}.new-lead-wrap .lead-form{width:100%}</style></head><body><div class="app-shell">
+<style>
+.new-lead-wrap{max-width:980px;margin:22px auto;display:grid;gap:20px}.new-lead-wrap .lead-form{width:100%}
+.lead-import-card{position:relative;overflow:hidden;padding:26px 28px;background:linear-gradient(125deg,#fff 0%,#fff8fa 58%,#f4f6ff 100%);border:1px solid #f0dce2;border-radius:19px;box-shadow:0 14px 38px rgba(35,48,83,.07)}
+.lead-import-card:after{content:"";position:absolute;width:190px;height:190px;right:-70px;top:-92px;border-radius:50%;background:rgba(255,120,141,.09);pointer-events:none}
+.import-heading{display:flex;align-items:flex-start;gap:15px;position:relative;z-index:1}.import-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:15px;background:#ffedf1;color:#c34c68}.import-icon svg{width:23px;height:23px}
+.import-heading .eyebrow{margin:1px 0 5px}.import-heading h2{font-size:23px;margin:0 0 5px;color:#202d55}.import-heading p{font-size:13px;color:#66738f;margin:0;max-width:680px}
+.import-required{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:19px 0 16px;padding:12px 14px;border:1px solid #e7eaf3;background:rgba(255,255,255,.8);border-radius:11px;font-size:12px;color:#58647d}.import-required strong{color:#26365f}.import-required span{display:inline-flex;padding:5px 9px;border-radius:7px;background:#eef1ff;color:#4359bd;font-weight:800}
+.import-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.import-file{display:flex;align-items:center;gap:10px;min-width:230px;flex:1;padding:9px 12px;background:#fff;border:1px dashed #cbd3e6;border-radius:10px}.import-file input{padding:3px;border:0;background:transparent;font-size:12px;min-width:0}
+.import-submit{width:auto!important;margin:0!important;padding:12px 20px!important;border:0!important;border-radius:10px!important;background:linear-gradient(135deg,#ff788d,#ff9baa)!important;color:#381d27!important;font-weight:800!important;box-shadow:0 7px 18px rgba(255,120,141,.2)}.import-submit:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(255,120,141,.25)}
+.import-footnote{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:13px 0 0;font-size:11px;color:#78839a}.import-footnote a{color:#4359bd;font-weight:800}
+.lead-manual-card{padding:26px 28px;background:#fff;border:1px solid #e2e7f2;border-radius:19px;box-shadow:0 12px 34px rgba(31,49,91,.06)}
+.lead-manual-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.lead-manual-heading .eyebrow{margin:0 0 5px}.lead-manual-heading h2{font-size:22px;margin:0;color:#202d55}.lead-manual-heading span{padding:7px 10px;border-radius:99px;background:#f1f3fa;color:#63708a;font-size:10px;font-weight:800;white-space:nowrap}
+.lead-manual-card form>label:first-of-type{margin-top:8px}
+@media(max-width:600px){.lead-import-card,.lead-manual-card{padding:20px 16px}.import-heading{gap:11px}.import-icon{flex-basis:42px;height:42px}.import-heading h2{font-size:20px}.import-actions{align-items:stretch;flex-direction:column}.import-file{min-width:0;width:100%}.import-submit{width:100%!important}.lead-manual-heading{align-items:flex-start;flex-direction:column}}
+</style></head><body><div class="app-shell">
 <aside class="sidebar"><a class="brand" href="../">GRABUILD<span>.</span></a><p class="eyebrow">CONTROL PANEL</p><nav aria-label="Admin navigation">
 <a href="dashboard.php">Overview</a><a href="blog.php">Blog Management</a><a href="users.php">Users & Clients</a><a href="audits.php">Website Audits</a><a href="messages.php">Messages & Files</a><a href="security.php">Security Monitor</a><a class="active" href="acquisition.php">Client Acquisition</a></nav>
 <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>"><button class="logout" type="submit">Log out</button></form></aside>
 <main class="main-content"><header class="topbar"><div><p class="eyebrow">CLIENT ACQUISITION</p><h1>Add Business Lead</h1><p class="muted topbar-subtitle">Save a new prospect before starting email outreach.</p></div><span class="admin-pill"><?= count($leads) ?> leads</span></header>
 <p style="margin:0 0 14px"><a class="lead-back" href="acquisition.php">← Back to Client Acquisition</a></p>
 <?php if($notice):?><div class="notice"><?=lead_h($notice)?></div><?php endif;?><?php if($error):?><div class="notice error"><?=lead_h($error)?></div><?php endif;?>
-<div class="new-lead-wrap"><section class="lead-form"><p class="eyebrow"><?= $editLead ? 'EDIT PROSPECT' : 'NEW PROSPECT' ?></p><h2><?= $editLead ? 'Update business lead' : 'Add a business lead' ?></h2><form method="post"><input type="hidden" name="csrf" value="<?=lead_h($csrf)?>"><input type="hidden" name="action" value="<?= $editLead ? 'edit' : 'add' ?>"><?php if($editLead):?><input type="hidden" name="lead_id" value="<?=lead_h($editLead['id'])?>"><?php endif;?>
+<section class="lead-import-card" aria-labelledby="import-prospects-title">
+  <div class="import-heading">
+    <div class="import-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></div>
+    <div><p class="eyebrow">BULK IMPORT</p><h2 id="import-prospects-title">Import your prospect list</h2><p>Upload a CSV file and add multiple businesses to your lead database in one go.</p></div>
+  </div>
+  <div class="import-required"><strong>Required columns:</strong><span>Business name</span><span>Niche</span><span>Company Name</span><span>Industry</span><span style="background:#f2f4f7;color:#667085">Either accepted</span></div>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="<?=lead_h($csrf)?>">
+    <input type="hidden" name="action" value="import">
+    <div class="import-actions"><div class="import-file"><input type="file" name="lead_csv" accept=".csv,.tsv,text/csv,text/tab-separated-values" required aria-label="Choose CSV prospect list"></div><button class="import-submit" type="submit">Import CSV</button></div>
+  </form>
+  <div class="import-footnote"><span>Comma, semicolon and tab-separated CSV files are supported · Up to 2 MB / 500 new leads</span><a href="acquisition-new-lead.php?export=csv">Download sample CSV</a></div>
+</section>
+<div class="new-lead-wrap"><section class="lead-form lead-manual-card"><div class="lead-manual-heading"><div><p class="eyebrow"><?= $editLead ? 'EDIT PROSPECT' : 'MANUAL ENTRY' ?></p><h2><?= $editLead ? 'Update business lead' : 'Add a business lead' ?></h2></div><span>ADD ONE BUSINESS</span></div><form method="post"><input type="hidden" name="csrf" value="<?=lead_h($csrf)?>"><input type="hidden" name="action" value="<?= $editLead ? 'edit' : 'add' ?>"><?php if($editLead):?><input type="hidden" name="lead_id" value="<?=lead_h($editLead['id'])?>"><?php endif;?>
 <label>Business name *</label><input name="business_name" maxlength="180" required placeholder="e.g. ABC Electrical Services" value="<?=lead_h($editLead['business_name']??'')?>">
 <label>Niche *</label><input name="niche" maxlength="80" required list="niche-options" placeholder="Electricians" value="<?=lead_h($editLead['niche']??'')?>"><datalist id="niche-options"><option>Electricians</option><option>Roofers</option><option>Tree Surgeons</option><option>Dentists</option></datalist>
 <label>City / Area</label><input name="city" maxlength="120" placeholder="e.g. Manchester" value="<?=lead_h($editLead['city']??'')?>">
