@@ -183,6 +183,14 @@ $csrf = csrf_token();
 .lead-manual-card{padding:26px 28px;background:#fff;border:1px solid #e2e7f2;border-radius:19px;box-shadow:0 12px 34px rgba(31,49,91,.06)}
 .lead-manual-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.lead-manual-heading .eyebrow{margin:0 0 5px}.lead-manual-heading h2{font-size:22px;margin:0;color:#202d55}.lead-manual-heading span{padding:7px 10px;border-radius:99px;background:#f1f3fa;color:#63708a;font-size:10px;font-weight:800;white-space:nowrap}
 .lead-manual-card form>label:first-of-type{margin-top:8px}
+.lead-fields-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:15px}
+.lead-field{min-width:0}
+.lead-field label{display:block;margin:0 0 7px}
+.lead-field input,.lead-field select,.lead-field textarea{display:block;width:100%;max-width:100%;box-sizing:border-box}
+.lead-field--wide,.lead-form-actions,.lead-form-hint{grid-column:1/-1}
+.lead-form-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.lead-form-hint{margin:0}
+@media(max-width:600px){.lead-fields-grid{grid-template-columns:minmax(0,1fr);row-gap:13px}.lead-field--wide,.lead-form-actions,.lead-form-hint{grid-column:1}}
 @media(max-width:600px){.lead-import-card,.lead-manual-card{padding:20px 16px}.import-heading{gap:11px}.import-icon{flex-basis:42px;height:42px}.import-heading h2{font-size:20px}.import-actions{align-items:stretch;flex-direction:column}.import-file{min-width:0;width:100%}.import-submit{width:100%!important}.lead-manual-heading{align-items:flex-start;flex-direction:column}}
 </style></head><body><div class="app-shell">
 <aside class="sidebar"><a class="brand" href="../">GRABUILD<span>.</span></a><p class="eyebrow">CONTROL PANEL</p><nav aria-label="Admin navigation">
@@ -204,17 +212,17 @@ $csrf = csrf_token();
   </form>
   <div class="import-footnote"><span>Comma, semicolon and tab-separated CSV files are supported · Up to 2 MB / 500 new leads</span><a href="acquisition-new-lead.php?export=csv">Download sample CSV</a></div>
 </section>
-<div class="new-lead-wrap"><section class="lead-form lead-manual-card"><div class="lead-manual-heading"><div><p class="eyebrow"><?= $editLead ? 'EDIT PROSPECT' : 'MANUAL ENTRY' ?></p><h2><?= $editLead ? 'Update business lead' : 'Add a business lead' ?></h2></div><span>ADD ONE BUSINESS</span></div><form method="post"><input type="hidden" name="csrf" value="<?=lead_h($csrf)?>"><input type="hidden" name="action" value="<?= $editLead ? 'edit' : 'add' ?>"><?php if($editLead):?><input type="hidden" name="lead_id" value="<?=lead_h($editLead['id'])?>"><?php endif;?>
-<label>Business name *</label><input name="business_name" maxlength="180" required placeholder="e.g. ABC Electrical Services" value="<?=lead_h($editLead['business_name']??'')?>">
-<label>Niche *</label><input name="niche" maxlength="80" required list="niche-options" placeholder="Electricians" value="<?=lead_h($editLead['niche']??'')?>"><datalist id="niche-options"><option>Electricians</option><option>Roofers</option><option>Tree Surgeons</option><option>Dentists</option></datalist>
-<label>City / Area</label><input name="city" maxlength="120" placeholder="e.g. Manchester" value="<?=lead_h($editLead['city']??'')?>">
-<label>Website</label><input type="url" name="website" maxlength="500" placeholder="https://example.co.uk" value="<?=lead_h($editLead['website']??'')?>">
-<label>Email address</label><input type="email" name="email" maxlength="190" placeholder="hello@example.co.uk" value="<?=lead_h($editLead['email']??'')?>">
-<label>Phone</label><input name="phone" maxlength="60" value="<?=lead_h($editLead['phone']??'')?>">
-<label>Lead status</label><select name="status"><?php foreach(['new'=>'New','contacted'=>'Contacted','email_sent'=>'Email sent','email_opened'=>'Email opened','followup_due'=>'Follow-up due','interested'=>'Interested','not_interested'=>'Not interested','audit_requested'=>'Audit requested','audit_in_progress'=>'Audit in progress','audit_sent'=>'Audit sent','converted'=>'Converted'] as $sv=>$sl):?><option value="<?=lead_h($sv)?>" <?=($editLead['status']??'new')===$sv?'selected':''?>><?=lead_h($sl)?></option><?php endforeach;?></select>
-<label>Google Maps URL</label><input type="url" name="google_maps" maxlength="1000" value="<?=lead_h($editLead['google_maps']??'')?>">
-<label>Main keyword</label><input name="main_keyword" maxlength="180" placeholder="electrician in Manchester" value="<?=lead_h($editLead['main_keyword']??'')?>">
-<label>SEO problem noticed</label><textarea name="seo_problem" maxlength="2000" rows="3" placeholder="Briefly note the opportunity..."><?=lead_h($editLead['seo_problem']??'')?></textarea>
-<label>Notes</label><textarea name="notes" maxlength="3000" rows="3"><?=lead_h($editLead['notes']??'')?></textarea>
-<div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button type="submit"><?= $editLead ? 'Update lead' : 'Save lead' ?></button><button type="reset" style="width:auto;background:#fff;color:#475467;border:1px solid #DCE2EA">Clear form</button><?php if($editLead):?><a class="text-link" href="acquisition-leads.php">Cancel edit</a><?php endif;?></div><p class="hint">Duplicate checking is performed within the same niche.</p></form></section></div>
+<div class="new-lead-wrap"><section class="lead-form lead-manual-card"><div class="lead-manual-heading"><div><p class="eyebrow"><?= $editLead ? 'EDIT PROSPECT' : 'MANUAL ENTRY' ?></p><h2><?= $editLead ? 'Update business lead' : 'Add a business lead' ?></h2></div><span>ADD ONE BUSINESS</span></div><form method="post" class="lead-fields-grid"><input type="hidden" name="csrf" value="<?=lead_h($csrf)?>"><input type="hidden" name="action" value="<?= $editLead ? 'edit' : 'add' ?>"><?php if($editLead):?><input type="hidden" name="lead_id" value="<?=lead_h($editLead['id'])?>"><?php endif;?>
+<div class="lead-field"><label>Business name *</label><input name="business_name" maxlength="180" required placeholder="e.g. ABC Electrical Services" value="<?=lead_h($editLead['business_name']??'')?>"></div>
+<div class="lead-field"><label>Niche *</label><input name="niche" maxlength="80" required list="niche-options" placeholder="Electricians" value="<?=lead_h($editLead['niche']??'')?>"><datalist id="niche-options"><option>Electricians</option><option>Roofers</option><option>Tree Surgeons</option><option>Dentists</option></datalist></div>
+<div class="lead-field"><label>City / Area</label><input name="city" maxlength="120" placeholder="e.g. Manchester" value="<?=lead_h($editLead['city']??'')?>"></div>
+<div class="lead-field"><label>Website</label><input type="url" name="website" maxlength="500" placeholder="https://example.co.uk" value="<?=lead_h($editLead['website']??'')?>"></div>
+<div class="lead-field"><label>Email address</label><input type="email" name="email" maxlength="190" placeholder="hello@example.co.uk" value="<?=lead_h($editLead['email']??'')?>"></div>
+<div class="lead-field"><label>Phone</label><input name="phone" maxlength="60" value="<?=lead_h($editLead['phone']??'')?>"></div>
+<div class="lead-field"><label>Lead status</label><select name="status"><?php foreach(['new'=>'New','contacted'=>'Contacted','email_sent'=>'Email sent','email_opened'=>'Email opened','followup_due'=>'Follow-up due','interested'=>'Interested','not_interested'=>'Not interested','audit_requested'=>'Audit requested','audit_in_progress'=>'Audit in progress','audit_sent'=>'Audit sent','converted'=>'Converted'] as $sv=>$sl):?><option value="<?=lead_h($sv)?>" <?=($editLead['status']??'new')===$sv?'selected':''?>><?=lead_h($sl)?></option><?php endforeach;?></select></div>
+<div class="lead-field"><label>Google Maps URL</label><input type="url" name="google_maps" maxlength="1000" value="<?=lead_h($editLead['google_maps']??'')?>"></div>
+<div class="lead-field"><label>Main keyword</label><input name="main_keyword" maxlength="180" placeholder="electrician in Manchester" value="<?=lead_h($editLead['main_keyword']??'')?>"></div>
+<div class="lead-field lead-field--wide"><label>SEO problem noticed</label><textarea name="seo_problem" maxlength="2000" rows="3" placeholder="Briefly note the opportunity..."><?=lead_h($editLead['seo_problem']??'')?></textarea></div>
+<div class="lead-field lead-field--wide"><label>Notes</label><textarea name="notes" maxlength="3000" rows="3"><?=lead_h($editLead['notes']??'')?></textarea></div>
+<div class="lead-form-actions"><button type="submit"><?= $editLead ? 'Update lead' : 'Save lead' ?></button><button type="reset" style="width:auto;background:#fff;color:#475467;border:1px solid #DCE2EA">Clear form</button><?php if($editLead):?><a class="text-link" href="acquisition-leads.php">Cancel edit</a><?php endif;?></div><p class="hint lead-form-hint">Duplicate checking is performed within the same niche.</p></form></section></div>
 <footer>Grabuild Control Panel · Add Business Lead</footer></main></div><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
