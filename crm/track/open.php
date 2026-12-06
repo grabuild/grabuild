@@ -12,7 +12,7 @@ $pdo->prepare("INSERT INTO email_events(email_message_id,event_type,ip_hash,user
 if(!$m['replied_at']&&!$m['unsubscribed_at']&&!in_array($m['pipeline_status'],['Interested','Converted','Not Interested','Bounced','Unsubscribed'],true)){
 $pdo->prepare("UPDATE leads SET pipeline_status='Opened' WHERE id=? AND pipeline_status IN ('First Email Sent','New Lead')")->execute([$m['lead_id']]);
 $exists=$pdo->prepare("SELECT COUNT(*) FROM followups WHERE email_message_id=?");$exists->execute([$m['id']]);
-if(!(int)$exists->fetchColumn()){foreach([3,6,10] as $i=>$days){$due=(new DateTimeImmutable('now'))->modify("+{$days} days")->format('Y-m-d H:i:s');$pdo->prepare("INSERT INTO followups(lead_id,email_message_id,sequence_no,due_at) VALUES(?,?,?,?)")->execute([$m['lead_id'],$m['id'],$i+1,$due]);}}
+if(!(int)$exists->fetchColumn()){foreach([3,6,10] as $i=>$days){$due=(new DateTimeImmutable('now'))->modify("+{$days} days")->format('Y-m-d H:i:s');$pdo->prepare("INSERT INTO followups(lead_id,email_message_id,sequence_no,due_at) VALUES(?,?,?,?)")->execute([$m['lead_id'],$m['id'],$i+1,$due]);if($i===0){$pdo->prepare('UPDATE leads SET next_followup_at=? WHERE id=?')->execute([$due,$m['lead_id']]);}}}
 }
 }}
 header('Content-Type: image/gif');header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');echo base64_decode('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=');
