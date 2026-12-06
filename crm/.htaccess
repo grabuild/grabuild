@@ -5,7 +5,7 @@ DirectoryIndex index.php
 </FilesMatch>
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(lib|database|bin|storage)(/|$) - [F,L]
+  RewriteRule ^(lib|database|bin|storage|vendor)(/|$) - [F,L]
 </IfModule>
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
