@@ -27,7 +27,7 @@ function sec_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Security Monitor | Grabuild</title>
-<link rel="stylesheet" href="assets/style.css?v=20261202">
+<link rel="stylesheet" href="assets/style.css?v=20261206-nav">
 <style>
 .security-note{padding:16px 18px;background:#FFF7E8;border:1px solid #F0D9A8;border-radius:12px;color:#765516;margin-bottom:20px;line-height:1.6}
 .security-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 22px}
@@ -94,4 +94,4 @@ function sec_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 </tbody></table></div>
 <p class="muted" style="margin-top:14px;font-size:12px">Logs are stored privately outside the public website directory. Up to the latest 1,000 events are retained. Times are shown in UTC.</p>
 <footer>Grabuild Control Panel · Security monitoring</footer>
-</main></div></body></html>
+</main></div><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>

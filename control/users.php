@@ -72,7 +72,7 @@ $searchableUsers = array_reverse($users);
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Users & Clients | Grabuild</title>
-<link rel="stylesheet" href="assets/style.css?v=20261203">
+<link rel="stylesheet" href="assets/style.css?v=20261206-nav">
 </head>
 <body>
 <div class="app-shell">
@@ -161,4 +161,4 @@ search.addEventListener('input',()=>{
 });
 })();
 </script>
-</body></html>
+<script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>

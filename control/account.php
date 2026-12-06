@@ -39,7 +39,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 }
 $avatar=(string)($current['avatar']??'');$website=(string)($current['website']??'');$approved=!empty($current['website_approved']);
 ?>
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>My Profile | Grabuild</title><link rel="stylesheet" href="assets/style.css?v=20261203">
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>My Profile | Grabuild</title><link rel="stylesheet" href="assets/style.css?v=20261206-nav">
 <style>
 .profile-wrap{max-width:760px;margin:25px auto;background:#fff;border:1px solid #eceaf0;border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 12px 35px #302a4a0b}
 .profile-wrap label{display:block;margin:16px 0 7px;font-weight:700;font-size:13px;color:#343348}.profile-wrap input{width:100%;min-height:46px;border:1px solid #dedbe5;border-radius:11px;padding:11px 13px;font:inherit}.profile-wrap input:focus{outline:3px solid #f47f9625;border-color:#f47f96}
@@ -55,4 +55,4 @@ $avatar=(string)($current['avatar']??'');$website=(string)($current['website']??
 <label for="website">Your website (optional)</label><input id="website" type="url" name="website" maxlength="500" placeholder="https://example.com" value="<?=h($website)?>">
 <div class="profile-state"><?php if($website===''):?>Add a website to request a profile backlink.<?php elseif($approved):?>Your website link is approved and visible on your public profile.<br><a href="profile.php?u=<?=rawurlencode((string)$current['id'])?>" target="_blank" rel="noopener">View your public Grabuild profile</a><?php else:?>Your website is saved and waiting for admin approval.<?php endif;?></div>
 <p class="profile-hint">You can update your profile without entering your password. To change your password, use the separate Change Password menu.</p>
-<button type="submit">Save profile</button></form></section></main></div></body></html>
+<button type="submit">Save profile</button></form></section></main></div><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>

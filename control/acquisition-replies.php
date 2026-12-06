@@ -64,7 +64,7 @@ foreach ($leads as $lead) $leadNames[(string)($lead['id'] ?? '')] = (string)($le
 $rows = array_reverse($replies);
 $csrf = csrf_token();
 ?>
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Replies & Interest | Grabuild Control</title><link rel="stylesheet" href="assets/style.css?v=20261206">
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Replies & Interest | Grabuild Control</title><link rel="stylesheet" href="assets/style.css?v=20261206-nav">
 <style>
 .reply-layout{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.5fr);gap:17px;margin-top:22px;align-items:start}
 .reply-form,.reply-list{background:#fff;border:1px solid #E6EAF0;border-radius:15px;padding:21px;box-shadow:0 8px 28px rgba(31,45,61,.05);min-width:0}
@@ -94,4 +94,4 @@ $csrf = csrf_token();
 <button type="submit">Save response</button></form><?php endif;?></section>
 <section class="reply-list"><p class="eyebrow">RESPONSE HISTORY</p><h2>Saved replies & next actions</h2><div class="reply-table-wrap"><table class="reply-table"><thead><tr><th>Business / Date</th><th>Response</th><th>Interest</th><th>Next action</th></tr></thead><tbody>
 <?php if(!$rows):?><tr><td colspan="4" class="reply-empty">No replies recorded yet.</td></tr><?php else:foreach($rows as $r):?><tr><td><strong><?=acquisition_reply_h($leadNames[$r['lead_id']??'']??'Lead no longer available')?></strong><small><?=acquisition_reply_h($r['reply_date']??'')?></small></td><td><span class="reply-status"><?=acquisition_reply_h(str_replace('_',' ',$r['reply_type']??'other'))?></span><small><?=acquisition_reply_h($r['reply_text']??'')?></small></td><td><?=acquisition_reply_h(str_replace('_',' ',$r['interest']??'new'))?></td><td><?=acquisition_reply_h($r['next_action']??'—')?><small><?=acquisition_reply_h($r['next_date']??'No date set')?></small></td></tr><?php endforeach;endif;?>
-</tbody></table></div></section></div><footer>Grabuild Control Panel · Replies & Interest</footer></main></div></body></html>
+</tbody></table></div></section></div><footer>Grabuild Control Panel · Replies & Interest</footer></main></div><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
