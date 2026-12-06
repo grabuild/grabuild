@@ -91,7 +91,7 @@ if (($_GET['export'] ?? '') === 'csv') {
     header('Content-Disposition: attachment; filename="grabuild-lead-database-' . gmdate('Ymd') . '.csv"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['Business','Contact','Niche / Area','Status','Email sent','Opens','Replies','Follow-ups','Overview URL','Edit URL']);
+    fputcsv($out, ['Business','Contact','Niche / Area','Main keyword','SEO problem','Status','Email sent','Opens','Replies','Follow-ups','Overview URL','Edit URL']);
     $csvSafe = static function($value): string {
         $value = (string)$value;
         return preg_match('/^[\\s]*[=+@\\-]/u', $value) ? "'" . $value : $value;
@@ -112,6 +112,8 @@ if (($_GET['export'] ?? '') === 'csv') {
             $lead['business_name'] ?? '',
             $contact,
             $nicheArea,
+            $lead['main_keyword'] ?? '',
+            $lead['seo_problem'] ?? '',
             $statusLabels[$status] ?? 'New',
             count($sentEmails) . (count($sentEmails) ? ' sent' : ' Not sent'),
             $opens . ' detected',
