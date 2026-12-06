@@ -76,7 +76,7 @@ $editTags=implode(', ',(array)($editing['tags']??[]));
 <!doctype html><html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Blog Management | Grabuild</title>
-<link rel="stylesheet" href="assets/style.css?v=20261204">
+<link rel="stylesheet" href="assets/style.css?v=20261206-nav">
 <style>
 .category-picker{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 14px}.category-choice{display:inline-flex;align-items:center;gap:7px;background:#f2efff;border:1px solid #ddd5ff;border-radius:9px;padding:8px 11px;font-size:13px}.category-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.small-action{border:0;border-radius:9px;padding:9px 13px;background:#eee9ff;color:#4730a0;font-weight:700;cursor:pointer}.tag-input{width:100%}.alt-field{margin-top:9px}.autosave-status{font-size:12px;color:#68708a}.autosave-status.saving{color:#a45a00}.autosave-status.saved{color:#16804a}.post-filter{display:flex;gap:8px;margin:12px 0 16px}.post-filter a{padding:7px 12px;border-radius:20px;background:#f0eff7;color:#4d4b60;text-decoration:none;font-size:13px}.post-filter a.active{background:#282044;color:white}.post-admin-item[hidden]{display:none!important}
 
@@ -198,4 +198,4 @@ document.getElementById('add-category').addEventListener('click',async()=>{const
 document.querySelectorAll('[data-filter]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));a.classList.add('active');document.querySelectorAll('.post-admin-item').forEach(item=>{item.hidden=a.dataset.filter!=='all'&&item.dataset.state!==a.dataset.filter;});}));
 updateCount();updateHistoryButtons();
 })();
-</script></body></html>
+</script><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
