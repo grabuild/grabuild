@@ -1,0 +1,10 @@
+{
+  "name": "grabuild/private-crm",
+  "description": "Separate lead, outreach and audit CRM for Grabuild",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "phpmailer/phpmailer": "^6.9",
+    "phpoffice/phpspreadsheet": "^2.1"
+  }
+}
