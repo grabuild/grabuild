@@ -34,9 +34,14 @@ $body = trim((string)($draft['body'] ?? ''));
 if ($subject === '' || $body === '') { header('Location: acquisition-campaigns.php?send_error=empty'); exit; }
 $token = bin2hex(random_bytes(24));
 $trackUrl = 'https://grabuild.com/control/acquisition-track-open.php?t=' . $token;
-$business = (string)($draft['business_name'] ?? 'there');
-$plain = str_replace(['[Business Name]', '{{business_name}}'], $business, $body);
-$html = '<!doctype html><html><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.65;color:#263238"><div style="white-space:pre-wrap">' . nl2br(htmlspecialchars(str_replace(['[Business Name]', '{{business_name}}'], $business, $body), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '</div><img src="' . htmlspecialchars($trackUrl, ENT_QUOTES, 'UTF-8') . '" width="1" height="1" alt="" style="display:none!important;width:1px;height:1px"></body></html>';
+$business = (string)($leads[$leadIndex]['business_name'] ?? $draft['business_name'] ?? 'there');
+$seoProblem = trim((string)($leads[$leadIndex]['seo_problem'] ?? ''));
+$replacements = ['[Business Name]' => $business, '{{business_name}}' => $business, '[SEO Problem]' => ($seoProblem !== '' ? $seoProblem : 'a few areas that may be limiting your website’s search visibility'), '{{seo_problem}}' => ($seoProblem !== '' ? $seoProblem : 'a few areas that may be limiting your website’s search visibility')];
+$personalisedBody = strtr($body, $replacements);
+$signature = "\n\nSHUVRO\nSEO Specialist\ngrabuild";
+$personalisedBody .= $signature;
+$plain = $personalisedBody;
+$html = '<!doctype html><html><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.65;color:#263238"><div style="white-space:pre-wrap">' . nl2br(htmlspecialchars($personalisedBody, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '</div><img src="' . htmlspecialchars($trackUrl, ENT_QUOTES, 'UTF-8') . '" width="1" height="1" alt="" style="display:none!important;width:1px;height:1px"></body></html>';
 try {
     grabuild_smtp_send($config, $recipient, $subject, $plain, $html);
     $campaigns[$index]['status'] = 'sent';
