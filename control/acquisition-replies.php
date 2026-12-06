@@ -41,11 +41,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'next_date' => $nextDate,
                 'created_at' => gmdate('c')
             ];
-            if (write_json('acquisition_replies.json', $replies)) {
+            $leadStatus = $interest === 'client' ? 'converted' : ($interest === 'interested' ? 'interested' : ($interest === 'not_interested' ? 'not_interested' : 'new'));
+            foreach ($leads as &$leadRecord) {
+                if (($leadRecord['id'] ?? '') === $leadId) {
+                    $leadRecord['status'] = $leadStatus;
+                    $leadRecord['updated_at'] = gmdate('c');
+                    break;
+                }
+            }
+            unset($leadRecord);
+            if (write_json('acquisition_leads.json', $leads) && write_json('acquisition_replies.json', $replies)) {
                 header('Location: acquisition-replies.php?saved=1'); exit;
             }
             array_pop($replies);
-            $error = 'Could not save this reply. Check private storage permissions.';
+            $error = 'Could not save the reply and lead status. Check private storage permissions.';
         }
     }
 }
