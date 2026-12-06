@@ -1,0 +1,23 @@
+GRABUILD SMTP SETUP (KEEP THIS FILE OUTSIDE PUBLIC_HTML)
+
+1. In cPanel File Manager, open the folder one level ABOVE public_html.
+2. Open or create: private_data/control-cms/
+3. Create a file named: mail-config.php
+4. Paste the template below and replace CHANGE_ME with the actual mailbox password.
+5. Set file permissions to 600 if your hosting allows it. Never upload this file to GitHub or put the password in a public_html folder.
+
+<?php
+return [
+    'host' => 'mail.grabuild.com',
+    'port' => 465,
+    'username' => 'admin@grabuild.com',
+    'password' => 'CHANGE_ME',
+    'from_email' => 'admin@grabuild.com',
+    'from_name' => 'Grabuild',
+];
+
+IMPORTANT
+- Do not send the password in ChatGPT or GitHub.
+- First test with an email address you own.
+- Open tracking uses a tiny image and is not guaranteed: image blocking, privacy proxies and security scanners can create missed or false opens.
+- Only send relevant, individually addressed outreach to appropriate business contacts. Respect opt-outs and applicable UK privacy/e-marketing rules.
