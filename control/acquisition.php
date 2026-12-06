@@ -18,7 +18,7 @@ function acq_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 <html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Client Acquisition | Grabuild Control</title>
-<link rel="stylesheet" href="assets/style.css?v=20261206">
+<link rel="stylesheet" href="assets/style.css?v=20261206-nav">
 <style>
 .acq-intro{padding:25px 28px;margin:24px 0 18px;background:linear-gradient(115deg,#FFF0F3,#fff 75%);border:1px solid #F7DDE2;border-radius:17px}
 .acq-intro .eyebrow{margin:0 0 8px}.acq-intro h2{font-size:25px;margin-bottom:5px}.acq-intro p{margin:0;color:#64748B;font-size:13px}
@@ -53,4 +53,4 @@ function acq_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 <a class="acq-card" href="acquisition-followups.php"><span class="module-icon">F</span><h3>Follow-up</h3><p>See who needs another contact and organise your next action.</p><span>Manage follow-ups →</span></a>
 </section>
 <p class="acq-note"><strong>Sending policy:</strong> Email sending and open tracking still need a secure email connection and tracking setup. Until that is connected, this panel only prepares drafts and manual follow-up reminders.</p>
-<footer>Grabuild Control Panel · Client Acquisition</footer></main></div></body></html>
+<footer>Grabuild Control Panel · Client Acquisition</footer></main></div><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
