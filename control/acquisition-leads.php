@@ -9,17 +9,6 @@ $replies = read_json('acquisition_replies.json', []);
 $followups = read_json('acquisition_followups.json', []);
 $error = '';
 $notice = '';
-if (($_GET['export'] ?? '') === 'csv') {
-    header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="grabuild-leads-' . gmdate('Ymd') . '.csv"');
-    $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['Business name','Niche','City / Area','Website','Email','Phone','Google Maps','Main keyword','SEO problem','Status','Notes','Created']);
-    $csvSafe = static function($value): string { $value = (string)$value; return preg_match('/^[\\s]*[=+@\\-]/u', $value) ? "'" . $value : $value; };
-    foreach ($leads as $lead) fputcsv($out, array_map($csvSafe, [$lead['business_name']??'', $lead['niche']??'', $lead['city']??'', $lead['website']??'', $lead['email']??'', $lead['phone']??'', $lead['google_maps']??'', $lead['main_keyword']??'', $lead['seo_problem']??'', $lead['status']??'', $lead['notes']??'', $lead['created_at']??'']));
-    fclose($out);
-    exit;
-}
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete' && csrf_valid()) {
     $deleteId = trim((string)($_POST['lead_id'] ?? ''));
     $before = count($leads);
@@ -159,6 +148,46 @@ if ($q !== '') $filtered = array_values(array_filter($filtered, static function(
     return stripos($hay, $q) !== false;
 }));
 if ($nicheFilter !== '') $filtered = array_values(array_filter($filtered, static fn($l) => (string)($l['niche']??'') === $nicheFilter));
+
+if (($_GET['export'] ?? '') === 'csv') {
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="grabuild-lead-database-' . gmdate('Ymd') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['Business','Contact','Niche / Area','Status','Email sent','Opens','Replies','Follow-ups','Overview URL','Edit URL']);
+    $csvSafe = static function($value): string {
+        $value = (string)$value;
+        return preg_match('/^[\\s]*[=+@\\-]/u', $value) ? "'" . $value : $value;
+    };
+    foreach ($filtered as $lead) {
+        $id = (string)($lead['id'] ?? '');
+        $sentEmails = array_values(array_filter($campaigns, static fn($x) => ($x['lead_id'] ?? '') === $id && !empty($x['sent_at'])));
+        $opens = array_sum(array_map(static fn($x) => (int)($x['open_count'] ?? 0), $sentEmails));
+        $replyCount = count(array_filter($replies, static fn($x) => ($x['lead_id'] ?? '') === $id && ($x['reply_type'] ?? '') !== 'no_reply'));
+        $followupRows = array_values(array_filter($followups, static fn($x) => ($x['lead_id'] ?? '') === $id));
+        $followupCount = count($followupRows);
+        $followupDone = count(array_filter($followupRows, static fn($x) => ($x['status'] ?? 'pending') === 'done'));
+        $status = (string)($lead['status'] ?? 'new');
+        $statusLabels = ['new'=>'New','contacted'=>'Contacted','email_sent'=>'Email sent','email_opened'=>'Email opened','followup_due'=>'Follow-up due','interested'=>'Interested','not_interested'=>'Not interested','audit_requested'=>'Audit requested','audit_in_progress'=>'Audit in progress','audit_sent'=>'Audit sent','converted'=>'Converted'];
+        $contact = trim((string)($lead['email'] ?? '') . ' ' . (string)($lead['phone'] ?? ''));
+        $nicheArea = trim((string)($lead['niche'] ?? '') . ' ' . (string)($lead['city'] ?? ''));
+        $row = [
+            $lead['business_name'] ?? '',
+            $contact,
+            $nicheArea,
+            $statusLabels[$status] ?? 'New',
+            count($sentEmails) . (count($sentEmails) ? ' sent' : ' Not sent'),
+            $opens . ' detected',
+            $replyCount,
+            $followupDone . '/' . $followupCount . ' done',
+            'https://grabuild.com/control/acquisition-lead-view.php?id=' . rawurlencode($id),
+            'https://grabuild.com/control/acquisition-new-lead.php?edit=' . rawurlencode($id),
+        ];
+        fputcsv($out, array_map($csvSafe, $row));
+    }
+    fclose($out);
+    exit;
+}
 $niches = array_values(array_unique(array_filter(array_map(static fn($l) => (string)($l['niche']??''), $leads))));
 $editLead = null;
 $editId = trim((string)($_GET['edit'] ?? ''));
@@ -214,7 +243,7 @@ $csrf = csrf_token();
 </style></head><body><div class="app-shell"><aside class="sidebar"><a class="brand" href="../">GRABUILD<span>.</span></a><p class="eyebrow">CONTROL PANEL</p><nav><a href="dashboard.php">Overview</a><a href="blog.php">Blog Management</a><a href="users.php">Users & Clients</a><a href="audits.php">Website Audits</a><a href="messages.php">Messages & Files</a><a href="security.php">Security Monitor</a><a class="active" href="acquisition.php">Client Acquisition</a></nav><form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><button class="logout" type="submit">Log out</button></form></aside>
 <main class="main-content"><header class="topbar"><div><p class="eyebrow">CLIENT ACQUISITION</p><h1>Lead Database</h1><p class="muted topbar-subtitle">Add and organise business prospects for your SEO outreach.</p></div><span class="admin-pill"><?= count($leads) ?> leads</span></header>
 <p style="margin:0 0 14px"><a class="lead-back" href="acquisition.php"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M20 12H9"/></svg>Back to Client Acquisition</a></p><?php if($notice):?><div class="notice"><?=lead_h($notice)?></div><?php endif;?><?php if($error):?><div class="notice error"><?=lead_h($error)?></div><?php endif;?>
-<div class="lead-layout"><section class="lead-list"><p class="eyebrow">PROSPECT DIRECTORY</p><h2>Saved leads</h2><form class="lead-toolbar" method="get"><input type="search" name="q" value="<?=lead_h($q)?>" placeholder="Search business, email, website or city"><select name="niche"><option value="">All niches</option><?php foreach($niches as $n):?><option value="<?=lead_h($n)?>" <?=$nicheFilter===$n?'selected':''?>><?=lead_h($n)?></option><?php endforeach;?></select><button class="tool-btn search" type="submit" style="width:auto;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>Search</button><a class="tool-btn export" href="acquisition-leads.php?export=csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 17v3h14v-3"/></svg>Export CSV</a></form>
+<div class="lead-layout"><section class="lead-list"><p class="eyebrow">PROSPECT DIRECTORY</p><h2>Saved leads</h2><form class="lead-toolbar" method="get"><input type="search" name="q" value="<?=lead_h($q)?>" placeholder="Search business, email, website or city"><select name="niche"><option value="">All niches</option><?php foreach($niches as $n):?><option value="<?=lead_h($n)?>" <?=$nicheFilter===$n?'selected':''?>><?=lead_h($n)?></option><?php endforeach;?></select><button class="tool-btn search" type="submit" style="width:auto;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>Search</button><a class="tool-btn export" href="acquisition-leads.php?export=csv&amp;q=<?=rawurlencode($q)?>&amp;niche=<?=rawurlencode($nicheFilter)?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 17v3h14v-3"/></svg>Export CSV</a></form>
 <div class="csv-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><div><strong>Import your prospect list</strong><br>Required columns: Business name + Niche. Company Name and Industry are also accepted. Comma, semicolon and tab-separated CSV files are supported.</div></div><form method="post" enctype="multipart/form-data" class="lead-toolbar lead-import-form"><input type="hidden" name="csrf" value="<?=lead_h($csrf)?>"><input type="hidden" name="action" value="import"><input type="file" name="lead_csv" accept=".csv,text/csv" required><button class="tool-btn import" type="submit" style="width:auto;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M5 14v6h14v-6"/></svg>Import CSV</button></form><div class="lead-table-wrap"><table class="lead-table"><thead><tr><th>Business</th><th>Contact</th><th>Niche / Area</th><th>Status</th><th>Email sent</th><th>Opens</th><th>Replies</th><th>Follow-ups</th><th>Action</th></tr></thead><tbody>
 <?php if(!$filtered):?><tr><td colspan="9" class="lead-empty">No leads found. Add your first prospect from the Add Business Lead menu.</td></tr><?php else: foreach($filtered as $l): $lid=(string)($l['id']??''); $rowStatus=(string)($l['status']??'new'); $leadEmails=array_values(array_filter($campaigns,static fn($x)=>($x['lead_id']??'')===$lid && !empty($x['sent_at']))); $leadOpens=array_sum(array_map(static fn($x)=>(int)($x['open_count']??0),$leadEmails)); $leadReplies=count(array_filter($replies,static fn($x)=>($x['lead_id']??'')===$lid && ($x['reply_type']??'')!=='no_reply')); $leadFollowupRows=array_values(array_filter($followups,static fn($x)=>($x['lead_id']??'')===$lid)); $leadFollowups=count($leadFollowupRows); $leadFollowupsDone=count(array_filter($leadFollowupRows,static fn($x)=>($x['status']??'pending')==='done')); ?><tr class="status-row-<?=lead_h($rowStatus)?>" data-lead-url="acquisition-lead-view.php?id=<?=rawurlencode($lid)?>" tabindex="0" role="link" aria-label="View <?=lead_h($l['business_name']??'')?> overview"><td><strong><?=lead_h($l['business_name']??'')?></strong><small><?=lead_h($l['website']??'')?></small></td><td><?=lead_h($l['email']??'—')?><small><?=lead_h($l['phone']??'')?></small></td><td><?=lead_h($l['niche']??'')?> <small><?=lead_h($l['city']??'')?></small></td><td><span class="lead-badge status-<?=lead_h($rowStatus)?>"><?=lead_h(['new'=>'New','contacted'=>'Contacted','email_sent'=>'Email sent','email_opened'=>'Email opened','followup_due'=>'Follow-up due','interested'=>'Interested','not_interested'=>'Not interested','audit_requested'=>'Audit requested','audit_in_progress'=>'Audit in progress','audit_sent'=>'Audit sent','converted'=>'Converted'][$rowStatus] ?? 'New')?></span></td><td><span class="lead-metric"><?=count($leadEmails)?></span> <small><?=count($leadEmails)?'sent':'Not sent'?></small></td><td><span class="lead-metric <?=$leadOpens?'':'muted'?>"><?=$leadOpens?></span> <small>detected</small></td><td><span class="lead-metric <?=$leadReplies?'':'muted'?>"><?=$leadReplies?></span></td><td><span class="lead-metric <?=$leadFollowups?'':'muted'?>"><?=$leadFollowupsDone?>/<?=$leadFollowups?></span> <small>done</small></td><td class="row-actions"><a class="lead-open-link" href="acquisition-lead-view.php?id=<?=rawurlencode($lid)?>">Overview ↗</a><a class="text-link" href="acquisition-new-lead.php?edit=<?=rawurlencode($lid)?>" style="display:inline-block;margin-left:9px">Edit</a><form method="post" style="display:inline" onsubmit="return confirm('Delete this lead? Related email and follow-up records may remain.')"><input type="hidden" name="csrf" value="<?=lead_h($csrf)?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="lead_id" value="<?=lead_h($lid)?>"><button type="submit" style="width:auto;margin:0 0 0 7px;padding:6px 9px;background:#fff;color:#B83F59;border:1px solid #FFD5DD;font-size:11px">Delete</button></form></td></tr><?php endforeach;endif;?>
 </tbody></table></div></section></div><footer>Grabuild Control Panel · Lead Database</footer></main></div><script>document.querySelectorAll(".lead-table tbody tr[data-lead-url]").forEach(function(row){function openLead(){window.location.href=row.getAttribute("data-lead-url");}row.addEventListener("click",function(event){if(event.target.closest("a,button,form,input,select,textarea"))return;openLead();});row.addEventListener("keydown",function(event){if((event.key==="Enter"||event.key===" ")&&event.target===row){event.preventDefault();openLead();}});});</script><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
