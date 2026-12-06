@@ -118,7 +118,7 @@ foreach ($messages as $m) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Messages & Files | Grabuild</title>
-<link rel="stylesheet" href="assets/style.css?v=20261201">
+<link rel="stylesheet" href="assets/style.css?v=20261206-nav">
 </head>
 <body>
 <div class="app-shell">
@@ -186,5 +186,5 @@ foreach ($messages as $m) {
 <footer>Grabuild Control Panel · Messages & Files</footer>
 </main>
 </div>
-</body>
+<script src="assets/sidebar.js?v=20261206-nav" defer></script></body>
 </html>
