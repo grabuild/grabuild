@@ -12,7 +12,7 @@ foreach($groups as $name=>$items){
  if(!$headers)$headers=$defaults;
  foreach(['Status','Contacted','Follow-up','Reply','Notes'] as $extra){$found=false;foreach($headers as $h){if(strtolower(trim($h))===strtolower($extra)){$found=true;break;}}if(!$found)$headers[]=$extra;}
  $sheet->fromArray($headers,null,'A1');
- foreach($items as $ri=>$item){$orig=json_decode($item['original_data']??'{}',true);if(!is_array($orig))$orig=[];$norm=[];foreach($orig as $k=>$v)$norm[strtolower(trim((string)$k)]=$v;
+ foreach($items as $ri=>$item){$orig=json_decode($item['original_data']??'{}',true);if(!is_array($orig))$orig=[];$norm=[];foreach($orig as $k=>$v)$norm[strtolower(trim((string)$k))]=$v;
   $values=[];foreach($headers as $head){$key=strtolower(trim($head));$value=$norm[$key]??'';
    if(in_array($key,['business name','business','company','name'],true))$value=$item['business_name'];
    elseif(in_array($key,['niche','industry'],true))$value=$item['niche'];
