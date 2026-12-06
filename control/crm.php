@@ -49,6 +49,7 @@ $adminEmail = (string)($_SESSION['admin_email'] ?? 'Administrator');
   <nav>
     <a href="dashboard.php">Overview</a>
     <a class="active" href="crm.php">Client Acquisition</a>
+    <a href="crm-leads.php">Lead Database</a>
     <a href="blog.php">Blog Management</a>
     <a href="users.php">Users & Clients</a>
     <a href="audits.php">Website Audits</a>
@@ -71,7 +72,7 @@ $adminEmail = (string)($_SESSION['admin_email'] ?? 'Administrator');
  <article class="crm-stat"><small>Replies logged</small><strong><?= count($replies) ?></strong></article>
 </section>
 <section class="crm-grid" aria-label="Client acquisition modules">
- <article class="crm-card"><h3>Lead Database</h3><p>Store prospects by niche, import lead lists and manage each business through the sales pipeline.</p><span class="crm-tag">Lead management · Next module</span></article>
+ <a class="crm-card" href="crm-leads.php" style="display:block;text-decoration:none"><h3>Lead Database</h3><p>Store prospects by niche, add businesses and search the private lead list.</p><span class="crm-tag">Open lead database →</span></a>
  <article class="crm-card"><h3>Campaigns & Email Tracking</h3><p>Prepare outreach messages and manually send individual emails with open and click tracking.</p><span class="crm-tag">Manual sending only</span></article>
  <article class="crm-card"><h3>Follow-up Manager</h3><p>See reminders for opened emails with no reply. Follow-ups are reminders, never automatic emails.</p><span class="crm-tag">Day 3 · Day 6 · Day 10</span></article>
  <article class="crm-card"><h3>Free Audit Manager</h3><p>Manage Technical, On-Page and Local SEO audit requests, private report files and delivery status.</p><span class="crm-tag">Private report storage</span></article>
