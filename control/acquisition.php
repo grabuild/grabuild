@@ -6,7 +6,7 @@ require_admin();
 $leads = read_json('acquisition_leads.json', []);
 $campaigns = read_json('acquisition_campaigns.json', []);
 $followups = read_json('acquisition_followups.json', []);
-$audits = read_json('acquisition_audits.json', []);
+$audits = read_json('audits.json', []);
 $replies = read_json('acquisition_replies.json', []);
 $sent = count(array_filter($campaigns, static fn($c) => !empty($c['sent_at'])));
 $opened = count(array_filter($campaigns, static fn($c) => !empty($c['opened_at'])));
@@ -49,8 +49,8 @@ function acq_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 </section>
 <section class="acq-grid">
 <a class="acq-card" href="acquisition-leads.php"><span class="module-icon">L</span><h3>Lead Database</h3><p>Add and organise UK business prospects, check duplicates and manage lead status.</p><span>Open lead database →</span></a>
-<a class="acq-card" href="acquisition-campaigns.php"><span class="module-icon">E</span><h3>Email Campaigns</h3><p>Prepare personal outreach emails and send them manually from your workspace.</p><span>Campaign workspace →</span></a>
-<a class="acq-card" href="acquisition-followups.php"><span class="module-icon">F</span><h3>Follow-up Manager</h3><p>See who needs a reminder after opening an email without replying.</p><span>View follow-up reminders →</span></a>
+<a class="acq-card" href="acquisition-campaigns.php"><span class="module-icon">E</span><h3>Email Campaigns</h3><p>Prepare and save individual outreach email drafts. Sending and tracking are not connected yet.</p><span>Campaign workspace →</span></a>
+<a class="acq-card" href="acquisition-followups.php"><span class="module-icon">F</span><h3>Follow-up Manager</h3><p>Organise manual follow-up reminders; no messages are sent automatically.</p><span>View follow-up reminders →</span></a>
 <a class="acq-card" href="acquisition-replies.php"><span class="module-icon">R</span><h3>Replies & Interest</h3><p>Record replies, client interest and the next action for each prospect.</p><span>Manage replies →</span></a>
 <a class="acq-card" href="acquisition-audits.php"><span class="module-icon">A</span><h3>Free Audit Manager</h3><p>Track audit requests, upload completed reports and record when reports are sent.</p><span>Manage free audits →</span></a>
 <a class="acq-card" href="acquisition-reports.php"><span class="module-icon">↗</span><h3>Performance Reports</h3><p>Review outreach activity, opens, audit requests and client conversions.</p><span>View reports →</span></a>
