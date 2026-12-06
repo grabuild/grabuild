@@ -1,0 +1,24 @@
+name: CRM PHP checks
+on:
+  push:
+    branches: [crm-staging]
+    paths:
+      - 'crm/**'
+      - '.github/workflows/crm-php-check.yml'
+  pull_request:
+    branches: [crm-staging]
+    paths:
+      - 'crm/**'
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, gd, zip, xml, mbstring
+      - name: PHP syntax check
+        run: find crm -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish crm/composer.json
