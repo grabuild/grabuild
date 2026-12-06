@@ -10,7 +10,7 @@ if (($_GET['export'] ?? '') === 'csv') {
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="grabuild-leads-' . gmdate('Ymd') . '.csv"');
     $out = fopen('php://output', 'w');
-    fwrite($out, "\\xEF\\xBB\\xBF");
+    fwrite($out, "\xEF\xBB\xBF");
     fputcsv($out, ['Business name','Niche','City / Area','Website','Email','Phone','Google Maps','Main keyword','SEO problem','Status','Notes','Created']);
     foreach ($leads as $lead) fputcsv($out, [$lead['business_name']??'', $lead['niche']??'', $lead['city']??'', $lead['website']??'', $lead['email']??'', $lead['phone']??'', $lead['google_maps']??'', $lead['main_keyword']??'', $lead['seo_problem']??'', $lead['status']??'', $lead['notes']??'', $lead['created_at']??'']);
     fclose($out);
