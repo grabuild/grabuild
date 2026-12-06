@@ -4,6 +4,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_admin();
 
 $leads = read_json('acquisition_leads.json', []);
+$selectedLeadId = trim((string)($_GET['lead_id'] ?? ''));
 $items = read_json('acquisition_followups.json', []);
 $replies = read_json('acquisition_replies.json', []);
 $error = '';
@@ -88,7 +89,7 @@ $csrf = csrf_token();
 <div class="fu-layout"><section class="fu-form"><p class="eyebrow">CREATE REMINDER</p><h2>Schedule a follow-up</h2>
 <?php if(!$leads):?><p class="muted">Add a prospect first.</p><a class="text-link" href="acquisition-leads.php">Open Lead Database</a><?php else:?>
 <form method="post"><input type="hidden" name="csrf" value="<?=acquisition_followup_h($csrf)?>"><input type="hidden" name="action" value="add">
-<label>Business lead *</label><select name="lead_id" required><option value="">Select a business</option><?php foreach($leads as $lead):?><option value="<?=acquisition_followup_h($lead['id']??'')?>"><?=acquisition_followup_h($lead['business_name']??'Unnamed')?> — <?=acquisition_followup_h($lead['niche']??'')?></option><?php endforeach;?></select>
+<label>Business lead *</label><select name="lead_id" required><option value="">Select a business</option><?php foreach($leads as $lead):?><option value="<?=acquisition_followup_h($lead['id']??'')?>" <?=($selectedLeadId===($lead['id']??''))?'selected':''?>><?=acquisition_followup_h($lead['business_name']??'Unnamed')?> — <?=acquisition_followup_h($lead['niche']??'')?></option><?php endforeach;?></select>
 <label>Follow-up stage *</label><select name="stage"><option value="3">Day 3</option><option value="6">Day 6</option><option value="10">Day 10</option><option value="custom">Custom</option></select>
 <label>Reminder date *</label><input type="date" name="due_date" min="<?=$today?>" value="<?=$today?>" required>
 <label>Context / note</label><textarea name="note" rows="3" maxlength="1500" placeholder="e.g. Opened first email, no reply yet"></textarea>

@@ -7,9 +7,16 @@ if (preg_match('/^[a-f0-9]{48}$/', $token)) {
     $changed = false;
     foreach ($campaigns as &$campaign) {
         if (!empty($campaign['open_token']) && hash_equals((string)$campaign['open_token'], $token)) {
-            if (empty($campaign['opened_at'])) $campaign['opened_at'] = gmdate('c');
+            $openedAt = gmdate('c');
+            $country = strtoupper(trim((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? '')));
+            if (!preg_match('/^[A-Z]{2}$/', $country) || in_array($country, ['XX','T1'], true)) $country = '';
+            if (empty($campaign['opened_at'])) $campaign['opened_at'] = $openedAt;
             $campaign['open_count'] = (int)($campaign['open_count'] ?? 0) + 1;
-            $campaign['last_opened_at'] = gmdate('c');
+            $campaign['last_opened_at'] = $openedAt;
+            $campaign['last_open_country'] = $country !== '' ? $country : null;
+            if (!isset($campaign['open_events']) || !is_array($campaign['open_events'])) $campaign['open_events'] = [];
+            $campaign['open_events'][] = ['opened_at' => $openedAt, 'country' => $country !== '' ? $country : null];
+            if (count($campaign['open_events']) > 30) $campaign['open_events'] = array_slice($campaign['open_events'], -30);
             $campaign['status'] = 'opened';
             $changed = true;
             $leadId = (string)($campaign['lead_id'] ?? '');

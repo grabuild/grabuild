@@ -4,6 +4,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_admin();
 
 $leads = read_json('acquisition_leads.json', []);
+$selectedLeadId = trim((string)($_GET['lead_id'] ?? ''));
 $drafts = read_json('acquisition_campaigns.json', []);
 $error = '';
 $notice = '';
@@ -81,7 +82,7 @@ $csrf = csrf_token();
 <div class="campaign-layout"><section class="campaign-form"><p class="eyebrow">NEW OUTREACH EMAIL</p><h2>Prepare a personal email</h2>
 <?php if(!$leads):?><p class="muted">Add a business prospect before preparing an email.</p><a class="text-link" href="acquisition-leads.php">Open Lead Database</a><?php else:?>
 <form method="post"><input type="hidden" name="csrf" value="<?=acquisition_campaign_h($csrf)?>"><input type="hidden" name="action" value="save">
-<label>Send to lead *</label><select id="campaign-lead" name="lead_id" required><option value="">Choose a prospect with an email</option><?php foreach($leads as $lead):if(empty($lead['email'])||!filter_var((string)$lead['email'],FILTER_VALIDATE_EMAIL))continue;?><option value="<?=acquisition_campaign_h($lead['id']??'')?>" data-business="<?=acquisition_campaign_h($lead['business_name']??'')?>" data-problem="<?=acquisition_campaign_h($lead['seo_problem']??'')?>" data-email="<?=acquisition_campaign_h($lead['email']??'')?>"><?=acquisition_campaign_h($lead['business_name']??'Unnamed')?> — <?=acquisition_campaign_h($lead['email'])?></option><?php endforeach;?></select>
+<label>Send to lead *</label><select id="campaign-lead" name="lead_id" required><option value="">Choose a prospect with an email</option><?php foreach($leads as $lead):if(empty($lead['email'])||!filter_var((string)$lead['email'],FILTER_VALIDATE_EMAIL))continue;?><option value="<?=acquisition_campaign_h($lead['id']??'')?>" <?=($selectedLeadId===($lead['id']??''))?'selected':''?> data-business="<?=acquisition_campaign_h($lead['business_name']??'')?>" data-problem="<?=acquisition_campaign_h($lead['seo_problem']??'')?>" data-email="<?=acquisition_campaign_h($lead['email']??'')?>"><?=acquisition_campaign_h($lead['business_name']??'Unnamed')?> — <?=acquisition_campaign_h($lead['email'])?></option><?php endforeach;?></select>
 <div class="lead-personalisation" aria-live="polite"><div class="personal-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Selected prospect details</div><div class="personal-row"><span class="personal-label">Business name</span><span class="personal-value personal-empty" id="selected-business">Select a lead to fill this automatically</span></div><div class="personal-row"><span class="personal-label">SEO problem noticed</span><span class="personal-value personal-empty" id="selected-problem">The saved SEO issue will appear here</span></div></div>
 <label>Email subject *</label><input name="subject" maxlength="180" required placeholder="e.g. A quick SEO opportunity for your website">
 <label>Email message *</label><textarea id="campaign-body" name="body" rows="10" maxlength="12000" required placeholder="Hello [Business Name],&#10;&#10;I noticed a few opportunities to improve your website's Google visibility:&#10;[SEO Problem]&#10;&#10;Would you be interested in a free SEO review?"></textarea>

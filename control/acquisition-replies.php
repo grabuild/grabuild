@@ -4,6 +4,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_admin();
 
 $leads = read_json('acquisition_leads.json', []);
+$selectedLeadId = trim((string)($_GET['lead_id'] ?? ''));
 $replies = read_json('acquisition_replies.json', []);
 $error = '';
 $notice = '';
@@ -84,7 +85,7 @@ $csrf = csrf_token();
 <div class="reply-layout"><section class="reply-form"><p class="eyebrow">LOG A RESPONSE</p><h2>Add reply / update interest</h2>
 <?php if(!$leads):?><p class="muted">Add a prospect in the Lead Database before recording a reply.</p><a class="text-link" href="acquisition-leads.php">Open Lead Database</a><?php else:?>
 <form method="post"><input type="hidden" name="csrf" value="<?=acquisition_reply_h($csrf)?>">
-<label>Business lead *</label><select name="lead_id" required><option value="">Select a business</option><?php foreach($leads as $lead):?><option value="<?=acquisition_reply_h($lead['id']??'')?>"><?=acquisition_reply_h($lead['business_name']??'Unnamed')?> — <?=acquisition_reply_h($lead['niche']??'')?></option><?php endforeach;?></select>
+<label>Business lead *</label><select name="lead_id" required><option value="">Select a business</option><?php foreach($leads as $lead):?><option value="<?=acquisition_reply_h($lead['id']??'')?>" <?=($selectedLeadId===($lead['id']??''))?'selected':''?>><?=acquisition_reply_h($lead['business_name']??'Unnamed')?> — <?=acquisition_reply_h($lead['niche']??'')?></option><?php endforeach;?></select>
 <label>Reply date</label><input type="date" name="reply_date" value="<?=gmdate('Y-m-d')?>">
 <label>Response type *</label><select name="reply_type" required><option value="positive">Positive / wants details</option><option value="question">Asked a question</option><option value="not_interested">Not interested</option><option value="no_reply">No reply yet</option><option value="other">Other</option></select>
 <label>Interest status *</label><select name="interest" required><option value="new">New / not qualified</option><option value="interested">Interested</option><option value="not_interested">Not interested</option><option value="client">Converted to client</option></select>
