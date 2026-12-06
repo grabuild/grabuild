@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
 }
 function lead_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
-elseif (isset($_GET['deleted'])) $notice = 'Lead deleted successfully.';
+if (isset($_GET['deleted'])) $notice = 'Lead deleted successfully.';
 $q = trim((string)($_GET['q'] ?? ''));
 $nicheFilter = trim((string)($_GET['niche'] ?? ''));
 $filtered = array_reverse($leads);
