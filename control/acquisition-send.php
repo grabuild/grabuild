@@ -33,7 +33,7 @@ $subject = trim((string)($draft['subject'] ?? ''));
 $body = trim((string)($draft['body'] ?? ''));
 if ($subject === '' || $body === '') { header('Location: acquisition-campaigns.php?send_error=empty'); exit; }
 $token = bin2hex(random_bytes(24));
-$trackUrl = 'https://' . (string)($_SERVER['HTTP_HOST'] ?? 'grabuild.com') . '/control/acquisition-track-open.php?t=' . $token;
+$trackUrl = 'https://grabuild.com/control/acquisition-track-open.php?t=' . $token;
 $business = (string)($draft['business_name'] ?? 'there');
 $plain = str_replace(['[Business Name]', '{{business_name}}'], $business, $body);
 $html = '<!doctype html><html><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.65;color:#263238"><div style="white-space:pre-wrap">' . nl2br(htmlspecialchars(str_replace(['[Business Name]', '{{business_name}}'], $business, $body), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '</div><img src="' . htmlspecialchars($trackUrl, ENT_QUOTES, 'UTF-8') . '" width="1" height="1" alt="" style="display:none!important;width:1px;height:1px"></body></html>';
