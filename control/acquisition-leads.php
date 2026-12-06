@@ -12,7 +12,8 @@ if (($_GET['export'] ?? '') === 'csv') {
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
     fputcsv($out, ['Business name','Niche','City / Area','Website','Email','Phone','Google Maps','Main keyword','SEO problem','Status','Notes','Created']);
-    foreach ($leads as $lead) fputcsv($out, [$lead['business_name']??'', $lead['niche']??'', $lead['city']??'', $lead['website']??'', $lead['email']??'', $lead['phone']??'', $lead['google_maps']??'', $lead['main_keyword']??'', $lead['seo_problem']??'', $lead['status']??'', $lead['notes']??'', $lead['created_at']??'']);
+    $csvSafe = static function($value): string { $value = (string)$value; return preg_match('/^[\\s]*[=+@\\-]/u', $value) ? "'" . $value : $value; };
+    foreach ($leads as $lead) fputcsv($out, array_map($csvSafe, [$lead['business_name']??'', $lead['niche']??'', $lead['city']??'', $lead['website']??'', $lead['email']??'', $lead['phone']??'', $lead['google_maps']??'', $lead['main_keyword']??'', $lead['seo_problem']??'', $lead['status']??'', $lead['notes']??'', $lead['created_at']??'']));
     fclose($out);
     exit;
 }
@@ -86,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(($_POST['action'] ?? 'add'
         $fh = fopen((string)$_FILES['lead_csv']['tmp_name'], 'rb');
         $header = $fh ? fgetcsv($fh) : false;
         $header = is_array($header) ? array_map(static fn($v)=>strtolower(trim((string)$v)), $header) : [];
+        if (isset($header[0])) $header[0] = preg_replace('/^\\xEF\\xBB\\xBF/', '', $header[0]);
         $required = ['business name','niche'];
         if (!$fh || count(array_intersect($required, $header)) !== 2) $error = 'CSV must include Business name and Niche columns.';
         else {
@@ -164,8 +166,8 @@ $csrf = csrf_token();
 <label>Phone</label><input name="phone" maxlength="60" value="<?=lead_h($editLead['phone']??'')?>">
 <label>Google Maps URL</label><input type="url" name="google_maps" maxlength="1000" value="<?=lead_h($editLead['google_maps']??'')?>">
 <label>Main keyword</label><input name="main_keyword" maxlength="180" placeholder="electrician in Manchester" value="<?=lead_h($editLead['main_keyword']??'')?>">
-<label>SEO problem noticed</label><textarea name="seo_problem" maxlength="2000" rows="3" placeholder="Briefly note the opportunity..." value="<?=lead_h($editLead['seo_problem']??'')?>"></textarea>
-<label>Notes</label><textarea name="notes" maxlength="3000" rows="3" value="<?=lead_h($editLead['notes']??'')?>"></textarea>
+<label>SEO problem noticed</label><textarea name="seo_problem" maxlength="2000" rows="3" placeholder="Briefly note the opportunity..."><?=lead_h($editLead['seo_problem']??'')?></textarea>
+<label>Notes</label><textarea name="notes" maxlength="3000" rows="3"><?=lead_h($editLead['notes']??'')?></textarea>
 <button type="submit"><?= $editLead ? 'Update lead' : 'Save lead' ?></button><?php if($editLead):?><a class="text-link" href="acquisition-leads.php">Cancel edit</a><?php endif;?><p class="hint">Duplicate checking is performed within the same niche.</p></form></section>
 <section class="lead-list"><p class="eyebrow">PROSPECT DIRECTORY</p><h2>Saved leads</h2><form class="lead-toolbar" method="get"><input type="search" name="q" value="<?=lead_h($q)?>" placeholder="Search business, email, website or city"><select name="niche"><option value="">All niches</option><?php foreach($niches as $n):?><option value="<?=lead_h($n)?>" <?=$nicheFilter===$n?'selected':''?>><?=lead_h($n)?></option><?php endforeach;?></select><button type="submit" style="width:auto;margin:0;padding:10px 14px">Search</button><a class="text-link" style="padding:10px 8px" href="acquisition-leads.php?export=csv">Export CSV ↓</a></form>
 <form method="post" enctype="multipart/form-data" class="lead-toolbar" style="margin-top:0"><input type="hidden" name="csrf" value="<?=lead_h($csrf)?>"><input type="hidden" name="action" value="import"><input type="file" name="lead_csv" accept=".csv,text/csv" required><button type="submit" style="width:auto;margin:0;padding:10px 14px">Import CSV</button></form><div class="lead-table-wrap"><table class="lead-table"><thead><tr><th>Business</th><th>Contact</th><th>Niche / Area</th><th>Status</th><th>Action</th></tr></thead><tbody>
