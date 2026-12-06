@@ -28,7 +28,10 @@ function acq_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 .acq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .acq-card{display:block;padding:21px;background:#fff;border:1px solid #E6EAF0;border-radius:15px;box-shadow:0 8px 28px rgba(31,45,61,.05);transition:.18s}
 .acq-card:hover{border-color:#FFB7C3;transform:translateY(-2px)}
-.acq-card .module-icon{margin-bottom:12px}.acq-card h3{margin-bottom:6px}.acq-card p{margin:0 0 13px;color:#64748B;font-size:13px}
+.acq-card .module-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-bottom:12px;border-radius:12px;background:#FFF0F3;color:#C34E68}
+.acq-card .module-icon svg{display:block;width:22px;height:22px;flex:none}
+.acq-card:nth-child(2) .module-icon{background:#EEF5FF;color:#3769AE}
+.acq-card:nth-child(3) .module-icon{background:#FFF5E9;color:#A85B12}.acq-card h3{margin-bottom:6px}.acq-card p{margin:0 0 13px;color:#64748B;font-size:13px}
 .acq-card span:last-child{color:#B83F59;font-size:12px;font-weight:700}
 .acq-note{margin:18px 0;padding:14px 16px;background:#F8FAFC;border:1px solid #E6EAF0;border-radius:12px;color:#64748B;font-size:12px;line-height:1.6}
 @media(max-width:900px){.acq-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -48,9 +51,9 @@ function acq_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 <article class="acq-stat"><small>Pending follow-ups</small><strong><?= $pending ?></strong></article>
 </section>
 <section class="acq-grid">
-<a class="acq-card" href="acquisition-leads.php"><span class="module-icon">L</span><h3>Lead Database</h3><p>Collect prospects, keep contact details and see each lead's current stage.</p><span>Manage leads →</span></a>
-<a class="acq-card" href="acquisition-campaigns.php"><span class="module-icon">E</span><h3>Email Outreach</h3><p>Prepare personal offers and outreach emails for each business lead.</p><span>Prepare emails →</span></a>
-<a class="acq-card" href="acquisition-followups.php"><span class="module-icon">F</span><h3>Follow-up</h3><p>See who needs another contact and organise your next action.</p><span>Manage follow-ups →</span></a>
+<a class="acq-card" href="acquisition-leads.php"><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.8-5.5 6.5-5.5s6 2 6.5 5.5M17 8h5m-2.5-2.5v5"/></svg></span><h3>Lead Database</h3><p>Collect prospects, keep contact details and see each lead's current stage.</p><span>Manage leads →</span></a>
+<a class="acq-card" href="acquisition-campaigns.php"><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6 8.5 7 8.5-7"/></svg></span><h3>Email Outreach</h3><p>Prepare personal offers and outreach emails for each business lead.</p><span>Prepare emails →</span></a>
+<a class="acq-card" href="acquisition-followups.php"><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2M19 4l2 2"/></svg></span><h3>Follow-up</h3><p>See who needs another contact and organise your next action.</p><span>Manage follow-ups →</span></a>
 </section>
 <p class="acq-note"><strong>Sending policy:</strong> Email sending and open tracking still need a secure email connection and tracking setup. Until that is connected, this panel only prepares drafts and manual follow-up reminders.</p>
 <footer>Grabuild Control Panel · Client Acquisition</footer></main></div><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
