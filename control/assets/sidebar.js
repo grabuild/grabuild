@@ -12,7 +12,8 @@
     'audits.php':['Website Audits','M8 3h8l4 4v14H4V3z','M8 12h8','M8 16h6','M16 3v5h5'],
     'messages.php':['Messages & Files','M3 5h18v14H3z','m3 6 9 7 9-7'],
     'security.php':['Security Monitor','M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z','m9 12 2 2 4-4'],
-    'acquisition.php':['Client Acquisition','M3 7h18','M6 3v8','M18 3v8','M5 21h14a2 2 0 0 0 2-2V9H3v10a2 2 0 0 0 2 2z']
+    'acquisition.php':['Client Acquisition','M3 7h18','M6 3v8','M18 3v8','M5 21h14a2 2 0 0 0 2-2V9H3v10a2 2 0 0 0 2 2z'],
+    'acquisition-new-lead.php':['Add Business Lead','M12 5v14','M5 12h14']
   };
   function icon(d){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.setAttribute('aria-hidden','true');d.forEach(p=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p);s.appendChild(e)});return s}
   nav.querySelectorAll('a[href]').forEach(a=>{
