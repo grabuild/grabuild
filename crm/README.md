@@ -1,31 +1,41 @@
-# Grabuild CRM — isolated staging module
+# Grabuild CRM — isolated application
 
-This folder is a separate application. It does not replace or edit the existing CMS, public website, `admin/`, `control/`, or their databases.
+This CRM lives only in `crm/` on branch `crm-staging`. It is separate from the existing public website, CMS, admin dashboard, client portal and their databases. Do not merge or deploy it over those systems.
 
-## Deployment boundary
-- Intended subdomain: `https://crm.grabuild.com`
-- Set the subdomain document root to this `crm/` folder (or deploy this folder alone into the subdomain document root).
-- Do not add this folder to the main website's cPanel deployment task.
-- Create a brand-new MySQL database and database user for CRM. Do not reuse any CMS, WordPress, or client-portal database.
-- Keep `config.php`, uploads, and vendor files private. Never commit SMTP passwords or database credentials.
+## Implemented in this staging build
 
-## Initial setup
-1. Create the separate CRM MySQL database and user in cPanel.
-2. Import `database/schema.sql` into that database.
-3. Copy `config.example.php` to `config.php` and enter the new database details and Grabuild SMTP settings.
-4. Run `composer install --no-dev` in this folder to install PHPMailer and PhpSpreadsheet.
-5. Create the first administrator using a one-time PHP CLI command that hashes a password with `password_hash()`; do not store a plain-text password.
-6. Confirm HTTPS works on the subdomain before enabling login or sending email.
+- Private admin login with hashed passwords, session regeneration, CSRF checks and multiple admin accounts.
+- Lead database with niche-specific duplicate checking and pipeline statuses.
+- Initial niches: Electricians, Roofers, Tree Surgeons and Dentists; admins can add more.
+- CSV and XLSX import. Each workbook sheet is treated as a niche; source column values are retained with each imported lead. The uploaded original file is not modified.
+- XLSX export grouped by niche, retaining the imported source column names/order where available and adding current CRM status/contact fields. This is a reconstructed workbook, not a byte-for-byte copy of the original file or its formatting.
+- Manual one-recipient email sending through configured SMTP; per-message open pixel and tracked links.
+- Email tracking dashboard for sent, open and click counts. Open tracking is approximate because image blocking and privacy protection can suppress or prefetch pixels.
+- Day 3, Day 6 and Day 10 follow-up reminders after a tracked open. Reminders are dashboard tasks only; the CRM does not automatically send follow-up messages.
+- Manual reply logging. Logging a reply cancels pending follow-ups. Interest, conversion, not-interested, bounce and unsubscribe statuses also stop follow-ups.
+- Free Audit Manager for Technical SEO, On-Page SEO and Local SEO audits; private report upload/download and manual email delivery.
+- Reports, niche settings and additional admin creation.
 
-## Workflow and rules
-- Lead records remain separated by niche; initial niches are Electricians, Roofers, Tree Surgeons and Dentists. Admins can add more.
-- Duplicate checking is scoped to niche, so the same business can exist in different niche sheets.
-- Outreach is manually sent from the dashboard through Grabuild SMTP. No automatic bulk send or automatic follow-up send.
-- Open and click events are tracked using per-message tokens. Email opens are estimates because privacy features and image blocking can affect them.
-- Replies are marked and handled in the dashboard by an admin; no mailbox password or external mail access is required.
-- Follow-up schedule: Day 3, Day 6 and Day 10 after an opened email with no reply. Stop reminders on reply, interest, unsubscribe or bounce.
-- Import/export must retain the user's original workbook columns and niche sheets. XLSX support uses PhpSpreadsheet; CSV is supported as a fallback.
-- Audit reports are uploaded by an admin and sent manually to the lead. Keep files in private storage, not a public uploads directory.
+## Deployment boundary — required
 
-## Current milestone
-This is the isolated CRM foundation and data model. It is not deployed and is not connected to SMTP or a live database yet. The subdomain, SSL, database, and private credentials must be configured in cPanel before production use.
+1. Create a separate subdomain `crm.grabuild.com` and point its document root to this `crm/` directory (or deploy only the contents of this directory into the subdomain document root).
+2. Confirm DNS and a valid SSL certificate. Do not enable CRM login or email sending over an invalid/self-signed certificate.
+3. Create a brand-new MySQL database and database user in cPanel. Do not reuse any CMS, WordPress, website or client-portal database.
+4. Import `database/schema.sql` into the new CRM database.
+5. Copy `config.example.php` to `config.php` on the server and fill in the separate database and Grabuild SMTP credentials. Keep `config.php` out of Git.
+6. Run `composer install --no-dev` in the CRM document root. PHP 8.1+, PDO MySQL, fileinfo and the PHP extensions required by PhpSpreadsheet must be enabled.
+7. Ensure the private `storage` folder is writable by PHP and remains inaccessible over HTTP. The included access rules deny direct access to it.
+8. Create the first owner account from a server terminal: `php bin/create-admin.php "Admin Name" admin@example.com`. Enter a unique password of at least 12 characters when prompted. Never send passwords in chat or commit them to Git.
+9. Test login, one-recipient email, open/click tracking, XLSX import/export, audit upload and manual audit delivery with test addresses before real prospect outreach.
+
+## SMTP behaviour and limits
+
+- Emails are sent one recipient at a time, only after an admin presses Send.
+- The sender must be the configured Grabuild SMTP account. SMTP host, port, username, password, encryption and From address are read from private `config.php`.
+- Delivery status 'sent' means the SMTP server accepted the message; it does not prove inbox delivery. Bounce status is available in the data model but automatic bounce-webhook integration is not configured.
+- Replies are entered manually by an admin. The CRM does not read an inbox or connect to Gmail/Outlook.
+- No automatic campaign sending or automatic follow-up sending is enabled.
+
+## Current release state
+
+Code is committed to `crm-staging`, not deployed. No live database, SMTP credentials, DNS, SSL or cPanel configuration have been supplied or tested from this repository workflow. The existing CMS and main site have not been changed. The previous `Client HUNTING.xlsx` workbook has not been available in this build context; upload it to the CRM after deployment to import its actual sheets and rows.
