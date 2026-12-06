@@ -98,9 +98,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(($_POST['action'] ?? 'add'
                 $data = array_combine($header, array_map(static fn($v)=>trim((string)$v), $row));
                 $name = $data['business name'] ?? ''; $niche = $data['niche'] ?? '';
                 $email = strtolower($data['email'] ?? ''); $website = $data['website'] ?? '';
-                if ($name === '' || $niche === '' || strlen($name)>180 || strlen($niche)>80) continue;
+                if ($name === '' || $niche === '' || strlen($name)>180 || strlen($niche)>80 ||
+                    strlen($data['city / area']??'')>120 || strlen($data['phone']??'')>60 ||
+                    strlen($data['main keyword']??'')>180 || strlen($data['seo problem']??'')>2000 ||
+                    strlen($data['notes']??'')>3000) continue;
                 if ($email !== '' && !filter_var($email,FILTER_VALIDATE_EMAIL)) continue;
                 if ($website !== '' && (!filter_var($website,FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($website,PHP_URL_SCHEME)),['http','https'],true))) continue;
+                $mapsUrl = $data['google maps']??'';
+                if ($mapsUrl !== '' && (!filter_var($mapsUrl,FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($mapsUrl,PHP_URL_SCHEME)),['http','https'],true))) continue;
                 $dup = false;
                 foreach ($leads as $existing) {
                     if (strtolower(trim((string)($existing['niche']??''))) === strtolower($niche) &&
@@ -109,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(($_POST['action'] ?? 'add'
                          strtolower(trim((string)($existing['business_name']??''))) === strtolower($name))) { $dup=true; break; }
                 }
                 if ($dup) continue;
-                $leads[] = ['id'=>'LD-'.gmdate('ymd').'-'.strtoupper(bin2hex(random_bytes(3))),'business_name'=>$name,'niche'=>$niche,'city'=>$data['city / area']??'','website'=>$website,'email'=>$email,'phone'=>$data['phone']??'','google_maps'=>$data['google maps']??'','main_keyword'=>$data['main keyword']??'','seo_problem'=>$data['seo problem']??'','status'=>'new','notes'=>$data['notes']??'','created_at'=>gmdate('c'),'updated_at'=>gmdate('c')];
+                $leads[] = ['id'=>'LD-'.gmdate('ymd').'-'.strtoupper(bin2hex(random_bytes(3))),'business_name'=>$name,'niche'=>$niche,'city'=>$data['city / area']??'','website'=>$website,'email'=>$email,'phone'=>$data['phone']??'','google_maps'=>$mapsUrl,'main_keyword'=>$data['main keyword']??'','seo_problem'=>$data['seo problem']??'','status'=>'new','notes'=>$data['notes']??'','created_at'=>gmdate('c'),'updated_at'=>gmdate('c')];
                 $added++;
             }
             fclose($fh);
