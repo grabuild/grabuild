@@ -48,12 +48,9 @@ function acq_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 <article class="acq-stat"><small>Pending follow-ups</small><strong><?= $pending ?></strong></article>
 </section>
 <section class="acq-grid">
-<a class="acq-card" href="acquisition-leads.php"><span class="module-icon">L</span><h3>Lead Database</h3><p>Add and organise UK business prospects, check duplicates and manage lead status.</p><span>Open lead database →</span></a>
-<a class="acq-card" href="acquisition-campaigns.php"><span class="module-icon">E</span><h3>Email Campaigns</h3><p>Prepare and save individual outreach email drafts. Sending and tracking are not connected yet.</p><span>Campaign workspace →</span></a>
-<a class="acq-card" href="acquisition-followups.php"><span class="module-icon">F</span><h3>Follow-up Manager</h3><p>Organise manual follow-up reminders; no messages are sent automatically.</p><span>View follow-up reminders →</span></a>
-<a class="acq-card" href="acquisition-replies.php"><span class="module-icon">R</span><h3>Replies & Interest</h3><p>Record replies, client interest and the next action for each prospect.</p><span>Manage replies →</span></a>
-<a class="acq-card" href="acquisition-audits.php"><span class="module-icon">A</span><h3>Free Audit Manager</h3><p>Track audit requests, upload completed reports and record when reports are sent.</p><span>Manage free audits →</span></a>
-<a class="acq-card" href="acquisition-reports.php"><span class="module-icon">↗</span><h3>Performance Reports</h3><p>Review outreach activity, opens, audit requests and client conversions.</p><span>View reports →</span></a>
+<a class="acq-card" href="acquisition-leads.php"><span class="module-icon">L</span><h3>Lead Database</h3><p>Collect prospects, keep contact details and see each lead's current stage.</p><span>Manage leads →</span></a>
+<a class="acq-card" href="acquisition-campaigns.php"><span class="module-icon">E</span><h3>Email Outreach</h3><p>Prepare personal offers and outreach emails for each business lead.</p><span>Prepare emails →</span></a>
+<a class="acq-card" href="acquisition-followups.php"><span class="module-icon">F</span><h3>Follow-up</h3><p>See who needs another contact and organise your next action.</p><span>Manage follow-ups →</span></a>
 </section>
-<p class="acq-note"><strong>Sending policy:</strong> Emails and follow-ups will remain manual. The system will provide tracking and reminders, but it will not automatically send follow-up messages. Email opens are estimates and may be affected by privacy features or image blocking.</p>
+<p class="acq-note"><strong>Sending policy:</strong> Email sending and open tracking still need a secure email connection and tracking setup. Until that is connected, this panel only prepares drafts and manual follow-up reminders.</p>
 <footer>Grabuild Control Panel · Client Acquisition</footer></main></div></body></html>
