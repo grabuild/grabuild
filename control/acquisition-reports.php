@@ -7,7 +7,7 @@ $leads = read_json('acquisition_leads.json', []);
 $campaigns = read_json('acquisition_campaigns.json', []);
 $followups = read_json('acquisition_followups.json', []);
 $replies = read_json('acquisition_replies.json', []);
-$audits = read_json('acquisition_audits.json', []);
+$audits = read_json('audits.json', []);
 function acquisition_report_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
 $total = count($leads);
@@ -27,7 +27,7 @@ $pending = count(array_filter($followups, static fn($x) => ($x['status'] ?? 'pen
 $done = count(array_filter($followups, static fn($x) => ($x['status'] ?? '') === 'done'));
 $interested = ($byStatus['interested'] ?? 0) + ($byStatus['audit_requested'] ?? 0) + ($byStatus['audit_in_progress'] ?? 0) + ($byStatus['audit_sent'] ?? 0);
 $converted = $byStatus['converted'] ?? 0;
-$auditRequested = count(array_filter($audits, static fn($x) => !empty($x['requested_at']) || !empty($x['lead_id'])));
+$auditRequested = count($audits);
 $replyCount = count($replies);
 $openRate = $sent > 0 ? round(($opened / $sent) * 100, 1) : 0;
 $clickRate = $sent > 0 ? round(($clicked / $sent) * 100, 1) : 0;
