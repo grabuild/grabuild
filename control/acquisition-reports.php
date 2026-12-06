@@ -42,7 +42,7 @@ $csrf = csrf_token();
 <main class="main-content"><header class="topbar"><div><p class="eyebrow">CLIENT ACQUISITION</p><h1>Performance Reports</h1><p class="muted topbar-subtitle">A live summary of the activity currently stored in your acquisition workspace.</p></div><span class="admin-pill">Updated <?=gmdate('d M Y')?></span></header>
 <section class="report-grid">
 <div class="report-stat"><span>Total prospects</span><strong><?=$total?></strong></div>
-<div class="report-stat"><span>Emails recorded as sent</span><strong><?=$sent?></strong></div>
+<div class="report-stat"><span>Emails marked as sent</span><strong><?=$sent?></strong></div>
 <div class="report-stat"><span>Replies logged</span><strong><?=$replyCount?></strong></div>
 <div class="report-stat"><span>Interested prospects</span><strong><?=$interested?></strong></div>
 <div class="report-stat"><span>Audit requests recorded</span><strong><?=$auditRequested?></strong></div>
@@ -56,5 +56,5 @@ $csrf = csrf_token();
 <?php if(!$byNiche):?><p class="muted">No lead data yet.</p><?php else:foreach($byNiche as $niche=>$count):$pct=$total>0?round($count/$total*100):0;?><div class="report-row"><div><strong><?=acquisition_report_h($niche)?></strong><div class="report-bar"><i style="width:<?=$pct?>%"></i></div></div><strong><?=$count?></strong></div><?php endforeach;endif;?>
 </section></div>
 <section class="report-panel" style="margin-top:15px"><p class="eyebrow">EMAIL ACTIVITY</p><h2>Tracking summary</h2><div class="report-grid" style="margin:12px 0 0"><div><span class="muted" style="font-size:12px">Estimated open rate</span><strong style="display:block;font:700 24px 'Bricolage Grotesque',sans-serif"><?=$openRate?>%</strong></div><div><span class="muted" style="font-size:12px">Recorded click rate</span><strong style="display:block;font:700 24px 'Bricolage Grotesque',sans-serif"><?=$clickRate?>%</strong></div><div><span class="muted" style="font-size:12px">Client conversion rate</span><strong style="display:block;font:700 24px 'Bricolage Grotesque',sans-serif"><?=$conversionRate?>%</strong></div><div><span class="muted" style="font-size:12px">Tracking records</span><strong style="display:block;font:700 24px 'Bricolage Grotesque',sans-serif"><?=count($campaigns)?></strong></div></div></section>
-<p class="report-note"><strong>Data accuracy:</strong> These figures reflect records saved in the workspace. Email opens and clicks are not yet connected to live tracking, so the rates remain zero until tracking is implemented. Open tracking can be incomplete due to image blocking and privacy prefetching.</p>
+<p class="report-note"><strong>Data accuracy:</strong> These figures reflect records saved in the workspace. Email sending and live open/click tracking are not connected yet. Drafts are not counted as sent, and the displayed rates will remain zero until a verified sending and tracking service is configured. Open tracking can also be incomplete due to image blocking and privacy features.</p>
 <footer>Grabuild Control Panel · Performance Reports</footer></main></div></body></html>
