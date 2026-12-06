@@ -42,12 +42,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(($_POST['action'] ?? 'add'
         $website = trim((string)($_POST['website'] ?? ''));
         $email = strtolower(trim((string)($_POST['email'] ?? '')));
         $phone = trim((string)($_POST['phone'] ?? ''));
+        $status = trim((string)($_POST['status'] ?? 'new'));
+        $validStatuses = ['new','contacted','interested','not_interested','audit_requested','audit_in_progress','audit_sent','converted'];
         $maps = trim((string)($_POST['google_maps'] ?? ''));
         $keyword = trim((string)($_POST['main_keyword'] ?? ''));
         $problem = trim((string)($_POST['seo_problem'] ?? ''));
         $notes = trim((string)($_POST['notes'] ?? ''));
         if ($name === '' || strlen($name) > 180) $error = 'Enter a business name (up to 180 characters).';
         elseif ($niche === '' || strlen($niche) > 80) $error = 'Enter a business niche.';
+        elseif (!in_array($status, $validStatuses, true)) $error = 'Choose a valid lead status.';
         elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) $error = 'Enter a valid email address or leave it blank.';
         elseif ($website !== '' && (!filter_var($website, FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($website, PHP_URL_SCHEME)), ['http','https'], true))) $error = 'Enter a valid website URL including https://.';
         elseif ($maps !== '' && (!filter_var($maps, FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($maps, PHP_URL_SCHEME)), ['http','https'], true))) $error = 'Enter a valid Google Maps URL.';
@@ -65,13 +68,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(($_POST['action'] ?? 'add'
                 $found = false;
                 foreach ($leads as &$lead) {
                     if ($action === 'edit' && ($lead['id'] ?? '') === $editId) {
-                        $lead = array_merge($lead, ['business_name'=>$name,'niche'=>$niche,'city'=>$city,'website'=>$website,'email'=>$email,'phone'=>$phone,'google_maps'=>$maps,'main_keyword'=>$keyword,'seo_problem'=>$problem,'notes'=>$notes,'updated_at'=>gmdate('c')]);
+                        $lead = array_merge($lead, ['business_name'=>$name,'niche'=>$niche,'city'=>$city,'website'=>$website,'email'=>$email,'phone'=>$phone,'google_maps'=>$maps,'main_keyword'=>$keyword,'seo_problem'=>$problem,'notes'=>$notes,'status'=>$status,'updated_at'=>gmdate('c')]);
                         $found = true; break;
                     }
                 }
                 unset($lead);
                 if ($action === 'add') {
-                    $leads[] = ['id'=>'LD-'.gmdate('ymd').'-'.strtoupper(bin2hex(random_bytes(3))),'business_name'=>$name,'niche'=>$niche,'city'=>$city,'website'=>$website,'email'=>$email,'phone'=>$phone,'google_maps'=>$maps,'main_keyword'=>$keyword,'seo_problem'=>$problem,'status'=>'new','notes'=>$notes,'created_at'=>gmdate('c'),'updated_at'=>gmdate('c')];
+                    $leads[] = ['id'=>'LD-'.gmdate('ymd').'-'.strtoupper(bin2hex(random_bytes(3))),'business_name'=>$name,'niche'=>$niche,'city'=>$city,'website'=>$website,'email'=>$email,'phone'=>$phone,'google_maps'=>$maps,'main_keyword'=>$keyword,'seo_problem'=>$problem,'status'=>$status,'notes'=>$notes,'created_at'=>gmdate('c'),'updated_at'=>gmdate('c')];
                     $found = true;
                 }
                 if ($found && write_json('acquisition_leads.json', $leads)) { header('Location: acquisition-leads.php?'.($action==='edit'?'updated=1':'saved=1')); exit; }
@@ -169,6 +172,7 @@ $csrf = csrf_token();
 <label>Website</label><input type="url" name="website" maxlength="500" placeholder="https://example.co.uk" value="<?=lead_h($editLead['website']??'')?>">
 <label>Email address</label><input type="email" name="email" maxlength="190" placeholder="hello@example.co.uk" value="<?=lead_h($editLead['email']??'')?>">
 <label>Phone</label><input name="phone" maxlength="60" value="<?=lead_h($editLead['phone']??'')?>">
+<label>Lead status</label><select name="status"><?php foreach(['new'=>'New','contacted'=>'Contacted','interested'=>'Interested','not_interested'=>'Not interested','audit_requested'=>'Audit requested','audit_in_progress'=>'Audit in progress','audit_sent'=>'Audit sent','converted'=>'Converted'] as $sv=>$sl):?><option value="<?=lead_h($sv)?>" <?=($editLead['status']??'new')===$sv?'selected':''?>><?=lead_h($sl)?></option><?php endforeach;?></select>
 <label>Google Maps URL</label><input type="url" name="google_maps" maxlength="1000" value="<?=lead_h($editLead['google_maps']??'')?>">
 <label>Main keyword</label><input name="main_keyword" maxlength="180" placeholder="electrician in Manchester" value="<?=lead_h($editLead['main_keyword']??'')?>">
 <label>SEO problem noticed</label><textarea name="seo_problem" maxlength="2000" rows="3" placeholder="Briefly note the opportunity..."><?=lead_h($editLead['seo_problem']??'')?></textarea>
