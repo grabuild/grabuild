@@ -6,9 +6,28 @@ require_admin();
 $leads = read_json('acquisition_leads.json', []);
 $error = '';
 $notice = '';
+if (($_GET['export'] ?? '') === 'csv') {
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="grabuild-leads-' . gmdate('Ymd') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\\xEF\\xBB\\xBF");
+    fputcsv($out, ['Business name','Niche','City / Area','Website','Email','Phone','Google Maps','Main keyword','SEO problem','Status','Notes','Created']);
+    foreach ($leads as $lead) fputcsv($out, [$lead['business_name']??'', $lead['niche']??'', $lead['city']??'', $lead['website']??'', $lead['email']??'', $lead['phone']??'', $lead['google_maps']??'', $lead['main_keyword']??'', $lead['seo_problem']??'', $lead['status']??'', $lead['notes']??'', $lead['created_at']??'']);
+    fclose($out);
+    exit;
+}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete' && csrf_valid()) {
+    $deleteId = trim((string)($_POST['lead_id'] ?? ''));
+    $before = count($leads);
+    $leads = array_values(array_filter($leads, static fn($lead) => ($lead['id'] ?? '') !== $deleteId));
+    if (count($leads) < $before && write_json('acquisition_leads.json', $leads)) {
+        header('Location: acquisition-leads.php?deleted=1'); exit;
+    }
+    $error = 'Lead not found or could not be deleted.';
+}
 function lead_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? 'add') !== 'delete')) {
     if (!csrf_valid()) {
         $error = 'Your session expired. Reload the page and try again.';
     } else {
@@ -55,6 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 if (isset($_GET['saved'])) $notice = 'Lead added successfully.';
+elseif (isset($_GET['deleted'])) $notice = 'Lead deleted successfully.';
 $q = trim((string)($_GET['q'] ?? ''));
 $nicheFilter = trim((string)($_GET['niche'] ?? ''));
 $filtered = array_reverse($leads);
@@ -97,7 +117,7 @@ $csrf = csrf_token();
 <label>SEO problem noticed</label><textarea name="seo_problem" maxlength="2000" rows="3" placeholder="Briefly note the opportunity..."></textarea>
 <label>Notes</label><textarea name="notes" maxlength="3000" rows="3"></textarea>
 <button type="submit">Save lead</button><p class="hint">Duplicate checking is performed within the same niche.</p></form></section>
-<section class="lead-list"><p class="eyebrow">PROSPECT DIRECTORY</p><h2>Saved leads</h2><form class="lead-toolbar" method="get"><input type="search" name="q" value="<?=lead_h($q)?>" placeholder="Search business, email, website or city"><select name="niche"><option value="">All niches</option><?php foreach($niches as $n):?><option value="<?=lead_h($n)?>" <?=$nicheFilter===$n?'selected':''?>><?=lead_h($n)?></option><?php endforeach;?></select><button type="submit" style="width:auto;margin:0;padding:10px 14px">Search</button></form>
-<div class="lead-table-wrap"><table class="lead-table"><thead><tr><th>Business</th><th>Contact</th><th>Niche / Area</th><th>Status</th></tr></thead><tbody>
-<?php if(!$filtered):?><tr><td colspan="4" class="lead-empty">No leads found. Add your first prospect using the form.</td></tr><?php else: foreach($filtered as $l):?><tr><td><strong><?=lead_h($l['business_name']??'')?></strong><small><?=lead_h($l['website']??'')?></small></td><td><?=lead_h($l['email']??'—')?><small><?=lead_h($l['phone']??'')?></small></td><td><?=lead_h($l['niche']??'')?> <small><?=lead_h($l['city']??'')?></small></td><td><span class="lead-badge"><?=lead_h(str_replace('_',' ',(string)($l['status']??'new')))?></span></td></tr><?php endforeach;endif;?>
+<section class="lead-list"><p class="eyebrow">PROSPECT DIRECTORY</p><h2>Saved leads</h2><form class="lead-toolbar" method="get"><input type="search" name="q" value="<?=lead_h($q)?>" placeholder="Search business, email, website or city"><select name="niche"><option value="">All niches</option><?php foreach($niches as $n):?><option value="<?=lead_h($n)?>" <?=$nicheFilter===$n?'selected':''?>><?=lead_h($n)?></option><?php endforeach;?></select><button type="submit" style="width:auto;margin:0;padding:10px 14px">Search</button><a class="text-link" style="padding:10px 8px" href="acquisition-leads.php?export=csv">Export CSV ↓</a></form>
+<div class="lead-table-wrap"><table class="lead-table"><thead><tr><th>Business</th><th>Contact</th><th>Niche / Area</th><th>Status</th><th>Action</th></tr></thead><tbody>
+<?php if(!$filtered):?><tr><td colspan="5" class="lead-empty">No leads found. Add your first prospect using the form.</td></tr><?php else: foreach($filtered as $l):?><tr><td><strong><?=lead_h($l['business_name']??'')?></strong><small><?=lead_h($l['website']??'')?></small></td><td><?=lead_h($l['email']??'—')?><small><?=lead_h($l['phone']??'')?></small></td><td><?=lead_h($l['niche']??'')?> <small><?=lead_h($l['city']??'')?></small></td><td><span class="lead-badge"><?=lead_h(str_replace('_',' ',(string)($l['status']??'new')))?></span></td><td><form method="post" onsubmit="return confirm('Delete this lead? Related email and follow-up records may remain.')"><input type="hidden" name="csrf" value="<?=lead_h($csrf)?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="lead_id" value="<?=lead_h($l['id']??'')?>"><button type="submit" style="width:auto;margin:0;padding:6px 9px;background:#fff;color:#B83F59;border:1px solid #FFD5DD;font-size:11px">Delete</button></form></td></tr><?php endforeach;endif;?>
 </tbody></table></div></section></div><footer>Grabuild Control Panel · Lead Database</footer></main></div></body></html>
