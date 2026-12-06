@@ -35,6 +35,7 @@ $inReviewAudits = count(array_filter($audits, fn($audit) => ($audit['status'] ??
   <p class="eyebrow">CONTROL PANEL</p>
   <nav>
     <a class="active" href="dashboard.php">Overview</a>
+    <a href="crm.php">Client Acquisition</a>
     <a href="blog.php">Blog Management</a>
     <a href="users.php">Users & Clients</a>
     <a href="audits.php">Website Audits</a>
@@ -66,6 +67,11 @@ $inReviewAudits = count(array_filter($audits, fn($audit) => ($audit['status'] ??
   </section>
 
   <section class="module-grid" aria-label="Control panel overview">
+    <a class="module module-link" href="crm.php">
+      <span class="module-icon">C</span><h3>Client Acquisition</h3>
+      <p>Manage business leads, outreach emails, follow-up reminders and free SEO audits.</p>
+      <span class="status">Open CRM workspace →</span>
+    </a>
     <a class="module module-link" href="blog.php">
       <span class="module-icon">B</span><h3>Blog Management</h3>
       <p>Create, edit, optimise and publish website articles.</p>
