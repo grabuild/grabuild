@@ -30,10 +30,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         else {
             $duplicate = false;
             foreach ($leads as $lead) {
-                $sameNiche = mb_strtolower(trim((string)($lead['niche'] ?? ''))) === mb_strtolower($niche);
+                $sameNiche = strtolower(trim((string)($lead['niche'] ?? ''))) === strtolower($niche);
                 $sameWebsite = $website !== '' && strtolower(rtrim((string)($lead['website'] ?? ''), '/')) === strtolower(rtrim($website, '/'));
                 $sameEmail = $email !== '' && strtolower((string)($lead['email'] ?? '')) === $email;
-                if ($sameNiche && ($sameWebsite || $sameEmail || mb_strtolower(trim((string)($lead['business_name'] ?? ''))) === mb_strtolower($name))) { $duplicate = true; break; }
+                if ($sameNiche && ($sameWebsite || $sameEmail || strtolower(trim((string)($lead['business_name'] ?? ''))) === strtolower($name))) { $duplicate = true; break; }
             }
             if ($duplicate) $error = 'A matching business already exists in this niche.';
             else {
