@@ -4,6 +4,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_admin();
 
 $leads = read_json('acquisition_leads.json', []);
+$selectedLeadId = trim((string)($_GET['lead_id'] ?? ''));
 $drafts = read_json('acquisition_campaigns.json', []);
 $error = '';
 $notice = '';
