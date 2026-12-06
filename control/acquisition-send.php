@@ -38,6 +38,8 @@ $business = (string)($leads[$leadIndex]['business_name'] ?? $draft['business_nam
 $seoProblem = trim((string)($leads[$leadIndex]['seo_problem'] ?? ''));
 $replacements = ['[Business Name]' => $business, '{{business_name}}' => $business, '[SEO Problem]' => ($seoProblem !== '' ? $seoProblem : 'a few areas that may be limiting your website’s search visibility'), '{{seo_problem}}' => ($seoProblem !== '' ? $seoProblem : 'a few areas that may be limiting your website’s search visibility')];
 $personalisedBody = strtr($body, $replacements);
+$signature = "\n\nSHUVRO\nSEO Specialist\ngrabuild";
+$personalisedBody .= $signature;
 $plain = $personalisedBody;
 $html = '<!doctype html><html><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.65;color:#263238"><div style="white-space:pre-wrap">' . nl2br(htmlspecialchars($personalisedBody, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '</div><img src="' . htmlspecialchars($trackUrl, ENT_QUOTES, 'UTF-8') . '" width="1" height="1" alt="" style="display:none!important;width:1px;height:1px"></body></html>';
 try {
