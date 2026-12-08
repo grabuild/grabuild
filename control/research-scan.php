@@ -68,7 +68,7 @@ function wr_fetch(string $url, int $timeout = 9): array {
             CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => $timeout,
             CURLOPT_MAXREDIRS => 0, CURLOPT_USERAGENT => 'GrabuildWebsiteResearchBot/1.0 (+https://grabuild.com/)',
             CURLOPT_HTTPHEADER => ['Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5'],
-            CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2, CURLOPT_PROXY => '',
             CURLOPT_ENCODING => '', CURLOPT_RESOLVE => $resolve,
             CURLOPT_HEADERFUNCTION => static function($ch, $line) use (&$headers) {
                 $len = strlen($line); $parts = explode(':', $line, 2);
