@@ -98,7 +98,7 @@ function wr_fetch(string $url, int $timeout = 9): array {
             elseif (!preg_match('~^https?://~i', $next)) $next = dirname($current) . '/' . $next;
             $safe = wr_normalise_url($next);
             if (!$safe) throw new RuntimeException('Redirect target was blocked by URL safety checks.');
-            if (strtolower((string)parse_url($safe, PHP_URL_HOST)) !== $originHost) throw new RuntimeException('Cross-domain redirects are not followed by this scanner.');
+            if (!wr_same_host($safe, $originHost)) throw new RuntimeException('Cross-domain redirects are not followed by this scanner.');
             $current = $safe; continue;
         }
         return ['url'=>$current,'status'=>$status,'headers'=>$headers,'body'=>$body,'type'=>$type,'ttfb'=>round($ttfb*1000,1),'total'=>round($total*1000,1),'bytes'=>strlen($body)];
@@ -134,7 +134,7 @@ function wr_absolute(string $base, string $href): ?string {
     if (isset($p['path']) && str_ends_with($p['path'], '/') && $path !== '/') $path .= '/';
     return $scheme . '://' . $host . $path . (isset($p['query']) ? '?' . $p['query'] : '');
 }
-function wr_same_host(string $url, string $host): bool { return strtolower((string)parse_url($url, PHP_URL_HOST)) === strtolower($host); }
+function wr_same_host(string $url, string $host): bool { $candidate=strtolower((string)parse_url($url,PHP_URL_HOST));$base=strtolower($host);return $candidate===$base||preg_replace('/^www\\./','',$candidate)===preg_replace('/^www\\./','',$base); }
 function wr_seen_key(string $url): string {
     $p = parse_url($url);
     if (!$p || empty($p['host'])) return $url;
@@ -148,7 +148,7 @@ function wr_seen_key(string $url): string {
         }
         ksort($query);
     }
-    return strtolower($p['host']) . $path . ($query ? '?' . http_build_query($query) : '');
+    return preg_replace('/^www\\./','',strtolower($p['host'])) . $path . ($query ? '?' . http_build_query($query) : '');
 }
 function wr_priority(string $url): int {
     $p = strtolower((string)parse_url($url, PHP_URL_PATH));
