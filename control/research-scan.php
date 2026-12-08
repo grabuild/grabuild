@@ -240,7 +240,7 @@ try {
         $url=wr_normalise_url($input);
         if (!$url) throw new RuntimeException('Enter a valid public HTTP or HTTPS website address.');
         $p=parse_url($url); $id=bin2hex(random_bytes(12));
-        $scan=['id'=>$id,'url'=>$url,'host'=>strtolower($p['host']),'created_at'=>gmdate('c'),'status'=>'running','queue'=>[$url],'seen'=>[wr_seen_key($url)=>true],'pages'=>[],'errors'=>[],'robots'=>'Not checked','sitemap_urls'=>[],'contacts'=>['emails'=>[],'phones'=>[],'social'=>[]],'external_links'=>[],'all_headings'=>[],'all_text'=>'','dns'=>[]];
+        $scan=['id'=>$id,'url'=>$url,'host'=>strtolower($p['host']),'created_at'=>gmdate('c'),'status'=>'running','queue'=>[$url],'seen'=>[wr_seen_key($url)=>true],'pages'=>[],'errors'=>[],'robots'=>'Not checked','sitemap_urls'=>[],'sitemap_pages'=>[],'internal_discovered'=>[],'contacts'=>['emails'=>[],'phones'=>[],'social'=>[]],'external_links'=>[],'all_headings'=>[],'all_text'=>'','dns'=>[]];
         foreach(['A'=>DNS_A,'AAAA'=>DNS_AAAA,'MX'=>DNS_MX,'NS'=>DNS_NS,'TXT'=>DNS_TXT] as $label=>$type) if(function_exists('dns_get_record')){$r=@dns_get_record($scan['host'],$type);$scan['dns'][$label]=is_array($r)?array_slice($r,0,12):[];}
         wr_save_scan($id,$scan);
         wr_json(['ok'=>true,'id'=>$id,'message'=>'Scan started.']);
@@ -273,7 +273,7 @@ try {
                 $smu=wr_normalise_url($sm); if(!$smu||!wr_same_host($smu,$scan['host']))continue;
                 try {
                     foreach(wr_sitemap_urls($smu,$scan['host']) as $u) {
-                        if(!isset($scan['seen'][wr_seen_key($u)])&&count($scan['seen'])<150){$scan['seen'][wr_seen_key($u)]=true;$scan['queue'][]=$u;}
+                        $scan['sitemap_pages'][]=$u;if(!isset($scan['seen'][wr_seen_key($u)])&&count($scan['seen'])<150){$scan['seen'][wr_seen_key($u)]=true;$scan['queue'][]=$u;}
                     }
                 } catch(Throwable $e) {}
             }
@@ -306,7 +306,7 @@ try {
                         $scan['seen'][$canonicalKey]=true;
                         $scan['queue']=array_values(array_filter($scan['queue'],static fn($queuedUrl)=>wr_seen_key($queuedUrl)!==$canonicalKey));
                     }
-                    foreach($d['links'] as $l){$u=$l['url'];if(wr_same_host($u,$scan['host'])){if(!isset($scan['seen'][wr_seen_key($u)])&&count($scan['seen'])<600){$scan['seen'][wr_seen_key($u)]=true;$scan['queue'][]=$u;}}else{$scan['external_links'][$u]=true;}}
+                    foreach($d['links'] as $l){$u=$l['url'];if(wr_same_host($u,$scan['host'])){$scan['internal_discovered'][wr_seen_key($u)]=true;if(!isset($scan['seen'][wr_seen_key($u)])&&count($scan['seen'])<150){$scan['seen'][wr_seen_key($u)]=true;$scan['queue'][]=$u;}}else{$scan['external_links'][$u]=true;}}
                     foreach(['emails','phones','social'] as $k)$scan['contacts'][$k]=array_values(array_unique(array_merge($scan['contacts'][$k],$d[$k])));
                     $scan['all_headings']=array_merge($scan['all_headings'],$d['headings']);
                     $scan['all_text'].=' '.$d['text'];
