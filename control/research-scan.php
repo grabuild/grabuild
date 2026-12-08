@@ -160,13 +160,31 @@ function wr_html_data(array $fetch, string $baseHost): array {
     $images=[]; foreach ($xp->query('//img') as $n) $images[]=['src'=>$n->getAttribute('src'),'alt'=>$n->getAttribute('alt')];
     $links=[]; foreach ($xp->query('//a[@href]') as $n) { $u=wr_absolute($fetch['url'],$n->getAttribute('href')); if($u)$links[]=['url'=>$u,'text'=>trim($n->textContent)]; }
     $schema=[]; foreach ($xp->query('//script[@type="application/ld+json"]') as $n) $schema[]=trim($n->textContent);
+    $schemaInfo=['names'=>[],'types'=>[],'addresses'=>[]];
+    $walkSchema=function($node) use (&$walkSchema,&$schemaInfo): void {
+        if (!is_array($node)) return;
+        if (isset($node['@type'])) foreach ((array)$node['@type'] as $type) if(is_string($type)) $schemaInfo['types'][]=$type;
+        if (isset($node['name']) && is_string($node['name']) && trim($node['name'])!=='') $schemaInfo['names'][]=trim($node['name']);
+        if (isset($node['address'])) {
+            $address=$node['address'];
+            if (is_string($address) && trim($address)!=='') $schemaInfo['addresses'][]=trim($address);
+            elseif (is_array($address)) {
+                $parts=[];
+                foreach(['streetAddress','addressLocality','addressRegion','postalCode','addressCountry'] as $key) if(!empty($address[$key])&&is_string($address[$key])) $parts[]=trim($address[$key]);
+                if($parts)$schemaInfo['addresses'][]=implode(', ',$parts);
+            }
+        }
+        foreach($node as $value) if(is_array($value)) $walkSchema($value);
+    };
+    foreach($schema as $jsonSchema){$decoded=json_decode($jsonSchema,true);if(is_array($decoded))$walkSchema($decoded);}
+    foreach($schemaInfo as $key=>$values)$schemaInfo[$key]=array_values(array_unique($values));
     $text = preg_replace('/\s+/u',' ',trim($dom->textContent));
     $title=$val('//title'); $canonical=''; $cn=$xp->query('//link[contains(concat(" ",normalize-space(@rel)," ")," canonical ")]/@href'); if($cn&&$cn->length)$canonical=wr_absolute($fetch['url'],$cn->item(0)->nodeValue) ?: (string)$cn->item(0)->nodeValue;
     $emails=[]; preg_match_all('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i',$html,$em); foreach($em[0]??[] as $e)if(!str_ends_with(strtolower($e),'.png')&&!str_ends_with(strtolower($e),'.jpg'))$emails[]=strtolower($e);
     $phones=[]; preg_match_all('/(?:\+?\d[\d\s().\-]{7,}\d)/',$text,$ph); foreach($ph[0]??[] as $v){$v=trim($v);if(strlen(preg_replace('/\D/','',$v))>=9)$phones[]=$v;}
     $social=[]; foreach($links as $l) if(preg_match('~(facebook\.com|instagram\.com|linkedin\.com|x\.com|twitter\.com|youtube\.com|tiktok\.com)~i',$l['url']))$social[]=$l['url'];
     $main=$val('//main'); $h1=[]; foreach($headings as $h)if($h['tag']==='h1')$h1[]=$h['text'];
-    return ['title'=>$title,'description'=>$meta['description']??'','meta'=>$meta,'headings'=>$headings,'h1'=>$h1,'canonical'=>$canonical,'robots_meta'=>$meta['robots']??'','images'=>$images,'links'=>$links,'schema'=>$schema,'text'=>substr($text,0,30000),'emails'=>array_values(array_unique($emails)),'phones'=>array_values(array_unique($phones)),'social'=>array_values(array_unique($social)),'word_count'=>str_word_count(strip_tags($text)),'main_text'=>$main,'technology'=>['wordpress'=>(stripos($html,'wp-content')!==false||stripos($html,'wp-includes')!==false),'shopify'=>(stripos($html,'cdn.shopify.com')!==false),'wix'=>(stripos($html,'wixstatic.com')!==false),'webflow'=>(stripos($html,'webflow.js')!==false),'react'=>(stripos($html,'react')!==false||stripos($html,'__NEXT_DATA__')!==false),'nextjs'=>(stripos($html,'__NEXT_DATA__')!==false),'gtm'=>(stripos($html,'googletagmanager.com')!==false),'ga4'=>(stripos($html,'gtag/js')!==false||stripos($html,'google-analytics.com')!==false),'gtm_id'=>($meta['google-site-verification']??'')]];
+    return ['title'=>$title,'description'=>$meta['description']??'','meta'=>$meta,'headings'=>$headings,'h1'=>$h1,'canonical'=>$canonical,'robots_meta'=>$meta['robots']??'','images'=>$images,'links'=>$links,'schema'=>$schema,'schema_info'=>$schemaInfo,'text'=>substr($text,0,30000),'emails'=>array_values(array_unique($emails)),'phones'=>array_values(array_unique($phones)),'social'=>array_values(array_unique($social)),'word_count'=>str_word_count(strip_tags($text)),'main_text'=>$main,'technology'=>['wordpress'=>(stripos($html,'wp-content')!==false||stripos($html,'wp-includes')!==false),'shopify'=>(stripos($html,'cdn.shopify.com')!==false),'wix'=>(stripos($html,'wixstatic.com')!==false),'webflow'=>(stripos($html,'webflow.js')!==false),'react'=>(stripos($html,'react')!==false||stripos($html,'__NEXT_DATA__')!==false),'nextjs'=>(stripos($html,'__NEXT_DATA__')!==false),'gtm'=>(stripos($html,'googletagmanager.com')!==false),'ga4'=>(stripos($html,'gtag/js')!==false||stripos($html,'google-analytics.com')!==false),'gtm_id'=>($meta['google-site-verification']??'')]];
 }
 function wr_save_scan(string $id, array $data): bool {
     $file='website-research-'.$id.'.json';
