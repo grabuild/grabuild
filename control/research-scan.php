@@ -108,17 +108,31 @@ function wr_fetch(string $url, int $timeout = 9): array {
 function wr_absolute(string $base, string $href): ?string {
     $href = trim($href);
     if ($href === '' || $href[0] === '#' || preg_match('~^(mailto:|tel:|javascript:|data:)~i', $href)) return null;
-    if (str_starts_with($href, '//')) $href = (parse_url($base, PHP_URL_SCHEME) ?: 'https') . ':' . $href;
+    $bp = parse_url($base);
+    if (!$bp || empty($bp['scheme']) || empty($bp['host'])) return null;
+    $origin = strtolower($bp['scheme']) . '://' . strtolower($bp['host']) . (isset($bp['port']) ? ':' . $bp['port'] : '');
+    if (str_starts_with($href, '//')) $href = $bp['scheme'] . ':' . $href;
     elseif (!preg_match('~^https?://~i', $href)) {
-        $bp = parse_url($base); $origin = $bp['scheme'].'://'.$bp['host'].(isset($bp['port'])?':'.$bp['port']:'');
-        if (str_starts_with($href, '/')) $href = $origin . $href;
+        if (str_starts_with($href, '?')) $href = $origin . ($bp['path'] ?? '/') . $href;
+        elseif (str_starts_with($href, '/')) $href = $origin . $href;
         else $href = $origin . rtrim(dirname($bp['path'] ?? '/'), '/') . '/' . $href;
     }
-    $safe = wr_normalise_url($href);
-    if (!$safe) return null;
-    $p = parse_url($safe); $path = preg_replace('~/\.(/|$)~','/',$p['path'] ?? '/');
-    $path = preg_replace('~/(?!\.\.)[^/]+/\.\./~','/',$path);
-    return strtolower($p['scheme']).'://'.strtolower($p['host']).(isset($p['port'])?':'.$p['port']:'').$path.(isset($p['query'])?'?'.$p['query']:'');
+    $p = @parse_url($href);
+    if (!$p || empty($p['scheme']) || empty($p['host']) || isset($p['user']) || isset($p['pass'])) return null;
+    $scheme = strtolower($p['scheme']);
+    if (!in_array($scheme, ['http','https'], true)) return null;
+    $host = strtolower(rtrim($p['host'], '.'));
+    if ($host === '' || $host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.local')) return null;
+    if (isset($p['port']) && !(($scheme === 'http' && (int)$p['port'] === 80) || ($scheme === 'https' && (int)$p['port'] === 443))) return null;
+    $segments = [];
+    foreach (explode('/', $p['path'] ?? '/') as $segment) {
+        if ($segment === '' || $segment === '.') continue;
+        if ($segment === '..') { array_pop($segments); continue; }
+        $segments[] = $segment;
+    }
+    $path = '/' . implode('/', $segments);
+    if (isset($p['path']) && str_ends_with($p['path'], '/') && $path !== '/') $path .= '/';
+    return $scheme . '://' . $host . $path . (isset($p['query']) ? '?' . $p['query'] : '');
 }
 function wr_same_host(string $url, string $host): bool { return strtolower((string)parse_url($url, PHP_URL_HOST)) === strtolower($host); }
 function wr_priority(string $url): int {
