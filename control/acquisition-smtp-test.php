@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_valid()) {
     exit('Invalid request. Return to Email Campaigns and try again.');
 }
 
-$configPath = dirname(__DIR__, 2) . '/private_data/control-cms/mail-config.php';
+$configPath = data_file('mail-config.php');
 if (!is_file($configPath)) {
     header('Location: acquisition-campaigns.php?smtp_test_error=1');
     exit;
