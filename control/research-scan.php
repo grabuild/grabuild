@@ -93,10 +93,8 @@ function wr_fetch(string $url, int $timeout = 9): array {
         if ($result === false && $errno !== 0) throw new RuntimeException('Could not fetch page: ' . $error);
         if (in_array($status, [301,302,303,307,308], true) && !empty($headers['location'])) {
             if ($hop === 3) throw new RuntimeException('Too many redirects.');
-            $next = $headers['location'];
-            if (str_starts_with($next, '/')) $next = $p['scheme'] . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : '') . $next;
-            elseif (!preg_match('~^https?://~i', $next)) $next = dirname($current) . '/' . $next;
-            $safe = wr_normalise_url($next);
+            $redirectUrl = wr_absolute($current, $headers['location']);
+            $safe = $redirectUrl ? wr_normalise_url($redirectUrl) : null;
             if (!$safe) throw new RuntimeException('Redirect target was blocked by URL safety checks.');
             if (!wr_same_host($safe, $originHost)) throw new RuntimeException('Cross-domain redirects are not followed by this scanner.');
             $current = $safe; continue;
