@@ -182,7 +182,7 @@ try {
         if ($action==='status') wr_json(['ok'=>true,'status'=>$scan['status'],'done'=>count($scan['pages']),'queued'=>count($scan['queue']),'report'=>$scan['status']==='complete'?$scan:null]);
         if ($scan['status']==='complete') wr_json(['ok'=>true,'status'=>'complete','done'=>count($scan['pages']),'report'=>$scan]);
         if (empty($scan['robots_checked'])) {
-            $robotsUrl='https://'.$scan['host'].'/robots.txt';
+            $robotsUrl=(string)parse_url($scan['url'],PHP_URL_SCHEME).'://'.$scan['host'].'/robots.txt';
             try {
                 $rf=wr_fetch($robotsUrl,5); $scan['robots_checked']=true; $scan['robots_status']=$rf['status'];
                 $allowed=[]; $sitemaps=[];
@@ -190,7 +190,7 @@ try {
                 $scan['robots_rules']=$allowed; $scan['robots']=$rf['status']===200?'Checked':'Not available (HTTP '.$rf['status'].')';
                 $scan['sitemap_urls']=array_slice($sitemaps,0,5);
             } catch(Throwable $e){$scan['robots_checked']=true;$scan['robots']='Could not retrieve';$scan['robots_rules']=[];}
-            if (!$scan['sitemap_urls']) $scan['sitemap_urls']=['https://'.$scan['host'].'/sitemap.xml'];
+            if (!$scan['sitemap_urls']) $scan['sitemap_urls']=[(string)parse_url($scan['url'],PHP_URL_SCHEME).'://'.$scan['host'].'/sitemap.xml'];
             foreach(array_slice($scan['sitemap_urls'],0,3) as $sm) {
                 $smu=wr_normalise_url($sm); if(!$smu||!wr_same_host($smu,$scan['host']))continue;
                 try{$sf=wr_fetch($smu,6);if($sf['status']===200){$xml=@simplexml_load_string($sf['body']);if($xml){$locs=$xml->xpath('//*[local-name()="loc"]');foreach($locs?:[] as $loc){$u=wr_absolute($smu,(string)$loc);if($u&&wr_same_host($u,$scan['host'])&&!isset($scan['seen'][$u])){$scan['seen'][$u]=true;$scan['queue'][]=$u;}}}}}catch(Throwable $e){}
@@ -206,7 +206,7 @@ try {
             if($blocked){$scan['errors'][]=['url'=>$target,'error'=>'Blocked by robots.txt'];continue;}
             try {
                 $f=wr_fetch($target,8);
-                $page=['url'=>$f['url'],'status'=>$f['status'],'type'=>$f['type'],'ttfb_ms'=>$f['ttfb'],'load_ms'=>$f['total'],'bytes'=>$f['bytes']];
+                $page=['url'=>$f['url'],'status'=>$f['status'],'type'=>$f['type'],'ttfb_ms'=>$f['ttfb'],'load_ms'=>$f['total'],'bytes'=>$f['bytes'],'headers'=>$f['headers']];
                 if($f['status']>=200&&$f['status']<300&&stripos($f['type'],'html')!==false){
                     $d=wr_html_data($f,$scan['host']); $page=array_merge($page,$d);
                     foreach($d['links'] as $l){$u=$l['url'];if(wr_same_host($u,$scan['host'])){if(!isset($scan['seen'][$u])&&count($scan['seen'])<600){$scan['seen'][$u]=true;$scan['queue'][]=$u;}}else{$scan['external_links'][$u]=true;}}
