@@ -169,7 +169,7 @@ async function runScan(url){
  start.disabled=true;start.textContent='Scanning…';msg.className='research-message';msg.textContent='';progress.style.display='block';results.style.display='none';bar.style.width='3%';
  try{
   const started=await api('start',{url});const id=started.id;let done=0,queued=1,report=null,round=0;
-  while(round<20){
+  while(round<150){
    const step=await api('step',{id});done=step.done;queued=step.queued;round++;
    const pct=step.status==='complete'?100:Math.min(94,8+done*1.7);
    bar.style.width=pct+'%';progressText.textContent=step.status==='complete'?'Research completed':'Scanning website pages…';
@@ -177,7 +177,7 @@ async function runScan(url){
    if(step.status==='complete'){report=step.report;break;}
   }
   if(!report)throw new Error('The scan has not finished yet. Refresh the page and open this scan from saved reports if available.');
-  renderReport(report);setTimeout(()=>location.reload(),1200);
+  renderReport(report);\n  const history=document.getElementById('researchHistory');const empty=history.querySelector('.research-empty');if(empty)empty.remove();const item=document.createElement('button');item.type='button';item.dataset.reportId=report.id;item.innerHTML='<span><strong>'+esc(report.url)+'</strong><small>'+esc(report.created_at)+' · '+report.pages.length+' pages scanned</small></span><b>View report →</b>';history.prepend(item);
  }catch(e){showError(e.message||'Scan failed.');}
  finally{start.disabled=false;start.textContent='Start Research Scan';}
 }
