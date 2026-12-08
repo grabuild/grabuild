@@ -89,7 +89,7 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 <article class="research-feature"><strong>07 · Performance & Security</strong><span>HTTP status, server response timing, transfer size and security headers</span></article>
 <article class="research-feature"><strong>08 · Research Summary</strong><span>Website purpose, potential services, SEO weaknesses and opportunities</span></article>
 </div>
-<div class="research-note"><strong>Accuracy note:</strong> The report only uses publicly accessible information. Inferred items are labelled as estimates. Browser-based Core Web Vitals, search volume, private hosting account details and complete orphan-page detection are not available from this server-side scan.</div>
+<div class="research-note"><strong>Accuracy note:</strong> The report only uses publicly accessible information. Inferred items are labelled as estimates. JavaScript-only rendered content may not be captured. Browser-based Core Web Vitals, search volume and private hosting account details are not available from this server-side scan. Potential orphan pages require manual confirmation.</div>
 </section>
 
 <section class="research-panel">
