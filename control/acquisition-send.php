@@ -38,10 +38,20 @@ $business = (string)($leads[$leadIndex]['business_name'] ?? $draft['business_nam
 $seoProblem = trim((string)($leads[$leadIndex]['seo_problem'] ?? ''));
 $replacements = ['[Business Name]' => $business, '{{business_name}}' => $business, '[SEO Problem]' => ($seoProblem !== '' ? $seoProblem : 'a few areas that may be limiting your website’s search visibility'), '{{seo_problem}}' => ($seoProblem !== '' ? $seoProblem : 'a few areas that may be limiting your website’s search visibility')];
 $personalisedBody = strtr($body, $replacements);
-$signature = "\n\nSHUVRO\nSEO Specialist\ngrabuild";
+$signature = "\n\nShuvro\nSEO Specialist | Grabuild\nhttps://grabuild.com";
 $personalisedBody .= $signature;
 $plain = $personalisedBody;
-$html = '<!doctype html><html><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.65;color:#263238"><div style="white-space:pre-wrap">' . nl2br(htmlspecialchars($personalisedBody, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '</div><img src="' . htmlspecialchars($trackUrl, ENT_QUOTES, 'UTF-8') . '" width="1" height="1" alt="" style="display:none!important;width:1px;height:1px"></body></html>';
+$logoUrl = 'https://grabuild.com/img/GRABUILD.COM.png';
+$escapedLogo = htmlspecialchars($logoUrl, ENT_QUOTES, 'UTF-8');
+$escapedTrack = htmlspecialchars($trackUrl, ENT_QUOTES, 'UTF-8');
+$html = '<!doctype html><html><body style="margin:0;padding:24px;background:#f7f7f4;font-family:Arial,sans-serif;font-size:15px;line-height:1.65;color:#263238">'
+    . '<div style="max-width:600px;margin:0 auto;padding:28px;background:#ffffff;border:1px solid #e8e8e2;border-radius:12px">'
+    . '<div style="padding-bottom:20px;border-bottom:1px solid #eeeeea">'
+    . '<img src="' . $escapedLogo . '" alt="Grabuild" width="160" style="display:block;width:160px;max-width:100%;height:auto;border:0">'
+    . '</div>'
+    . '<div style="padding:22px 0;white-space:pre-wrap">' . nl2br(htmlspecialchars($personalisedBody, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '</div>'
+    . '<div style="padding-top:18px;border-top:1px solid #eeeeea;font-size:13px;color:#666666">Grabuild · SEO for Small Businesses<br><a href="https://grabuild.com" style="color:#263238">grabuild.com</a></div>'
+    . '</div><img src="' . $escapedTrack . '" width="1" height="1" alt="" style="display:none!important;width:1px;height:1px"></body></html>';
 try {
     grabuild_smtp_send($config, $recipient, $subject, $plain, $html);
     $campaigns[$index]['status'] = 'sent';
