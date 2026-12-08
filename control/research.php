@@ -145,7 +145,8 @@ function renderReport(r){
  const dnsText=Object.entries(r.dns||{}).map(([kind,records])=>kind+': '+(records||[]).map(v=>v.ip||v.ipv6||v.target||v.host||v.txt||JSON.stringify(v)).join(', ')).join(' | ');
  const cdn=home.headers?.['cf-ray']||home.headers?.['cf-cache-status']?'Cloudflare':(home.headers?.['x-amz-cf-id']||home.headers?.['via']?.includes('cloudfront')?'CloudFront':(home.headers?.['x-cdn']||home.headers?.['x-cache']?'CDN/cache header detected':'Not detected'));
  const description=home.description||home.meta?.['og:description']||'Not Found';
- const baseHost=new URL(r.url).hostname.replace(/^www\\./,'');const internalLinkCount=pages.reduce((n,p)=>n+(p.links||[]).filter(l=>new URL(l.url).hostname.replace(/^www\\./,'')===baseHost).length,0);\n const pageList=pages.map(p=>'<tr><td>'+link(p.url)+'</td><td>'+esc(p.status)+'</td><td>'+esc(p.title||'Not Found')+'</td><td>'+esc(p.load_ms)+' ms</td></tr>').join('');
+ const baseHost=new URL(r.url).hostname.replace(/^www\\./,'');const internalLinkCount=pages.reduce((n,p)=>n+(p.links||[]).filter(l=>new URL(l.url).hostname.replace(/^www\\./,'')===baseHost).length,0);
+ const pageList=pages.map(p=>'<tr><td>'+link(p.url)+'</td><td>'+esc(p.status)+'</td><td>'+esc(p.title||'Not Found')+'</td><td>'+esc(p.load_ms)+' ms</td></tr>').join('');
  const schema=pages.flatMap(p=>p.schema||[]);
  const about=pages.find(p=>/about|company|who-we-are/i.test(p.url));
  const servicePages=pages.filter(p=>/service|services|solution/i.test(p.url));
