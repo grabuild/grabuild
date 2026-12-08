@@ -70,7 +70,7 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 <div><label for="researchUrl">Website URL</label><input id="researchUrl" name="url" type="text" inputmode="url" placeholder="https://example.com" required maxlength="2048" autocomplete="url"></div>
 <button id="researchStart" type="submit">Start Research Scan</button>
 </form>
-<div class="research-help">Fast scan · Up to 50 unique pages · Homepage, sitemap and internal links · Public pages only</div>
+<div class="research-help">Fast scan · Up to 50 unique pages · Homepage, sitemap and internal links · Public pages only<br>Requires PHP cURL and DOM extensions on the hosting account.</div>
 <div id="researchMessage" class="research-message" role="alert"></div>
 <div id="researchProgress" class="research-progress" aria-live="polite"><strong id="researchProgressText">Preparing scan…</strong><div class="research-track"><span id="researchProgressBar"></span></div><p id="researchProgressDetail">The scanner is checking the website.</p></div>
 </section>
