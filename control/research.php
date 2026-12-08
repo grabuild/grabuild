@@ -140,7 +140,7 @@ function renderReport(r){
  const sec=security.map(k=>[k,home.headers?.[k]?'Present':'Not detected']);
  const avg=pages.length?Math.round(pages.reduce((s,p)=>s+(Number(p.ttfb_ms)||0),0)/pages.length):0;
  const bytes=pages.reduce((s,p)=>s+(Number(p.bytes)||0),0);
- const schemaInfo=home.schema_info||{};const businessName=(schemaInfo.names||[])[0]||home.meta?.['og:site_name']||home.meta?.['application-name']||'Not Found';
+ const schemaInfo={names:pages.flatMap(p=>p.schema_info?.names||[]),addresses:pages.flatMap(p=>p.schema_info?.addresses||[])};const businessName=schemaInfo.names[0]||home.meta?.['og:site_name']||home.meta?.['application-name']||'Not Found';
  const businessAddress=(schemaInfo.addresses||[])[0]||'Not Found in structured data';const schemaTypes=[...new Set(pages.flatMap(p=>p.schema_info?.types||[]))];
  const dnsText=Object.entries(r.dns||{}).map(([kind,records])=>kind+': '+(records||[]).map(v=>v.ip||v.ipv6||v.target||v.host||v.txt||JSON.stringify(v)).join(', ')).join(' | ');
  const cdn=home.headers?.['cf-ray']||home.headers?.['cf-cache-status']?'Cloudflare':(home.headers?.['x-amz-cf-id']||home.headers?.['via']?.includes('cloudfront')?'CloudFront':(home.headers?.['x-cdn']||home.headers?.['x-cache']?'CDN/cache header detected':'Not detected'));
