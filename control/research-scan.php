@@ -265,9 +265,9 @@ try {
                 $flushGroup();
                 $allowed=[];
                 foreach($groups as $group){if(in_array('*',$group['agents'],true)||in_array('grabuildwebsiteresearchbot',$group['agents'],true))$allowed=array_merge($allowed,$group['rules']);}
-                $scan['robots_rules']=$allowed; $scan['robots']=$rf['status']===200?'Checked':'Not available (HTTP '.$rf['status'].')';
+                $scan['robots_rules']=$allowed; $scan['robots']=$rf['status']===200?'Checked':'Not available (HTTP '.$rf['status'].')'; $scan['robots_block_all']=$rf['status']>=500;
                 $scan['sitemap_urls']=array_slice($sitemaps,0,1);
-            } catch(Throwable $e){$scan['robots_checked']=true;$scan['robots']='Could not retrieve';$scan['robots_rules']=[];}
+            } catch(Throwable $e){$scan['robots_checked']=true;$scan['robots']='Could not retrieve';$scan['robots_rules']=[];$scan['robots_block_all']=true;}
             if (!$scan['sitemap_urls']) $scan['sitemap_urls']=[(string)parse_url($scan['url'],PHP_URL_SCHEME).'://'.$scan['host'].'/sitemap.xml'];
             foreach(array_slice($scan['sitemap_urls'],0,1) as $sm) {
                 $smu=wr_normalise_url($sm); if(!$smu||!wr_same_host($smu,$scan['host']))continue;
@@ -286,6 +286,7 @@ try {
             usort($scan['queue'],static fn($a,$b)=>wr_priority($a)<=>wr_priority($b));
             $target=array_shift($scan['queue']); $batch++;
             if(!wr_same_host($target,$scan['host']))continue;
+            if(!empty($scan['robots_block_all'])){$scan['errors'][]=['url'=>$target,'error'=>'Crawl stopped because robots.txt could not be checked safely.'];continue;}
             $path=(string)parse_url($target,PHP_URL_PATH);
             $bestRule = null;
             foreach ($scan['robots_rules'] ?? [] as $rule) {
