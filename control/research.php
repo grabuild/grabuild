@@ -137,7 +137,10 @@ function renderReport(r){
  const sec=security.map(k=>[k,home.headers?.[k]?'Present':'Not detected']);
  const avg=pages.length?Math.round(pages.reduce((s,p)=>s+(Number(p.ttfb_ms)||0),0)/pages.length):0;
  const bytes=pages.reduce((s,p)=>s+(Number(p.bytes)||0),0);
- const schemaInfo=home.schema_info||{};const businessName=(schemaInfo.names||[])[0]||home.meta?.['og:site_name']||home.meta?.['application-name']||'Not Found';\n const businessAddress=(schemaInfo.addresses||[])[0]||'Not Found in structured data';const schemaTypes=[...new Set(pages.flatMap(p=>p.schema_info?.types||[]))];\n const dnsText=Object.entries(r.dns||{}).map(([kind,records])=>kind+': '+(records||[]).map(v=>v.ip||v.ipv6||v.target||v.host||v.txt||JSON.stringify(v)).join(', ')).join(' | ');\n const cdn=home.headers?.['cf-ray']||home.headers?.['cf-cache-status']?'Cloudflare':(home.headers?.['x-amz-cf-id']||home.headers?.['via']?.includes('cloudfront')?'CloudFront':(home.headers?.['x-cdn']||home.headers?.['x-cache']?'CDN/cache header detected':'Not detected'));
+ const schemaInfo=home.schema_info||{};const businessName=(schemaInfo.names||[])[0]||home.meta?.['og:site_name']||home.meta?.['application-name']||'Not Found';
+ const businessAddress=(schemaInfo.addresses||[])[0]||'Not Found in structured data';const schemaTypes=[...new Set(pages.flatMap(p=>p.schema_info?.types||[]))];
+ const dnsText=Object.entries(r.dns||{}).map(([kind,records])=>kind+': '+(records||[]).map(v=>v.ip||v.ipv6||v.target||v.host||v.txt||JSON.stringify(v)).join(', ')).join(' | ');
+ const cdn=home.headers?.['cf-ray']||home.headers?.['cf-cache-status']?'Cloudflare':(home.headers?.['x-amz-cf-id']||home.headers?.['via']?.includes('cloudfront')?'CloudFront':(home.headers?.['x-cdn']||home.headers?.['x-cache']?'CDN/cache header detected':'Not detected'));
  const description=home.description||home.meta?.['og:description']||'Not Found';
  const pageList=pages.map(p=>'<tr><td>'+link(p.url)+'</td><td>'+esc(p.status)+'</td><td>'+esc(p.title||'Not Found')+'</td><td>'+esc(p.load_ms)+' ms</td></tr>').join('');
  const schema=pages.flatMap(p=>p.schema||[]);
@@ -177,7 +180,8 @@ async function runScan(url){
    if(step.status==='complete'){report=step.report;break;}
   }
   if(!report)throw new Error('The scan has not finished yet. Refresh the page and open this scan from saved reports if available.');
-  renderReport(report);\n  const history=document.getElementById('researchHistory');const empty=history.querySelector('.research-empty');if(empty)empty.remove();const item=document.createElement('button');item.type='button';item.dataset.reportId=report.id;item.innerHTML='<span><strong>'+esc(report.url)+'</strong><small>'+esc(report.created_at)+' · '+report.pages.length+' pages scanned</small></span><b>View report →</b>';history.prepend(item);
+  renderReport(report);
+  const history=document.getElementById('researchHistory');const empty=history.querySelector('.research-empty');if(empty)empty.remove();const item=document.createElement('button');item.type='button';item.dataset.reportId=report.id;item.innerHTML='<span><strong>'+esc(report.url)+'</strong><small>'+esc(report.created_at)+' · '+report.pages.length+' pages scanned</small></span><b>View report →</b>';history.prepend(item);
  }catch(e){showError(e.message||'Scan failed.');}
  finally{start.disabled=false;start.textContent='Start Research Scan';}
 }
