@@ -144,6 +144,26 @@ function wr_priority(string $url): int {
     foreach (['blog','article','news','insight'] as $s) if (str_contains($p,$s)) return 4;
     return 5;
 }
+function wr_sitemap_urls(string $sitemapUrl, string $host, int $depth = 0): array {
+    if ($depth > 2) return [];
+    $fetch = wr_fetch($sitemapUrl, 4);
+    if ($fetch['status'] !== 200 || strlen($fetch['body']) > 2097152) return [];
+    $xml = @simplexml_load_string($fetch['body']);
+    if (!$xml) return [];
+    $urls = [];
+    $locs = $xml->xpath('//*[local-name()="loc"]') ?: [];
+    $isIndex = strtolower($xml->getName()) === 'sitemapindex';
+    foreach (array_slice($locs, 0, $isIndex ? 5 : 400) as $loc) {
+        $candidate = wr_absolute($sitemapUrl, (string)$loc);
+        if (!$candidate || !wr_same_host($candidate, $host)) continue;
+        if ($isIndex) {
+            try { $urls = array_merge($urls, wr_sitemap_urls($candidate, $host, $depth + 1)); } catch (Throwable $e) {}
+        } else {
+            $urls[] = $candidate;
+        }
+    }
+    return array_values(array_unique($urls));
+}
 function wr_html_data(array $fetch, string $baseHost): array {
     $html = $fetch['body']; $dom = new DOMDocument();
     $old = libxml_use_internal_errors(true);
@@ -236,9 +256,13 @@ try {
                 $scan['sitemap_urls']=array_slice($sitemaps,0,5);
             } catch(Throwable $e){$scan['robots_checked']=true;$scan['robots']='Could not retrieve';$scan['robots_rules']=[];}
             if (!$scan['sitemap_urls']) $scan['sitemap_urls']=[(string)parse_url($scan['url'],PHP_URL_SCHEME).'://'.$scan['host'].'/sitemap.xml'];
-            foreach(array_slice($scan['sitemap_urls'],0,2) as $sm) {
+            foreach(array_slice($scan['sitemap_urls'],0,3) as $sm) {
                 $smu=wr_normalise_url($sm); if(!$smu||!wr_same_host($smu,$scan['host']))continue;
-                try{$sf=wr_fetch($smu,4);if($sf['status']===200){$xml=@simplexml_load_string($sf['body']);if($xml){$locs=$xml->xpath('//*[local-name()="loc"]');foreach($locs?:[] as $loc){$u=wr_absolute($smu,(string)$loc);if($u&&wr_same_host($u,$scan['host'])&&!isset($scan['seen'][$u])){$scan['seen'][$u]=true;$scan['queue'][]=$u;}}}}}catch(Throwable $e){}
+                try {
+                    foreach(wr_sitemap_urls($smu,$scan['host']) as $u) {
+                        if(!isset($scan['seen'][$u])&&count($scan['seen'])<600){$scan['seen'][$u]=true;$scan['queue'][]=$u;}
+                    }
+                } catch(Throwable $e) {}
             }
         }
         $batch=0; $maxPages=50;
