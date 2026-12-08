@@ -273,7 +273,7 @@ try {
                 $smu=wr_normalise_url($sm); if(!$smu||!wr_same_host($smu,$scan['host']))continue;
                 try {
                     foreach(wr_sitemap_urls($smu,$scan['host']) as $u) {
-                        if(!isset($scan['seen'][wr_seen_key($u)])&&count($scan['seen'])<600){$scan['seen'][wr_seen_key($u)]=true;$scan['queue'][]=$u;}
+                        if(!isset($scan['seen'][wr_seen_key($u)])&&count($scan['seen'])<150){$scan['seen'][wr_seen_key($u)]=true;$scan['queue'][]=$u;}
                     }
                 } catch(Throwable $e) {}
             }
