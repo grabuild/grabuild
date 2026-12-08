@@ -67,7 +67,7 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 <section class="research-panel">
 <h2>Start a website scan</h2><p>Enter a public website address. You can enter a domain name or a full URL.</p>
 <form id="researchForm" class="research-form">
-<div><label for="researchUrl">Website URL</label><input id="researchUrl" name="url" type="url" placeholder="https://example.com" required maxlength="2048" autocomplete="url"></div>
+<div><label for="researchUrl">Website URL</label><input id="researchUrl" name="url" type="text" inputmode="url" placeholder="https://example.com" required maxlength="2048" autocomplete="url"></div>
 <button id="researchStart" type="submit">Start Research Scan</button>
 </form>
 <div class="research-help">Fast scan · Up to 50 unique pages · Homepage, sitemap and internal links · Public pages only</div>
