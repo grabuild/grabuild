@@ -81,7 +81,8 @@ $searchableUsers = array_reverse($users);
 <nav aria-label="Admin navigation">
 <a href="dashboard.php">Overview</a><a href="blog.php">Blog Management</a>
 <a class="active" href="users.php">Users & Clients</a><a href="audits.php">Website Audits</a><a href="messages.php">Messages & Files</a>
-</nav>
+<a href="research.php">Website Research</a>
+  </nav>
 <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><button class="logout" type="submit">Log out</button></form>
 </aside>
 <main class="main-content">
