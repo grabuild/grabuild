@@ -58,6 +58,7 @@ function sec_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
     <a href="audits.php">Website Audits</a>
     <a href="messages.php">Messages & Files</a>
     <a class="active" href="security.php">Security Monitor</a>
+  <a href="research.php">Website Research</a>
   </nav>
   <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>"><button class="logout" type="submit">Log out</button></form>
 </aside>
