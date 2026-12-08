@@ -39,7 +39,7 @@ function acq_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 </style></head><body><div class="app-shell">
 <aside class="sidebar"><a class="brand" href="../">GRABUILD<span>.</span></a><p class="eyebrow">CONTROL PANEL</p>
 <nav aria-label="Admin navigation">
-<a href="dashboard.php">Overview</a><a href="blog.php">Blog Management</a><a href="users.php">Users & Clients</a><a href="audits.php">Website Audits</a><a href="messages.php">Messages & Files</a><a href="security.php">Security Monitor</a><a class="active" href="acquisition.php">Client Acquisition</a>
+<a href="dashboard.php">Overview</a><a href="blog.php">Blog Management</a><a href="users.php">Users & Clients</a><a href="audits.php">Website Audits</a><a href="messages.php">Messages & Files</a><a href="security.php">Security Monitor</a><a class="active" href="acquisition.php">Client Acquisition</a><a href="research.php">Website Research</a>
 </nav><form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>"><button class="logout" type="submit">Log out</button></form></aside>
 <main class="main-content">
 <header class="topbar"><div><p class="eyebrow">GRABUILD CONTROL · GROWTH WORKSPACE</p><h1>Client Acquisition</h1><p class="muted topbar-subtitle">Manage prospects, outreach, follow-ups and free SEO audits in one place.</p></div><span class="admin-pill"><?= acq_h($_SESSION['admin_email'] ?? 'Administrator') ?></span></header>
