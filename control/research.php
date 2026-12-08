@@ -132,7 +132,7 @@ function renderReport(r){
  const redirects=pages.filter(p=>p.redirected);
  const sitemapPages=r.sitemap_pages||[];
  const discoveredInternal=new Set(Object.keys(r.internal_discovered||{}).map(k=>k.split('?')[0]));
- const orphanCandidates=sitemapPages.filter(u=>{try{const x=new URL(u);const key=x.hostname.replace(/^www\\./,'')+(x.pathname==='/'?'/':x.pathname.replace(/\\/+$/,''));return !discoveredInternal.has(key);}catch(e){return false;}});
+ const orphanCandidates=sitemapPages.filter(u=>{try{const x=new URL(u);const key=x.hostname.replace(/^www\./,'')+(x.pathname==='/'?'/':x.pathname.replace(/\/+$/,''));return !discoveredInternal.has(key);}catch(e){return false;}});
  const tech=pages.flatMap(p=>Object.entries(p.technology||{}).filter(([k,v])=>v===true).map(([k])=>k));
  const uniqueTech=[...new Set(tech)];
  const servers=[...new Set(pages.map(p=>p.headers?.server).filter(Boolean))];
@@ -145,7 +145,7 @@ function renderReport(r){
  const dnsText=Object.entries(r.dns||{}).map(([kind,records])=>kind+': '+(records||[]).map(v=>v.ip||v.ipv6||v.target||v.host||v.txt||JSON.stringify(v)).join(', ')).join(' | ');
  const cdn=home.headers?.['cf-ray']||home.headers?.['cf-cache-status']?'Cloudflare':(home.headers?.['x-amz-cf-id']||home.headers?.['via']?.includes('cloudfront')?'CloudFront':(home.headers?.['x-cdn']||home.headers?.['x-cache']?'CDN/cache header detected':'Not detected'));
  const description=home.description||home.meta?.['og:description']||'Not Found';
- const baseHost=new URL(r.url).hostname.replace(/^www\\./,'');const internalLinkCount=pages.reduce((n,p)=>n+(p.links||[]).filter(l=>new URL(l.url).hostname.replace(/^www\\./,'')===baseHost).length,0);
+ const baseHost=new URL(r.url).hostname.replace(/^www\./,'');const internalLinkCount=pages.reduce((n,p)=>n+(p.links||[]).filter(l=>new URL(l.url).hostname.replace(/^www\./,'')===baseHost).length,0);
  const pageList=pages.map(p=>'<tr><td>'+link(p.url)+'</td><td>'+esc(p.status)+'</td><td>'+esc(p.title||'Not Found')+'</td><td>'+esc(p.load_ms)+' ms</td></tr>').join('');
  const schema=pages.flatMap(p=>p.schema||[]);
  const about=pages.find(p=>/about|company|who-we-are/i.test(p.url));const aboutSummary=about?(about.main_text||about.text||'').slice(0,500):'';
