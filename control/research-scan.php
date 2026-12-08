@@ -218,7 +218,7 @@ try {
             $bestRule = null;
             foreach ($scan['robots_rules'] ?? [] as $rule) {
                 $pattern = preg_quote($rule['path'], '~');
-                $pattern = str_replace('\\\\*', '.*', $pattern);
+                $pattern = str_replace('\\*', '.*', $pattern);
                 if ($rule['path'] !== '' && preg_match('~^' . $pattern . '~', $path) &&
                     ($bestRule === null || strlen($rule['path']) > strlen($bestRule['path']) ||
                     (strlen($rule['path']) === strlen($bestRule['path']) && $rule['rule'] === 'allow'))) {
