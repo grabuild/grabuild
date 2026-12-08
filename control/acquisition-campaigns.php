@@ -63,12 +63,37 @@ $leadNames = [];
 foreach ($leads as $lead) $leadNames[(string)($lead['id'] ?? '')] = (string)($lead['business_name'] ?? 'Unnamed business');
 $draftList = array_reverse($drafts);
 $csrf = csrf_token();
-$smtpConfigPath = dirname(__DIR__, 2) . '/private_data/control-cms/mail-config.php';
+// Always resolve the mail configuration through the same private data path
+// used by the Control Panel's JSON storage.
+$smtpConfigPath = data_file('mail-config.php');
+$smtpState = 'missing';
+$smtpStateMessage = 'The private mail-config.php file was not found in the Control Panel private data folder.';
 $smtpConfigured = false;
 if (is_file($smtpConfigPath)) {
-    $smtpCheck = require $smtpConfigPath;
-    $smtpConfigured = is_array($smtpCheck) && !empty($smtpCheck['host']) && !empty($smtpCheck['username']) && !empty($smtpCheck['password']) && !empty($smtpCheck['from_email']);
-    unset($smtpCheck);
+    if (!is_readable($smtpConfigPath)) {
+        $smtpState = 'unreadable';
+        $smtpStateMessage = 'The private mail configuration exists but PHP cannot read it. Check file permissions (typically 600).';
+    } else {
+        try {
+            $smtpCheck = require $smtpConfigPath;
+            if (!is_array($smtpCheck)) {
+                $smtpState = 'invalid';
+                $smtpStateMessage = 'The private mail configuration did not return a PHP array.';
+            } elseif (empty($smtpCheck['host']) || empty($smtpCheck['username']) || empty($smtpCheck['password']) || empty($smtpCheck['from_email']) || !filter_var((string)$smtpCheck['from_email'], FILTER_VALIDATE_EMAIL) || (int)($smtpCheck['port'] ?? 465) !== 465) {
+                $smtpState = 'incomplete';
+                $smtpStateMessage = 'The private mail configuration was loaded, but one or more required settings are missing or invalid.';
+            } else {
+                $smtpState = 'ready';
+                $smtpStateMessage = 'Private SMTP settings loaded successfully. No password is displayed here.';
+                $smtpConfigured = true;
+            }
+            unset($smtpCheck);
+        } catch (Throwable $e) {
+            $smtpState = 'invalid';
+            $smtpStateMessage = 'PHP could not load the private mail configuration. Check its syntax and the server error log.';
+            error_log('Grabuild SMTP config load failed: ' . $e->getMessage());
+        }
+    }
 }
 ?>
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Email Campaigns | Grabuild Control</title><link rel="stylesheet" href="assets/style.css?v=20261206-nav">
@@ -87,7 +112,7 @@ if (is_file($smtpConfigPath)) {
 <main class="main-content"><header class="topbar"><div><p class="eyebrow">CLIENT ACQUISITION</p><h1>Email Campaigns</h1><p class="muted topbar-subtitle">Write and save individual outreach messages for each prospect.</p></div><span class="admin-pill"><?=count($drafts)?> saved</span></header>
 <div class="campaign-back-row"><a class="campaign-back" href="acquisition.php"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18 9 12l6-6M9 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to Client Acquisition</a></div>
 <?php if($notice):?><div class="notice"><?=acquisition_campaign_h($notice)?></div><?php endif;?><?php if($error):?><div class="notice error"><?=acquisition_campaign_h($error)?></div><?php endif;?>
-<div class="campaign-alert"><?php if($smtpConfigured):?><strong>SMTP configuration detected.</strong> The server has found your private mail configuration. Send a test email to your administrator mailbox before contacting prospects. <form method="post" action="acquisition-smtp-test.php" style="margin-top:10px"><input type="hidden" name="csrf" value="<?=acquisition_campaign_h($csrf)?>"><button type="submit" style="width:auto;margin:0;background:#fff;color:#805B13;border:1px solid #D8C38F">Send SMTP test email to my admin address</button></form><?php else:?><strong>Email sending setup required.</strong> Drafts can be saved, but sending is disabled until the private cPanel SMTP configuration is added. Follow <a href="SMTP-SETUP.txt" target="_blank" rel="noopener">the SMTP setup instructions</a>. Never enter your mailbox password on this page or in GitHub.<?php endif;?> Open tracking is an estimate and can be affected by image blocking, privacy protection and security scanners.</div>
+<div class="campaign-alert"><?php if($smtpConfigured):?><strong>SMTP configuration detected.</strong> <?=$smtpStateMessage?> Send a test email to your administrator mailbox before contacting prospects. <form method="post" action="acquisition-smtp-test.php" style="margin-top:10px"><input type="hidden" name="csrf" value="<?=acquisition_campaign_h($csrf)?>"><button type="submit" style="width:auto;margin:0;background:#fff;color:#805B13;border:1px solid #D8C38F">Send SMTP test email to my admin address</button></form><?php else:?><strong>SMTP setup check: <?=acquisition_campaign_h($smtpState)?>.</strong> <?=acquisition_campaign_h($smtpStateMessage)?> Follow <a href="SMTP-SETUP.txt" target="_blank" rel="noopener">the SMTP setup instructions</a>. Never enter your mailbox password on this page or in GitHub.<?php endif;?> Open tracking is an estimate and can be affected by image blocking, privacy protection and security scanners.</div>
 <div class="campaign-layout"><section class="campaign-form"><p class="eyebrow">NEW OUTREACH EMAIL</p><h2>Prepare a personal email</h2>
 <?php if(!$leads):?><p class="muted">Add a business prospect before preparing an email.</p><a class="text-link" href="acquisition-leads.php">Open Lead Database</a><?php else:?>
 <form method="post"><input type="hidden" name="csrf" value="<?=acquisition_campaign_h($csrf)?>"><input type="hidden" name="action" value="save">
