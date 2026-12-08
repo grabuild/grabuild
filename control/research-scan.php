@@ -160,15 +160,15 @@ function wr_priority(string $url): int {
     return 5;
 }
 function wr_sitemap_urls(string $sitemapUrl, string $host, int $depth = 0): array {
-    if ($depth > 2) return [];
-    $fetch = wr_fetch($sitemapUrl, 4);
+    if ($depth > 1) return [];
+    $fetch = wr_fetch($sitemapUrl, 3);
     if ($fetch['status'] !== 200 || strlen($fetch['body']) > 2097152) return [];
     $xml = @simplexml_load_string($fetch['body']);
     if (!$xml) return [];
     $urls = [];
     $locs = $xml->xpath('//*[local-name()="loc"]') ?: [];
     $isIndex = strtolower($xml->getName()) === 'sitemapindex';
-    foreach (array_slice($locs, 0, $isIndex ? 5 : 400) as $loc) {
+    foreach (array_slice($locs, 0, $isIndex ? 2 : 400) as $loc) {
         $candidate = wr_absolute($sitemapUrl, (string)$loc);
         if (!$candidate || !wr_same_host($candidate, $host)) continue;
         if ($isIndex) {
@@ -268,10 +268,10 @@ try {
                 $allowed=[];
                 foreach($groups as $group){if(in_array('*',$group['agents'],true)||in_array('grabuildwebsiteresearchbot',$group['agents'],true))$allowed=array_merge($allowed,$group['rules']);}
                 $scan['robots_rules']=$allowed; $scan['robots']=$rf['status']===200?'Checked':'Not available (HTTP '.$rf['status'].')';
-                $scan['sitemap_urls']=array_slice($sitemaps,0,5);
+                $scan['sitemap_urls']=array_slice($sitemaps,0,1);
             } catch(Throwable $e){$scan['robots_checked']=true;$scan['robots']='Could not retrieve';$scan['robots_rules']=[];}
             if (!$scan['sitemap_urls']) $scan['sitemap_urls']=[(string)parse_url($scan['url'],PHP_URL_SCHEME).'://'.$scan['host'].'/sitemap.xml'];
-            foreach(array_slice($scan['sitemap_urls'],0,3) as $sm) {
+            foreach(array_slice($scan['sitemap_urls'],0,1) as $sm) {
                 $smu=wr_normalise_url($sm); if(!$smu||!wr_same_host($smu,$scan['host']))continue;
                 try {
                     foreach(wr_sitemap_urls($smu,$scan['host']) as $u) {
@@ -281,7 +281,7 @@ try {
             }
         }
         $batch=0; $maxPages=50;
-        while($scan['queue']&&$batch<3&&count($scan['pages'])<$maxPages){
+        while($scan['queue']&&$batch<2&&count($scan['pages'])<$maxPages){
             usort($scan['queue'],static fn($a,$b)=>wr_priority($a)<=>wr_priority($b));
             $target=array_shift($scan['queue']); $batch++;
             if(!wr_same_host($target,$scan['host']))continue;
@@ -299,7 +299,7 @@ try {
             $blocked = $bestRule !== null && $bestRule['rule'] === 'disallow';
             if($blocked){$scan['errors'][]=['url'=>$target,'error'=>'Blocked by robots.txt'];continue;}
             try {
-                $f=wr_fetch($target,5);
+                $f=wr_fetch($target,4);
                 $page=['requested_url'=>$target,'url'=>$f['url'],'redirected'=>($target!==$f['url']),'status'=>$f['status'],'type'=>$f['type'],'ttfb_ms'=>$f['ttfb'],'load_ms'=>$f['total'],'bytes'=>$f['bytes'],'headers'=>$f['headers']];
                 if($f['status']>=200&&$f['status']<300&&stripos($f['type'],'html')!==false){
                     $d=wr_html_data($f,$scan['host']); $page=array_merge($page,$d);
