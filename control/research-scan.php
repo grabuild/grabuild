@@ -150,7 +150,7 @@ function wr_html_data(array $fetch, string $baseHost): array {
     $phones=[]; preg_match_all('/(?:\+?\d[\d\s().\-]{7,}\d)/',$text,$ph); foreach($ph[0]??[] as $v){$v=trim($v);if(strlen(preg_replace('/\D/','',$v))>=9)$phones[]=$v;}
     $social=[]; foreach($links as $l) if(preg_match('~(facebook\.com|instagram\.com|linkedin\.com|x\.com|twitter\.com|youtube\.com|tiktok\.com)~i',$l['url']))$social[]=$l['url'];
     $main=$val('//main'); $h1=[]; foreach($headings as $h)if($h['tag']==='h1')$h1[]=$h['text'];
-    return ['title'=>$title,'description'=>$meta['description']??'','meta'=>$meta,'headings'=>$headings,'h1'=>$h1,'canonical'=>$canonical,'robots_meta'=>$meta['robots']??'','images'=>$images,'links'=>$links,'schema'=>$schema,'text'=>substr($text,0,30000),'emails'=>array_values(array_unique($emails)),'phones'=>array_values(array_unique($phones)),'social'=>array_values(array_unique($social)),'word_count'=>str_word_count(strip_tags($text)),'main_text'=>$main];
+    return ['title'=>$title,'description'=>$meta['description']??'','meta'=>$meta,'headings'=>$headings,'h1'=>$h1,'canonical'=>$canonical,'robots_meta'=>$meta['robots']??'','images'=>$images,'links'=>$links,'schema'=>$schema,'text'=>substr($text,0,30000),'emails'=>array_values(array_unique($emails)),'phones'=>array_values(array_unique($phones)),'social'=>array_values(array_unique($social)),'word_count'=>str_word_count(strip_tags($text)),'main_text'=>$main,'technology'=>['wordpress'=>(stripos($html,'wp-content')!==false||stripos($html,'wp-includes')!==false),'shopify'=>(stripos($html,'cdn.shopify.com')!==false),'wix'=>(stripos($html,'wixstatic.com')!==false),'webflow'=>(stripos($html,'webflow.js')!==false),'react'=>(stripos($html,'react')!==false||stripos($html,'__NEXT_DATA__')!==false),'nextjs'=>(stripos($html,'__NEXT_DATA__')!==false),'gtm'=>(stripos($html,'googletagmanager.com')!==false),'ga4'=>(stripos($html,'gtag/js')!==false||stripos($html,'google-analytics.com')!==false),'gtm_id'=>($meta['google-site-verification']??'')]];
 }
 function wr_save_scan(string $id, array $data): bool {
     $file='website-research-'.$id.'.json';
@@ -217,7 +217,16 @@ try {
                 $scan['pages'][]=$page;
             } catch(Throwable $e){$scan['errors'][]=['url'=>$target,'error'=>$e->getMessage()];}
         }
-        if (!$scan['queue']||count($scan['pages'])>=50) $scan['status']='complete';
+        if (!$scan['queue']||count($scan['pages'])>=50) {
+            $scan['status']='complete';
+            if (empty($scan['saved_to_history'])) {
+                $history=read_json('website_research_reports.json',[]);
+                array_unshift($history,['id'=>$id,'url'=>$scan['url'],'created_at'=>$scan['created_at'],'page_count'=>count($scan['pages']),'status'=>'complete']);
+                $history=array_slice($history,0,30);
+                write_json('website_research_reports.json',$history);
+                $scan['saved_to_history']=true;
+            }
+        }
         wr_save_scan($id,$scan);
         wr_json(['ok'=>true,'status'=>$scan['status'],'done'=>count($scan['pages']),'queued'=>count($scan['queue']),'report'=>$scan['status']==='complete'?$scan:null]);
     }
