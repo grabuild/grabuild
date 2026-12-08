@@ -98,7 +98,8 @@ $editTags=implode(', ',(array)($editing['tags']??[]));
 @media(max-width:650px){.modern-toolbar select{max-width:110px}.toolbar-divider{display:none}.modern-toolbar button{font-size:11px;padding:7px 8px}}
 </style></head><body><div class="app-shell">
 <aside class="sidebar"><a class="brand" href="../">GRABUILD<span>.</span></a><p class="eyebrow">CONTROL PANEL</p>
-<nav aria-label="Admin navigation"><a href="dashboard.php">Overview</a><a class="active" href="blog.php">Blog Management</a><a href="users.php">Users & Clients</a><a href="audits.php">Website Audits</a><a href="messages.php">Messages & Files</a></nav>
+<nav aria-label="Admin navigation"><a href="dashboard.php">Overview</a><a class="active" href="blog.php">Blog Management</a><a href="users.php">Users & Clients</a><a href="audits.php">Website Audits</a><a href="messages.php">Messages & Files</a><a href="research.php">Website Research</a>
+  </nav>
 <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><button class="logout" type="submit">Log out</button></form></aside>
 <main class="main-content"><header class="topbar"><div><p class="eyebrow">CONTENT WORKSPACE</p><h1>Blog Management</h1><p class="muted topbar-subtitle">Write, format, optimise and publish your articles.</p></div><a class="text-link" href="/blog/" target="_blank" rel="noopener">View public blog ↗</a></header>
 <?php if($notice):?><div class="notice"><?=h($notice)?></div><?php endif;?><?php if($error):?><div class="notice error"><?=h($error)?></div><?php endif;?>
