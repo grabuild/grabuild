@@ -186,7 +186,7 @@ try {
         if (empty($scan['robots_checked'])) {
             $robotsUrl=(string)parse_url($scan['url'],PHP_URL_SCHEME).'://'.$scan['host'].'/robots.txt';
             try {
-                $rf=wr_fetch($robotsUrl,5); $scan['robots_checked']=true; $scan['robots_status']=$rf['status'];
+                $rf=wr_fetch($robotsUrl,3); $scan['robots_checked']=true; $scan['robots_status']=$rf['status'];
                 $groups=[]; $agents=[]; $rules=[]; $sitemaps=[];
                 $flushGroup=static function() use (&$groups,&$agents,&$rules): void { if($agents)$groups[]=['agents'=>$agents,'rules'=>$rules]; $agents=[];$rules=[]; };
                 foreach(preg_split('/\r?\n/',$rf['body']) as $line){
@@ -202,13 +202,13 @@ try {
                 $scan['sitemap_urls']=array_slice($sitemaps,0,5);
             } catch(Throwable $e){$scan['robots_checked']=true;$scan['robots']='Could not retrieve';$scan['robots_rules']=[];}
             if (!$scan['sitemap_urls']) $scan['sitemap_urls']=[(string)parse_url($scan['url'],PHP_URL_SCHEME).'://'.$scan['host'].'/sitemap.xml'];
-            foreach(array_slice($scan['sitemap_urls'],0,3) as $sm) {
+            foreach(array_slice($scan['sitemap_urls'],0,2) as $sm) {
                 $smu=wr_normalise_url($sm); if(!$smu||!wr_same_host($smu,$scan['host']))continue;
-                try{$sf=wr_fetch($smu,6);if($sf['status']===200){$xml=@simplexml_load_string($sf['body']);if($xml){$locs=$xml->xpath('//*[local-name()="loc"]');foreach($locs?:[] as $loc){$u=wr_absolute($smu,(string)$loc);if($u&&wr_same_host($u,$scan['host'])&&!isset($scan['seen'][$u])){$scan['seen'][$u]=true;$scan['queue'][]=$u;}}}}}catch(Throwable $e){}
+                try{$sf=wr_fetch($smu,4);if($sf['status']===200){$xml=@simplexml_load_string($sf['body']);if($xml){$locs=$xml->xpath('//*[local-name()="loc"]');foreach($locs?:[] as $loc){$u=wr_absolute($smu,(string)$loc);if($u&&wr_same_host($u,$scan['host'])&&!isset($scan['seen'][$u])){$scan['seen'][$u]=true;$scan['queue'][]=$u;}}}}}catch(Throwable $e){}
             }
         }
         $batch=0; $maxPages=50;
-        while($scan['queue']&&$batch<4&&count($scan['pages'])<$maxPages){
+        while($scan['queue']&&$batch<3&&count($scan['pages'])<$maxPages){
             usort($scan['queue'],static fn($a,$b)=>wr_priority($a)<=>wr_priority($b));
             $target=array_shift($scan['queue']); $batch++;
             if(!wr_same_host($target,$scan['host']))continue;
@@ -216,7 +216,7 @@ try {
             $bestRule=null; foreach($scan['robots_rules']??[] as $rule){$pattern=preg_quote($rule['path'],'~');$pattern=str_replace('\\*','.*',$pattern);if(str_ends_with($pattern,'\\
             if($blocked){$scan['errors'][]=['url'=>$target,'error'=>'Blocked by robots.txt'];continue;}
             try {
-                $f=wr_fetch($target,8);
+                $f=wr_fetch($target,5);
                 $page=['requested_url'=>$target,'url'=>$f['url'],'redirected'=>($target!==$f['url']),'status'=>$f['status'],'type'=>$f['type'],'ttfb_ms'=>$f['ttfb'],'load_ms'=>$f['total'],'bytes'=>$f['bytes'],'headers'=>$f['headers']];
                 if($f['status']>=200&&$f['status']<300&&stripos($f['type'],'html')!==false){
                     $d=wr_html_data($f,$scan['host']); $page=array_merge($page,$d);
