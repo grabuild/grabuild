@@ -272,8 +272,11 @@ try {
             foreach(array_slice($scan['sitemap_urls'],0,1) as $sm) {
                 $smu=wr_normalise_url($sm); if(!$smu||!wr_same_host($smu,$scan['host']))continue;
                 try {
-                    foreach(wr_sitemap_urls($smu,$scan['host']) as $u) {
-                        $scan['sitemap_pages'][]=$u;if(!isset($scan['seen'][wr_seen_key($u)])&&count($scan['seen'])<150){$scan['seen'][wr_seen_key($u)]=true;$scan['queue'][]=$u;}
+                    $sitemapPages=wr_sitemap_urls($smu,$scan['host']);
+                    usort($sitemapPages,static fn($a,$b)=>wr_priority($a)<=>wr_priority($b));
+                    foreach($sitemapPages as $u) {
+                        $scan['sitemap_pages'][]=$u;
+                        if(!isset($scan['seen'][wr_seen_key($u)])&&count($scan['seen'])<150){$scan['seen'][wr_seen_key($u)]=true;$scan['queue'][]=$u;}
                     }
                 } catch(Throwable $e) {}
             }
