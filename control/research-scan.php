@@ -135,6 +135,21 @@ function wr_absolute(string $base, string $href): ?string {
     return $scheme . '://' . $host . $path . (isset($p['query']) ? '?' . $p['query'] : '');
 }
 function wr_same_host(string $url, string $host): bool { return strtolower((string)parse_url($url, PHP_URL_HOST)) === strtolower($host); }
+function wr_seen_key(string $url): string {
+    $p = parse_url($url);
+    if (!$p || empty($p['host'])) return $url;
+    $path = $p['path'] ?? '/';
+    if ($path !== '/') $path = rtrim($path, '/');
+    $query = [];
+    if (!empty($p['query'])) {
+        parse_str($p['query'], $query);
+        foreach (array_keys($query) as $key) {
+            if (preg_match('/^(utm_.+|gclid|fbclid|msclkid|yclid)$/i', (string)$key)) unset($query[$key]);
+        }
+        ksort($query);
+    }
+    return strtolower($p['host']) . $path . ($query ? '?' . http_build_query($query) : '');
+}
 function wr_priority(string $url): int {
     $p = strtolower((string)parse_url($url, PHP_URL_PATH));
     if ($p === '/' || $p === '') return 0;
@@ -227,7 +242,7 @@ try {
         $url=wr_normalise_url($input);
         if (!$url) throw new RuntimeException('Enter a valid public HTTP or HTTPS website address.');
         $p=parse_url($url); $id=bin2hex(random_bytes(12));
-        $scan=['id'=>$id,'url'=>$url,'host'=>strtolower($p['host']),'created_at'=>gmdate('c'),'status'=>'running','queue'=>[$url],'seen'=>[$url=>true],'pages'=>[],'errors'=>[],'robots'=>'Not checked','sitemap_urls'=>[],'contacts'=>['emails'=>[],'phones'=>[],'social'=>[]],'external_links'=>[],'all_headings'=>[],'all_text'=>'','dns'=>[]];
+        $scan=['id'=>$id,'url'=>$url,'host'=>strtolower($p['host']),'created_at'=>gmdate('c'),'status'=>'running','queue'=>[$url],'seen'=>[wr_seen_key($url)=>true],'pages'=>[],'errors'=>[],'robots'=>'Not checked','sitemap_urls'=>[],'contacts'=>['emails'=>[],'phones'=>[],'social'=>[]],'external_links'=>[],'all_headings'=>[],'all_text'=>'','dns'=>[]];
         foreach(['A'=>DNS_A,'AAAA'=>DNS_AAAA,'MX'=>DNS_MX,'NS'=>DNS_NS,'TXT'=>DNS_TXT] as $label=>$type) if(function_exists('dns_get_record')){$r=@dns_get_record($scan['host'],$type);$scan['dns'][$label]=is_array($r)?array_slice($r,0,12):[];}
         wr_save_scan($id,$scan);
         wr_json(['ok'=>true,'id'=>$id,'message'=>'Scan started.']);
@@ -260,7 +275,7 @@ try {
                 $smu=wr_normalise_url($sm); if(!$smu||!wr_same_host($smu,$scan['host']))continue;
                 try {
                     foreach(wr_sitemap_urls($smu,$scan['host']) as $u) {
-                        if(!isset($scan['seen'][$u])&&count($scan['seen'])<600){$scan['seen'][$u]=true;$scan['queue'][]=$u;}
+                        if(!isset($scan['seen'][wr_seen_key($u)])&&count($scan['seen'])<600){$scan['seen'][wr_seen_key($u)]=true;$scan['queue'][]=$u;}
                     }
                 } catch(Throwable $e) {}
             }
