@@ -131,6 +131,7 @@ foreach ($messages as $m) {
     <a href="users.php">Users & Clients</a>
     <a href="audits.php">Website Audits</a>
     <a class="active" href="messages.php">Messages & Files</a>
+  <a href="research.php">Website Research</a>
   </nav>
   <form method="post" action="logout.php">
     <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
