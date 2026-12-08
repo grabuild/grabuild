@@ -161,7 +161,7 @@ function wr_sitemap_urls(string $sitemapUrl, string $host, int $depth = 0): arra
     if ($depth > 1) return [];
     $fetch = wr_fetch($sitemapUrl, 3);
     if ($fetch['status'] !== 200 || strlen($fetch['body']) > 2097152) return [];
-    $xml = @simplexml_load_string($fetch['body']);
+    $xml = @simplexml_load_string($fetch['body'], 'SimpleXMLElement', LIBXML_NONET);
     if (!$xml) return [];
     $urls = [];
     $locs = $xml->xpath('//*[local-name()="loc"]') ?: [];
