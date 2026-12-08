@@ -17,7 +17,7 @@ if ($index === null || !empty($campaigns[$index]['sent_at'])) {
     header('Location: acquisition-campaigns.php?send_error=not_available'); exit;
 }
 $draft = $campaigns[$index];
-$privateConfig = dirname(__DIR__, 2) . '/private_data/control-cms/mail-config.php';
+$privateConfig = data_file('mail-config.php');
 if (!is_file($privateConfig)) {
     header('Location: acquisition-campaigns.php?send_error=not_configured'); exit;
 }
