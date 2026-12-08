@@ -53,6 +53,7 @@ function wr_normalise_url(string $url): ?string {
 function wr_fetch(string $url, int $timeout = 9): array {
     if (!function_exists('curl_init')) throw new RuntimeException('PHP cURL is not enabled on this hosting account.');
     $current = $url;
+    $originHost = strtolower((string)parse_url($url, PHP_URL_HOST));
     for ($hop = 0; $hop <= 3; $hop++) {
         $p = parse_url($current);
         $host = strtolower((string)$p['host']);
@@ -97,6 +98,7 @@ function wr_fetch(string $url, int $timeout = 9): array {
             elseif (!preg_match('~^https?://~i', $next)) $next = dirname($current) . '/' . $next;
             $safe = wr_normalise_url($next);
             if (!$safe) throw new RuntimeException('Redirect target was blocked by URL safety checks.');
+            if (strtolower((string)parse_url($safe, PHP_URL_HOST)) !== $originHost) throw new RuntimeException('Cross-domain redirects are not followed by this scanner.');
             $current = $safe; continue;
         }
         return ['url'=>$current,'status'=>$status,'headers'=>$headers,'body'=>$body,'type'=>$type,'ttfb'=>round($ttfb*1000,1),'total'=>round($total*1000,1),'bytes'=>strlen($body)];
