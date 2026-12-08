@@ -40,7 +40,7 @@ function wr_normalise_url(string $url): ?string {
     $host = strtolower(rtrim($p['host'], '.'));
     if ($host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.local')) return null;
     $port = isset($p['port']) ? (int)$p['port'] : (strtolower($p['scheme']) === 'https' ? 443 : 80);
-    if ($port < 1 || $port > 65535) return null;
+    if (!(($port === 80 && strtolower($p['scheme']) === 'http') || ($port === 443 && strtolower($p['scheme']) === 'https'))) return null;
     try { wr_host_ips($host); } catch (Throwable $e) { return null; }
     $path = $p['path'] ?? '/';
     if ($path === '') $path = '/';
@@ -165,6 +165,8 @@ if (!csrf_valid()) wr_json(['ok'=>false,'error'=>'Your session expired. Reload t
 $action=(string)($_POST['action']??'');
 try {
     if ($action==='start') {
+        if (!function_exists('curl_init')) throw new RuntimeException('PHP cURL is not enabled. Please enable the cURL extension in cPanel PHP Extensions.');
+        if (!class_exists('DOMDocument')) throw new RuntimeException('The PHP DOM extension is not enabled. Please enable DOM in cPanel PHP Extensions.');
         $input=trim((string)($_POST['url']??''));
         if ($input==='') throw new RuntimeException('Enter a website URL.');
         if (!preg_match('~^https?://~i',$input)) $input='https://'.$input;
@@ -185,8 +187,17 @@ try {
             $robotsUrl=(string)parse_url($scan['url'],PHP_URL_SCHEME).'://'.$scan['host'].'/robots.txt';
             try {
                 $rf=wr_fetch($robotsUrl,5); $scan['robots_checked']=true; $scan['robots_status']=$rf['status'];
-                $allowed=[]; $sitemaps=[];
-                foreach(preg_split('/\r?\n/',$rf['body']) as $line){$line=trim(preg_replace('/#.*$/','',$line));if(preg_match('/^Sitemap:\s*(\S+)/i',$line,$m))$sitemaps[]=$m[1];if(preg_match('/^(Disallow|Allow):\s*(.*)$/i',$line,$m)&&trim($m[2])!=='')$allowed[]=['rule'=>strtolower($m[1]),'path'=>trim($m[2])];}
+                $groups=[]; $agents=[]; $rules=[]; $sitemaps=[];
+                $flushGroup=static function() use (&$groups,&$agents,&$rules): void { if($agents)$groups[]=['agents'=>$agents,'rules'=>$rules]; $agents=[];$rules=[]; };
+                foreach(preg_split('/\r?\n/',$rf['body']) as $line){
+                    $line=trim(preg_replace('/#.*$/','',$line)); if($line==='')continue;
+                    if(preg_match('/^Sitemap:\s*(\S+)/i',$line,$m)){$sitemaps[]=$m[1];continue;}
+                    if(preg_match('/^User-agent:\s*(\S+)/i',$line,$m)){if($rules)$flushGroup();$agents[]=strtolower($m[1]);continue;}
+                    if(preg_match('/^(Disallow|Allow):\s*(.*)$/i',$line,$m)&&$agents&&trim($m[2])!=='')$rules[]=['rule'=>strtolower($m[1]),'path'=>trim($m[2])];
+                }
+                $flushGroup();
+                $allowed=[];
+                foreach($groups as $group){if(in_array('*',$group['agents'],true)||in_array('grabuildwebsiteresearchbot',$group['agents'],true))$allowed=array_merge($allowed,$group['rules']);}
                 $scan['robots_rules']=$allowed; $scan['robots']=$rf['status']===200?'Checked':'Not available (HTTP '.$rf['status'].')';
                 $scan['sitemap_urls']=array_slice($sitemaps,0,5);
             } catch(Throwable $e){$scan['robots_checked']=true;$scan['robots']='Could not retrieve';$scan['robots_rules']=[];}
@@ -202,7 +213,67 @@ try {
             $target=array_shift($scan['queue']); $batch++;
             if(!wr_same_host($target,$scan['host']))continue;
             $path=(string)parse_url($target,PHP_URL_PATH);
-            $blocked=false; foreach($scan['robots_rules']??[] as $rule){if(str_starts_with($path,$rule['path'])&&$rule['rule']==='disallow')$blocked=true;}
+            $bestRule=null; foreach($scan['robots_rules']??[] as $rule){$pattern=preg_quote($rule['path'],'~');$pattern=str_replace('\\*','.*',$pattern);if(str_ends_with($pattern,'\\
+            if($blocked){$scan['errors'][]=['url'=>$target,'error'=>'Blocked by robots.txt'];continue;}
+            try {
+                $f=wr_fetch($target,8);
+                $page=['requested_url'=>$target,'url'=>$f['url'],'redirected'=>($target!==$f['url']),'status'=>$f['status'],'type'=>$f['type'],'ttfb_ms'=>$f['ttfb'],'load_ms'=>$f['total'],'bytes'=>$f['bytes'],'headers'=>$f['headers']];
+                if($f['status']>=200&&$f['status']<300&&stripos($f['type'],'html')!==false){
+                    $d=wr_html_data($f,$scan['host']); $page=array_merge($page,$d);
+                    foreach($d['links'] as $l){$u=$l['url'];if(wr_same_host($u,$scan['host'])){if(!isset($scan['seen'][$u])&&count($scan['seen'])<600){$scan['seen'][$u]=true;$scan['queue'][]=$u;}}else{$scan['external_links'][$u]=true;}}
+                    foreach(['emails','phones','social'] as $k)$scan['contacts'][$k]=array_values(array_unique(array_merge($scan['contacts'][$k],$d[$k])));
+                    $scan['all_headings']=array_merge($scan['all_headings'],$d['headings']);
+                    $scan['all_text'].=' '.$d['text'];
+                }
+                $scan['pages'][]=$page;
+            } catch(Throwable $e){$scan['errors'][]=['url'=>$target,'error'=>$e->getMessage()];}
+        }
+        if (!$scan['queue']||count($scan['pages'])>=50) {
+            $scan['status']='complete';
+            if (empty($scan['saved_to_history'])) {
+                $history=read_json('website_research_reports.json',[]);
+                array_unshift($history,['id'=>$id,'url'=>$scan['url'],'created_at'=>$scan['created_at'],'page_count'=>count($scan['pages']),'status'=>'complete']);
+                $history=array_slice($history,0,30);
+                write_json('website_research_reports.json',$history);
+                $scan['saved_to_history']=true;
+            }
+        }
+        wr_save_scan($id,$scan);
+        wr_json(['ok'=>true,'status'=>$scan['status'],'done'=>count($scan['pages']),'queued'=>count($scan['queue']),'report'=>$scan['status']==='complete'?$scan:null]);
+    }
+    throw new RuntimeException('Unknown action.');
+} catch(Throwable $e) { wr_json(['ok'=>false,'error'=>$e->getMessage()],400); }
+))$pattern=substr($pattern,0,-2).'
+            if($blocked){$scan['errors'][]=['url'=>$target,'error'=>'Blocked by robots.txt'];continue;}
+            try {
+                $f=wr_fetch($target,8);
+                $page=['requested_url'=>$target,'url'=>$f['url'],'redirected'=>($target!==$f['url']),'status'=>$f['status'],'type'=>$f['type'],'ttfb_ms'=>$f['ttfb'],'load_ms'=>$f['total'],'bytes'=>$f['bytes'],'headers'=>$f['headers']];
+                if($f['status']>=200&&$f['status']<300&&stripos($f['type'],'html')!==false){
+                    $d=wr_html_data($f,$scan['host']); $page=array_merge($page,$d);
+                    foreach($d['links'] as $l){$u=$l['url'];if(wr_same_host($u,$scan['host'])){if(!isset($scan['seen'][$u])&&count($scan['seen'])<600){$scan['seen'][$u]=true;$scan['queue'][]=$u;}}else{$scan['external_links'][$u]=true;}}
+                    foreach(['emails','phones','social'] as $k)$scan['contacts'][$k]=array_values(array_unique(array_merge($scan['contacts'][$k],$d[$k])));
+                    $scan['all_headings']=array_merge($scan['all_headings'],$d['headings']);
+                    $scan['all_text'].=' '.$d['text'];
+                }
+                $scan['pages'][]=$page;
+            } catch(Throwable $e){$scan['errors'][]=['url'=>$target,'error'=>$e->getMessage()];}
+        }
+        if (!$scan['queue']||count($scan['pages'])>=50) {
+            $scan['status']='complete';
+            if (empty($scan['saved_to_history'])) {
+                $history=read_json('website_research_reports.json',[]);
+                array_unshift($history,['id'=>$id,'url'=>$scan['url'],'created_at'=>$scan['created_at'],'page_count'=>count($scan['pages']),'status'=>'complete']);
+                $history=array_slice($history,0,30);
+                write_json('website_research_reports.json',$history);
+                $scan['saved_to_history']=true;
+            }
+        }
+        wr_save_scan($id,$scan);
+        wr_json(['ok'=>true,'status'=>$scan['status'],'done'=>count($scan['pages']),'queued'=>count($scan['queue']),'report'=>$scan['status']==='complete'?$scan:null]);
+    }
+    throw new RuntimeException('Unknown action.');
+} catch(Throwable $e) { wr_json(['ok'=>false,'error'=>$e->getMessage()],400); }
+;if($rule['path']!==''&&preg_match('~^'.$pattern.'~',$path)&&($bestRule===null||strlen($rule['path'])>strlen($bestRule['path'])||(strlen($rule['path'])===strlen($bestRule['path'])&&$rule['rule']==='allow')))$bestRule=$rule;}$blocked=$bestRule!==null&&$bestRule['rule']==='disallow';
             if($blocked){$scan['errors'][]=['url'=>$target,'error'=>'Blocked by robots.txt'];continue;}
             try {
                 $f=wr_fetch($target,8);
