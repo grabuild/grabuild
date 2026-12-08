@@ -303,7 +303,7 @@ try {
                 $page=['requested_url'=>$target,'url'=>$f['url'],'redirected'=>($target!==$f['url']),'status'=>$f['status'],'type'=>$f['type'],'ttfb_ms'=>$f['ttfb'],'load_ms'=>$f['total'],'bytes'=>$f['bytes'],'headers'=>$f['headers']];
                 if($f['status']>=200&&$f['status']<300&&stripos($f['type'],'html')!==false){
                     $d=wr_html_data($f,$scan['host']); $page=array_merge($page,$d);
-                    foreach($d['links'] as $l){$u=$l['url'];if(wr_same_host($u,$scan['host'])){if(!isset($scan['seen'][$u])&&count($scan['seen'])<600){$scan['seen'][$u]=true;$scan['queue'][]=$u;}}else{$scan['external_links'][$u]=true;}}
+                    foreach($d['links'] as $l){$u=$l['url'];if(wr_same_host($u,$scan['host'])){if(!isset($scan['seen'][wr_seen_key($u)])&&count($scan['seen'])<600){$scan['seen'][wr_seen_key($u)]=true;$scan['queue'][]=$u;}}else{$scan['external_links'][$u]=true;}}
                     foreach(['emails','phones','social'] as $k)$scan['contacts'][$k]=array_values(array_unique(array_merge($scan['contacts'][$k],$d[$k])));
                     $scan['all_headings']=array_merge($scan['all_headings'],$d['headings']);
                     $scan['all_text'].=' '.$d['text'];
