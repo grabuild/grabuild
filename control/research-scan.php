@@ -215,7 +215,17 @@ try {
             $target=array_shift($scan['queue']); $batch++;
             if(!wr_same_host($target,$scan['host']))continue;
             $path=(string)parse_url($target,PHP_URL_PATH);
-            $bestRule=null; foreach($scan['robots_rules']??[] as $rule){$pattern=preg_quote($rule['path'],'~');$pattern=str_replace('\\*','.*',$pattern);if(str_ends_with($pattern,'\\
+            $bestRule = null;
+            foreach ($scan['robots_rules'] ?? [] as $rule) {
+                $pattern = preg_quote($rule['path'], '~');
+                $pattern = str_replace('\\\\*', '.*', $pattern);
+                if ($rule['path'] !== '' && preg_match('~^' . $pattern . '~', $path) &&
+                    ($bestRule === null || strlen($rule['path']) > strlen($bestRule['path']) ||
+                    (strlen($rule['path']) === strlen($bestRule['path']) && $rule['rule'] === 'allow'))) {
+                    $bestRule = $rule;
+                }
+            }
+            $blocked = $bestRule !== null && $bestRule['rule'] === 'disallow';
             if($blocked){$scan['errors'][]=['url'=>$target,'error'=>'Blocked by robots.txt'];continue;}
             try {
                 $f=wr_fetch($target,5);
