@@ -307,6 +307,72 @@ try {
     if ($action==='step' || $action==='status') {
         $id=(string)($_POST['id']??''); $scan=wr_load_scan($id);
         if (!$scan) throw new RuntimeException('Scan not found or expired.');
+        if ($action==='save_lead') {
+            if ($scan['status'] !== 'complete') throw new RuntimeException('Complete the website scan before saving this lead.');
+            $leads = read_json('acquisition_leads.json', []);
+            if (!is_array($leads)) $leads = [];
+            $normalise = static fn($value) => strtolower(rtrim(trim((string)$value), '/'));
+            $website = (string)($scan['url'] ?? '');
+            $home = $scan['pages'][0] ?? [];
+            foreach ($scan['pages'] as $candidatePage) {
+                if (parse_url((string)($candidatePage['url'] ?? ''), PHP_URL_PATH) === '/') { $home = $candidatePage; break; }
+            }
+            $schemaNames = []; $schemaTypes = []; $addresses = [];
+            foreach ($scan['pages'] as $page) {
+                $info = $page['schema_info'] ?? [];
+                $schemaNames = array_merge($schemaNames, $info['names'] ?? []);
+                $schemaTypes = array_merge($schemaTypes, $info['types'] ?? []);
+                $addresses = array_merge($addresses, $info['addresses'] ?? []);
+            }
+            $businessName = trim((string)($schemaNames[0] ?? $home['meta']['og:site_name'] ?? $home['meta']['application-name'] ?? ''));
+            if ($businessName === '') $businessName = (string)parse_url($website, PHP_URL_HOST);
+            $industryMap = [
+                'electrician'=>'Electricians','electricalcontractor'=>'Electricians',
+                'roofingcontractor'=>'Roofers','roofer'=>'Roofers',
+                'treecare'=>'Tree Surgeons','arborist'=>'Tree Surgeons','treecarebusiness'=>'Tree Surgeons',
+                'dentist'=>'Dentists','dentistoffice'=>'Dentists',
+                'plumber'=>'Plumbers','plumbingservice'=>'Plumbers',
+                'generalcontractor'=>'Builders','constructioncompany'=>'Builders',
+            ];
+            $niche = 'Unclassified';
+            foreach ($schemaTypes as $schemaType) {
+                $typeKey = strtolower(preg_replace('/[^a-z]/i', '', (string)$schemaType));
+                if (isset($industryMap[$typeKey])) { $niche = $industryMap[$typeKey]; break; }
+            }
+            $emails = array_values(array_unique($scan['contacts']['emails'] ?? []));
+            $phones = array_values(array_unique($scan['contacts']['phones'] ?? []));
+            $email = (string)($emails[0] ?? '');
+            $phone = (string)($phones[0] ?? '');
+            $address = (string)($addresses[0] ?? '');
+            $headings = $scan['all_headings'] ?? [];
+            $mainKeyword = trim((string)($home['h1'][0] ?? $home['title'] ?? ''));
+            $issues = [];
+            if (empty($home['title'])) $issues[] = 'Homepage title missing';
+            if (empty($home['description'])) $issues[] = 'Homepage meta description missing';
+            if (empty($home['canonical'])) $issues[] = 'Homepage canonical missing';
+            $missingAlt = 0;
+            foreach ($scan['pages'] as $page) foreach (($page['images'] ?? []) as $image) if (trim((string)($image['alt'] ?? '')) === '') $missingAlt++;
+            if ($missingAlt) $issues[] = $missingAlt . ' images missing ALT text';
+            $seoProblem = $issues ? implode('; ', $issues) : 'No major basic on-page issue detected in this scan';
+            $cms = $home['cms']['label'] ?? 'Unknown / Not enough evidence';
+            $notes = "Added from Website Research.\nResearch ID: " . $id . "\nScanned pages: " . count($scan['pages']) . "\nWebsite title: " . (string)($home['title'] ?? 'Not Found') . "\nMeta description: " . (string)($home['description'] ?? 'Not Found') . "\nIndustry evidence: " . implode(', ', array_unique($schemaTypes)) . "\nCMS / platform: " . $cms . "\nBusiness address: " . ($address ?: 'Not found') . "\nWhatsApp: " . implode(', ', $scan['contacts']['whatsapp'] ?? []) . "\nSocial profiles: " . implode(', ', $scan['contacts']['social'] ?? []);
+            foreach ($leads as $existing) {
+                if (($website !== '' && $normalise($existing['website'] ?? '') === $normalise($website)) ||
+                    ($email !== '' && strtolower((string)($existing['email'] ?? '')) === strtolower($email))) {
+                    wr_json(['ok'=>true,'exists'=>true,'lead_id'=>(string)($existing['id'] ?? ''),'message'=>'This website or email is already in the Lead Database.']);
+                }
+            }
+            $lead = [
+                'id'=>'LD-'.gmdate('ymd').'-'.strtoupper(bin2hex(random_bytes(3))),
+                'business_name'=>$businessName,'niche'=>$niche,'city'=>$address,'website'=>$website,
+                'email'=>$email,'phone'=>$phone,'google_maps'=>'','main_keyword'=>$mainKeyword,
+                'seo_problem'=>$seoProblem,'status'=>'new','notes'=>$notes,
+                'research_report_id'=>$id,'created_at'=>gmdate('c'),'updated_at'=>gmdate('c')
+            ];
+            $leads[] = $lead;
+            if (!write_json('acquisition_leads.json', $leads)) throw new RuntimeException('Could not save the lead. Check private storage permissions.');
+            wr_json(['ok'=>true,'exists'=>false,'lead_id'=>$lead['id'],'message'=>'Website added to the Lead Database.']);
+        }
         if ($action==='status') wr_json(['ok'=>true,'status'=>$scan['status'],'done'=>count($scan['pages']),'queued'=>count($scan['queue']),'report'=>$scan['status']==='complete'?$scan:null]);
         if ($scan['status']==='complete') wr_json(['ok'=>true,'status'=>'complete','done'=>count($scan['pages']),'report'=>$scan]);
         if (empty($scan['robots_checked'])) {
