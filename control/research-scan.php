@@ -304,7 +304,7 @@ try {
         wr_save_scan($id,$scan);
         wr_json(['ok'=>true,'id'=>$id,'message'=>'Scan started.']);
     }
-    if ($action==='step' || $action==='status') {
+    if (in_array($action, ['step','status','save_lead'], true)) {
         $id=(string)($_POST['id']??''); $scan=wr_load_scan($id);
         if (!$scan) throw new RuntimeException('Scan not found or expired.');
         if ($action==='save_lead') {
