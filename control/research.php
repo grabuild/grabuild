@@ -32,7 +32,12 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 .research-history{display:grid;gap:9px}.research-history button{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;margin:0;padding:13px 15px;background:#fff;border:1px solid #E6EAF0;color:#344054;box-shadow:none}
 .research-history button:hover{background:#FCFCFD;border-color:#FFB7C3;transform:none;box-shadow:none}
 .research-history small{display:block;color:#748094;font-size:11px;margin-top:4px}.research-history b{font-size:12px;color:#B83F59;white-space:nowrap}
-.research-results{display:none}.research-result-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.research-result-head h2{overflow-wrap:anywhere}.research-pill{padding:6px 10px;background:#EAF7F0;color:#187A3D;border-radius:99px;font-size:11px;font-weight:800}
+.research-results{display:none}.research-result-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.research-save-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0 2px}
+.research-save-button{width:auto!important;margin:0!important;padding:11px 17px!important;border:0!important;border-radius:10px!important;background:#FF788D!important;color:#351D25!important;font-weight:800!important}
+.research-save-button:disabled{opacity:.65;cursor:wait}
+.research-save-status{font-size:12px;color:#536174}
+.research-save-link{font-size:12px;font-weight:750;color:#B83F59;text-decoration:underline}.research-result-head h2{overflow-wrap:anywhere}.research-pill{padding:6px 10px;background:#EAF7F0;color:#187A3D;border-radius:99px;font-size:11px;font-weight:800}
 .research-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:17px}
 .research-result-card{border:1px solid #E6EAF0;border-radius:12px;padding:16px;min-width:0;background:#fff}
 .research-result-card h3{font-size:14px;margin:0 0 11px}.research-result-card p{font-size:12px;color:#536174;margin:6px 0;overflow-wrap:anywhere}
@@ -171,6 +176,7 @@ function renderReport(r){
  const opportunity=[];if(!about)opportunity.push('Create or improve a clear About page.');if(!servicePages.length)opportunity.push('Make important service pages easy to find.');if(!blogPages.length)opportunity.push('Publish helpful articles around customer questions.');if(noAlt.length)opportunity.push('Add descriptive ALT text to meaningful images.');if(!home.description)opportunity.push('Write a unique homepage meta description.');
  results.innerHTML=
  '<div class="research-result-head"><div><p class="eyebrow">COMPLETED WEBSITE REPORT</p><h2>'+esc(r.url)+'</h2><p class="muted">'+esc(r.created_at)+' · '+pages.length+' pages checked</p></div><span class="research-pill">Scan complete</span></div>'+
+ '<div class="research-save-row"><button type="button" class="research-save-button" id="researchSaveLead" data-report-id="'+esc(r.id)+'">＋ Add to Lead Database</button><span class="research-save-status" id="researchSaveStatus">Save this researched website as a new prospect.</span></div>'+
  '<div class="research-result-grid">'+
  card('01 · Website Information','<p><b>Website title:</b> '+esc(home.title||'Not Found')+'</p><p><b>Meta description:</b> '+esc(description)+'</p><p><b>Business name:</b> '+esc(businessName)+'</p><p><b>Website category / industry:</b> Estimate only — '+esc(categoryEstimate)+'</p><p><b>Homepage URL:</b> '+link(r.url)+'</p>')+
  card('02 · SEO Information','<p><b>Images with ALT text:</b> '+allAlt.length+' / '+allImages.length+'</p><p><b>Images missing ALT:</b> '+noAlt.length+'</p><p><b>Robots.txt:</b> '+esc(r.robots||'Not checked')+'</p><p><b>Detected primary keyword (estimated):</b> '+esc(primaryKeyword)+'</p><p><b>Keyword Difficulty (KD):</b> '+esc(keywordDifficulty)+'</p><p><b>Note:</b> The primary keyword is inferred from visible page text; it is not verified search-demand data.</p>')+
@@ -202,6 +208,18 @@ async function runScan(url){
  }catch(e){showError(e.message||'Scan failed.');}
  finally{start.disabled=false;start.textContent='Start Research Scan';}
 }
+results.addEventListener('click',async e=>{
+ const button=e.target.closest('#researchSaveLead');if(!button||button.disabled)return;
+ const status=document.getElementById('researchSaveStatus');
+ button.disabled=true;button.textContent='Saving lead…';status.textContent='Adding website details to Lead Database…';
+ try{
+  const saved=await api('save_lead',{id:button.dataset.reportId});
+  button.textContent=saved.exists?'Already in Lead Database':'Added to Lead Database';
+  status.textContent=saved.message||'Saved successfully.';
+  const link=document.createElement('a');link.className='research-save-link';link.href='acquisition-leads.php';link.textContent='Open Lead Database →';
+  status.insertAdjacentElement('afterend',link);
+ }catch(error){button.disabled=false;button.textContent='＋ Add to Lead Database';status.textContent=error.message||'Could not save this lead.';}
+});
 form.addEventListener('submit',e=>{e.preventDefault();if(input.value.trim())runScan(input.value.trim());});
 document.getElementById('researchHistory').addEventListener('click',async e=>{
  const button=e.target.closest('button[data-report-id]');if(!button)return;
