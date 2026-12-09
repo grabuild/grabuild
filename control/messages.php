@@ -187,5 +187,5 @@ foreach ($messages as $m) {
 <footer>Grabuild Control Panel · Messages & Files</footer>
 </main>
 </div>
-<script src="assets/sidebar.js?v=20261206-nav" defer></script></body>
+<script src="assets/sidebar.js?v=20261209-icons" defer></script></body>
 </html>
