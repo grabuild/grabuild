@@ -103,7 +103,7 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 <footer>Grabuild Control Panel · Website Research</footer>
 </main>
 </div>
-<script src="assets/sidebar.js?v=20261206-nav" defer></script>
+<script src="assets/sidebar.js?v=20261209-icons" defer></script>
 <script>
 (function(){
 'use strict';
