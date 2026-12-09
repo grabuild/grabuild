@@ -58,4 +58,4 @@ function acq_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 <a class="acq-card" href="acquisition-followups.php"><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2M19 4l2 2"/></svg></span><h3>Follow-up</h3><p>See who needs another contact and organise your next action.</p><span>Manage follow-ups →</span></a>
 </section>
 <p class="acq-note"><strong>Sending policy:</strong> Email sending and open tracking still need a secure email connection and tracking setup. Until that is connected, this panel only prepares drafts and manual follow-up reminders.</p>
-<footer>Grabuild Control Panel · Client Acquisition</footer></main></div><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
+<footer>Grabuild Control Panel · Client Acquisition</footer></main></div><script src="assets/sidebar.js?v=20261209-icons" defer></script></body></html>
