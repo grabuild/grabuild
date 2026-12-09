@@ -38,17 +38,17 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 .research-save-button:disabled{opacity:.65;cursor:wait}
 .research-save-status{font-size:12px;color:#536174}
 .research-save-link{font-size:12px;font-weight:750;color:#B83F59;text-decoration:underline}.research-result-head h2{overflow-wrap:anywhere}.research-pill{padding:6px 10px;background:#EAF7F0;color:#187A3D;border-radius:99px;font-size:11px;font-weight:800}
-.research-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:17px}
-.research-result-card{border:1px solid #E6EAF0;border-radius:12px;padding:16px;min-width:0;background:#fff}
-.research-result-card h3{font-size:14px;margin:0 0 11px}.research-result-card p{font-size:12px;color:#536174;margin:6px 0;overflow-wrap:anywhere}
+.research-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
+.research-result-card{border:1px solid #E6EAF0;border-radius:11px;padding:12px;min-width:0;background:#fff}
+.research-result-card h3{font-size:13px;margin:0 0 8px}.research-result-card p{font-size:12px;color:#536174;margin:6px 0;overflow-wrap:anywhere}
 .research-status{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap;margin-left:6px}
 .research-status.good{background:#E8F7EE;color:#187A3D}.research-status.bad{background:#FDECEF;color:#B4233C}.research-status.warn{background:#FFF5DB;color:#946200}.research-status.neutral{background:#EEF1F5;color:#64748B}
-.research-field{padding:7px 9px;border-radius:8px;margin:7px 0!important;border:1px solid transparent}
+.research-field{display:inline-block;vertical-align:top;box-sizing:border-box;width:calc(50% - 5px);min-height:56px;padding:6px 7px;border-radius:7px;margin:3px 2px!important;border:1px solid transparent;font-size:11px!important;line-height:1.45}
 .research-field.good{background:#F0FAF3;border-color:#D4EFDC}.research-field.bad{background:#FFF3F4;border-color:#F5D5DA}.research-field.warn{background:#FFFAEC;border-color:#F5E8BD}.research-field.neutral{background:#F6F8FA;border-color:#E8ECF1}
-.research-score{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:16px 18px;margin:16px 0 4px;border:1px solid #DCE5E0;border-radius:12px;background:#F7FBF8}
+.research-score{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;margin:10px 0 3px;border:1px solid #DCE5E0;border-radius:12px;background:#F7FBF8}
 .research-score strong{font-size:24px}.research-score small{display:block;color:#64748B;font-size:11px;margin-top:4px}
 .research-score.good{background:#F0FAF3;border-color:#D4EFDC}.research-score.warn{background:#FFFAEC;border-color:#F5E8BD}.research-score.bad{background:#FFF3F4;border-color:#F5D5DA}
-.research-legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;font-size:11px;color:#64748B}
+.research-legend{display:flex;gap:12px;flex-wrap:wrap;margin:7px 0 2px;font-size:11px;color:#64748B}
 .research-legend span{display:inline-flex;align-items:center;gap:5px}.research-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .research-dot.good{background:#22A35A}.research-dot.bad{background:#D6455D}.research-dot.warn{background:#D69A19}.research-dot.neutral{background:#98A2B3}
 .research-result-card ul{padding-left:18px;margin:7px 0}.research-result-card li{font-size:12px;color:#536174;margin:5px 0;overflow-wrap:anywhere}
@@ -57,8 +57,8 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 .research-table-wrap{overflow:auto}.research-table{width:100%;border-collapse:collapse;font-size:11px}.research-table th,.research-table td{text-align:left;padding:9px;border-bottom:1px solid #EDF0F4;vertical-align:top;overflow-wrap:anywhere}.research-table th{color:#748094;font-weight:800;background:#FAFBFC}
 .research-note{margin-top:16px;padding:13px 15px;background:#F8FAFC;border:1px solid #E6EAF0;border-radius:11px;color:#64748B;font-size:12px;line-height:1.6}
 .research-empty{padding:23px 18px;text-align:center;border:1px dashed #D9DFE8;border-radius:12px;background:#FCFCFD;color:#748094;font-size:12px}
-@media(max-width:900px){.research-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.research-hero{align-items:flex-start;flex-direction:column;padding:21px}.research-limit{width:100%;text-align:left}.research-form{grid-template-columns:1fr}.research-feature-grid,.research-result-grid{grid-template-columns:1fr}.research-panel{padding:17px}.research-result-wide{grid-column:auto}}
+@media(max-width:1100px){.research-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n @media(max-width:900px){.research-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.research-form{grid-template-columns:1fr}.research-feature-grid,.research-result-grid{grid-template-columns:1fr}.research-field{width:calc(50% - 5px)}.research-panel{padding:14px}.research-result-wide{grid-column:auto}}
 @media(max-width:390px){.research-feature-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -73,11 +73,6 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 </aside>
 <main class="main-content">
 <header class="topbar"><div><p class="eyebrow">GRABUILD CONTROL · RESEARCH WORKSPACE</p><h1>Website Research</h1><p class="muted topbar-subtitle">Collect important public information from a website in one organised report.</p></div><span class="admin-pill"><?= research_h($adminEmail) ?></span></header>
-
-<section class="research-hero">
-<div><p class="eyebrow">WEBSITE INTELLIGENCE</p><h2>Research websites with clarity.</h2><p>Scan the homepage, sitemap and internal links. The scanner prioritises key pages and stops at 50 unique pages.</p></div>
-<div class="research-limit"><strong>50</strong><span>Maximum pages per scan</span></div>
-</section>
 
 <section class="research-panel">
 <h2>Start a website scan</h2><p>Enter a public website address. You can enter a domain name or a full URL.</p>
@@ -184,7 +179,7 @@ function renderReport(r){
  const keywordDifficulty='Unavailable — a keyword data provider/API is required for a genuine KD score.';
  const categoryEstimate=schemaTypes.filter(t=>!['Organization','WebSite','Person','WebPage','Thing'].includes(t)).slice(0,3).join(', ')||keyTopics.slice(0,3).join(', ')||'Not enough evidence';
  const purpose=description!=='Not Found'?description:(h1[0]||titles[0]||'Could not confidently infer the website purpose.');
- const weak=[];if(!home.title)weak.push('Homepage title was not found.');if(!home.description)weak.push('Homepage meta description was not found.');if(!h1.length)weak.push('No H1 heading was detected on scanned pages.');if(noAlt.length)weak.push(noAlt.length+' scanned images have missing ALT text.');if(!home.canonical)weak.push('Homepage canonical URL was not detected.');if(internalBroken.length)weak.push(internalBroken.length+' checked page(s) returned an HTTP error.');
+ const weak=[];if(homeBlocked)weak.push('The website blocked the scanner (HTTP '+home.status+'); on-page SEO could not be assessed.');else{if(!home.title)weak.push('Homepage title was not found.');if(!home.description)weak.push('Homepage meta description was not found.');if(!h1.length)weak.push('No H1 heading was detected on scanned pages.');if(noAlt.length)weak.push(noAlt.length+' scanned images have missing ALT text.');if(!home.canonical)weak.push('Homepage canonical URL was not detected.');}if(internalBroken.length)weak.push(internalBroken.length+' checked page(s) returned an HTTP error.');
  const opportunity=[];if(!about)opportunity.push('Create or improve a clear About page.');if(!servicePages.length)opportunity.push('Make important service pages easy to find.');if(!blogPages.length)opportunity.push('Publish helpful articles around customer questions.');if(noAlt.length)opportunity.push('Add descriptive ALT text to meaningful images.');if(!home.description)opportunity.push('Write a unique homepage meta description.');
  const checks=[];
  const titleLength=(home.title||'').trim().length, metaLength=(home.description||'').trim().length;
@@ -195,22 +190,22 @@ function renderReport(r){
  if(allImages.length)checks.push({label:'Image ALT coverage',pass:noAlt.length===0});
  const seoScore=checks.length?Math.round(checks.filter(x=>x.pass).length/checks.length*100):0;
  const scoreState=seoScore>=80?'good':seoScore>=50?'warn':'bad';
- const titleState=!home.title?'bad':(titleLength>=30&&titleLength<=60?'good':'warn');
- const metaState=!home.description?'bad':(metaLength>=120&&metaLength<=160?'good':'warn');
- const h1State=(home.h1||[]).length===1?'good':((home.h1||[]).length===0?'bad':'warn');
- const altState=!allImages.length?'neutral':(noAlt.length===0?'good':(noAlt.length===allImages.length?'bad':'warn'));
+ const titleState=homeBlocked?'neutral':(!home.title?'bad':(titleLength>=30&&titleLength<=60?'good':'warn'));
+ const metaState=homeBlocked?'neutral':(!home.description?'bad':(metaLength>=120&&metaLength<=160?'good':'warn'));
+ const h1State=homeBlocked?'neutral':((home.h1||[]).length===1?'good':((home.h1||[]).length===0?'bad':'warn'));
+ const altState=homeBlocked?'neutral':(!allImages.length?'neutral':(noAlt.length===0?'good':(noAlt.length===allImages.length?'bad':'warn')));
  const robotsState=(r.robots||'').toLowerCase().startsWith('checked')?'good':(r.robots&&r.robots!=='Not checked'?'warn':'neutral');
  const analyticsState=uniqueTech.includes('ga4')?'good':'warn';
- const cmsState=cmsLabel==='Unknown / Not enough evidence'?'neutral':'good';
+ const cmsState=homeBlocked||cmsLabel==='Unknown / Not enough evidence'?'neutral':'good';
  results.innerHTML=
  '<div class="research-result-head"><div><p class="eyebrow">COMPLETED WEBSITE REPORT</p><h2>'+esc(r.url)+'</h2><p class="muted">'+esc(r.created_at)+' · '+pages.length+' pages checked</p></div><span class="research-pill">Scan complete</span></div>'+
  '<div class="research-save-row"><button type="button" class="research-save-button" id="researchSaveLead" data-report-id="'+esc(r.id)+'">＋ Add to Lead Database</button><span class="research-save-status" id="researchSaveStatus">Save this researched website as a new prospect.</span></div>'+
  '<div class="research-result-grid">'+
-  '<div class="research-score '+scoreState+'"><div><strong>Basic SEO check score: '+seoScore+' / 100</strong><small>'+checks.filter(x=>x.pass).length+' of '+checks.length+' measurable checks passed. This is a limited scan indicator, not a Google ranking score.</small></div><span class="research-status '+scoreState+'">'+(scoreState==='good'?'Good basic setup':(scoreState==='warn'?'Needs improvement':'Many issues found'))+'</span></div>'+
+  '<div class="research-score '+scoreState+'"><div><strong>'+(homeBlocked?'SEO checks unavailable':('Basic SEO check score: '+seoScore+' / 100'))+'</strong><small>'+(homeBlocked?'The website returned HTTP '+esc(home.status)+'. The scanner could not access its page content, so SEO fields cannot be judged.':(checks.filter(x=>x.pass).length+' of '+checks.length+' measurable checks passed. This is a limited scan indicator, not a Google ranking score.'))+'</small></div><span class="research-status '+scoreState+'">'+(homeBlocked?'Scan blocked':(scoreState==='good'?'Good basic setup':(scoreState==='warn'?'Needs improvement':'Many issues found')))+'</span></div>'+
   '<div class="research-legend"><span><i class="research-dot good"></i> Green: OK</span><span><i class="research-dot bad"></i> Red: Missing / issue</span><span><i class="research-dot warn"></i> Yellow: Review</span><span><i class="research-dot neutral"></i> Grey: Unknown</span></div>'+
   '<div class="research-result-grid">'+
-  card('01 · Website Information',statusField('Website title',esc(home.title||'Not Found'),titleState,titleLength?titleLength+' characters; basic check: 30–60.':'Title is missing.')+statusField('Meta description',esc(home.description||'Not Found'),metaState,metaLength?metaLength+' characters; basic check: 120–160.':'Meta description is missing.')+'<p><b>Business name:</b> '+esc(businessName)+'</p><p><b>Website category / industry:</b> Estimate only — '+esc(categoryEstimate)+'</p><p><b>Homepage URL:</b> '+link(r.url)+'</p>')+
-  card('02 · SEO Information',statusField('Homepage H1',esc((home.h1||[]).length+' detected'),h1State,'Basic check: one clear H1 on the homepage.')+statusField('Canonical URL',home.canonical?link(home.canonical):'Not Found',home.canonical?'good':'bad')+statusField('Image ALT text',esc(allAlt.length+' of '+allImages.length+' images have ALT text'),altState,noAlt.length?noAlt.length+' images are missing ALT text.':'')+statusField('Robots.txt',esc(r.robots||'Not checked'),robotsState)+'<p><b>Detected primary keyword (estimated):</b> '+esc(primaryKeyword)+'</p><p><b>Keyword Difficulty (KD):</b> '+esc(keywordDifficulty)+'</p><p><small>Primary keyword is inferred from visible text, not verified search-demand data.</small></p>')+
+  card('01 · Website Information',statusField('Website title',esc(home.title||(homeBlocked?'Could not check':'Not Found')),titleState,homeBlocked?'Page access was blocked; title could not be checked.':(titleLength?titleLength+' characters; basic check: 30–60.':'Title is missing.'))+statusField('Meta description',esc(home.description||(homeBlocked?'Could not check':'Not Found')),metaState,homeBlocked?'Page access was blocked; meta description could not be checked.':(metaLength?metaLength+' characters; basic check: 120–160.':'Meta description is missing.'))+'<p><b>Business name:</b> '+esc(businessName)+'</p><p><b>Website category / industry:</b> Estimate only — '+esc(categoryEstimate)+'</p><p><b>Homepage URL:</b> '+link(r.url)+'</p>')+
+  card('02 · SEO Information',statusField('Homepage H1',homeBlocked?'Could not check':esc((home.h1||[]).length+' detected'),h1State,homeBlocked?'Page access was blocked; headings could not be checked.':'Basic check: one clear H1 on the homepage.')+statusField('Canonical URL',home.canonical?link(home.canonical):(homeBlocked?'Could not check':'Not Found'),homeBlocked?'neutral':(home.canonical?'good':'bad'))+statusField('Image ALT text',homeBlocked?'Could not check':esc(allAlt.length+' of '+allImages.length+' images have ALT text'),altState,homeBlocked?'Page access was blocked; images could not be checked.':(noAlt.length?noAlt.length+' images are missing ALT text.':''))+statusField('Robots.txt',esc(r.robots||'Not checked'),robotsState)+'<p><b>Detected primary keyword (estimated):</b> '+esc(primaryKeyword)+'</p><p><b>Keyword Difficulty (KD):</b> '+esc(keywordDifficulty)+'</p><p><small>Primary keyword is inferred from visible text, not verified search-demand data.</small></p>')+
   card('03 · Technology Information',statusField('CMS / Website Platform',esc(cmsLabel),cmsState,cmsConfidence)+statusField('Google Analytics 4',uniqueTech.includes('ga4')?'Detected':'Not detected',analyticsState,uniqueTech.includes('ga4')?'A GA4 tracking clue was found.':'No GA4 tracking clue was detected; analytics is for measurement, not a direct ranking factor.')+'<p><small>Custom PHP or other custom-built labels are estimates based on public technical evidence, not server access.</small></p>')+
   card('04 · Business & Contact Information',statusField('Business name',esc(businessName),businessName!=='Not Found'?'good':'bad')+statusField('WhatsApp',whatsapps.length?whatsapps.map(link).join(', '):'Not Found',whatsapps.length?'good':'bad')+statusField('Email address',esc(allEmails.join(', ')||'Not Found'),allEmails.length?'good':'bad')+statusField('Phone number',esc(phones.join(', ')||'Not Found'),phones.length?'good':'bad')+statusField('Business address',esc(businessAddress),businessAddress!=='Not Found in structured data'?'good':'warn')+statusField('Contact page',contactPage?link(contactPage.url):'Not Found among scanned pages',contactPage?'good':'bad')+statusField('About page',about?link(about.url):'Not Found among scanned pages',about?'good':'warn')+statusField('Social media profiles',socials.length?socials.map(link).join(', '):'Not Found',socials.length?'good':'warn'))+
   card('05 · Research Summary','<p><b>Technical SEO issues:</b></p>'+list(weak,s=>esc(s)))+
