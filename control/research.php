@@ -3,7 +3,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 require_admin();
 $adminEmail = (string)($_SESSION['admin_email'] ?? 'Administrator');
-$reports = read_json('website_research_reports.json', []);
 function research_h($value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 ?>
 <!doctype html>
@@ -87,26 +86,6 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 
 <section id="researchResults" class="research-panel research-results" aria-live="polite"></section>
 
-<section class="research-panel">
-<h2>Information collected</h2><p>Each report shows the five agreed research categories and the detected keyword opportunity.</p>
-<div class="research-feature-grid">
-<article class="research-feature"><strong>01 · Website Information</strong><span>Website title, meta description, business name and industry</span></article>
-<article class="research-feature"><strong>02 · SEO Information</strong><span>Image ALT text, robots.txt and primary keyword Keyword Difficulty (KD)</span></article>
-<article class="research-feature"><strong>03 · Technology Information</strong><span>CMS platforms, custom PHP / framework clues and Google Analytics</span></article>
-<article class="research-feature"><strong>04 · Business & Contact Information</strong><span>Business name, WhatsApp, email, phone, address, Contact/About pages and social profiles</span></article>
-<article class="research-feature"><strong>05 · Research Summary</strong><span>Detected technical SEO issues</span></article>
-</div>
-<div class="research-note"><strong>Accuracy note:</strong> The report only uses publicly accessible information. Inferred items are labelled as estimates. JavaScript-only rendered content may not be captured. Browser-based Core Web Vitals, search volume and private hosting account details are not available from this server-side scan. Potential orphan pages require manual confirmation.</div>
-</section>
-
-<section class="research-panel">
-<h2>Saved research reports</h2><p><?= count($reports) ?> completed report<?= count($reports)===1?'':'s' ?> saved (latest 30).</p>
-<div class="research-history" id="researchHistory">
-<?php if(!$reports): ?><div class="research-empty">No completed research reports yet.</div><?php else: foreach($reports as $r): ?>
-<button type="button" data-report-id="<?= research_h((string)($r['id']??'')) ?>"><span><strong><?= research_h((string)($r['url']??'Website')) ?></strong><small><?= research_h((string)($r['created_at']??'')) ?> · <?= (int)($r['page_count']??0) ?> pages scanned</small></span><b>View report →</b></button>
-<?php endforeach; endif; ?>
-</div>
-</section>
 <footer>Grabuild Control Panel · Website Research</footer>
 </main>
 </div>
@@ -231,7 +210,6 @@ async function runScan(url){
   }
   if(!report)throw new Error('The scan has not finished yet. Refresh the page and open this scan from saved reports if available.');
   renderReport(report);
-  const history=document.getElementById('researchHistory');const empty=history.querySelector('.research-empty');if(empty)empty.remove();const item=document.createElement('button');item.type='button';item.dataset.reportId=report.id;item.innerHTML='<span><strong>'+esc(report.url)+'</strong><small>'+esc(report.created_at)+' · '+report.pages.length+' pages scanned</small></span><b>View report →</b>';history.prepend(item);
  }catch(e){showError(e.message||'Scan failed.');}
  finally{start.disabled=false;start.textContent='Start Research Scan';}
 }
@@ -248,11 +226,7 @@ results.addEventListener('click',async e=>{
  }catch(error){button.disabled=false;button.textContent='＋ Add to Lead Database';status.textContent=error.message||'Could not save this lead.';}
 });
 form.addEventListener('submit',e=>{e.preventDefault();if(input.value.trim())runScan(input.value.trim());});
-document.getElementById('researchHistory').addEventListener('click',async e=>{
- const button=e.target.closest('button[data-report-id]');if(!button)return;
- try{start.disabled=true;progress.style.display='block';progressText.textContent='Loading saved report…';const data=await api('status',{id:button.dataset.reportId});if(!data.report)throw new Error('This saved report could not be loaded.');renderReport(data.report);}
- catch(err){showError(err.message);}finally{start.disabled=false;progress.style.display='none';}
-});
+
 })();
 </script>
 </body></html>
