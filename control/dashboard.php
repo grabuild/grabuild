@@ -95,5 +95,5 @@ $inReviewAudits = count(array_filter($audits, fn($audit) => ($audit['status'] ??
   <footer>Grabuild Control Panel · Secure administration</footer>
 </main>
 </div>
-<script src="assets/sidebar.js?v=20261206-nav" defer></script></body>
+<script src="assets/sidebar.js?v=20261209-icons" defer></script></body>
 </html>
