@@ -229,7 +229,7 @@ function wr_detect_cms(string $html, array $headers, string $url): array {
         return false;
     };
     $cms = [
-        'WordPress' => ['~wp-content/|wp-includes/|wp-json|name=[" ]generator[" ][^>]+wordpress~i'],
+        'WordPress' => ['~wp-content/|wp-includes/|wp-json|name=["]generator["][^>]+wordpress~i'],
         'Shopify' => ['~cdn\\.shopify\\.com|shopify-section|myshopify\\.com~i'],
         'Wix' => ['~wixstatic\\.com|wix-code|wixsite\\.com~i'],
         'Webflow' => ['~webflow\\.js|website-files\\.com|data-wf-page~i'],
