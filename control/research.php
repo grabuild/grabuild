@@ -38,7 +38,7 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 .research-save-button:disabled{opacity:.65;cursor:wait}
 .research-save-status{font-size:12px;color:#536174}
 .research-save-link{font-size:12px;font-weight:750;color:#B83F59;text-decoration:underline}.research-result-head h2{overflow-wrap:anywhere}.research-pill{padding:6px 10px;background:#EAF7F0;color:#187A3D;border-radius:99px;font-size:11px;font-weight:800}
-.research-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
+.research-report-layout{display:block;width:100%;min-width:0;margin-top:13px}.research-report-layout>.research-score{width:100%;box-sizing:border-box}.research-result-grid{display:grid;width:100%;min-width:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
 .research-result-card{border:1px solid #E6EAF0;border-radius:11px;padding:12px;min-width:0;background:#fff}
 .research-result-card h3{font-size:13px;margin:0 0 8px}.research-result-card p{font-size:12px;color:#536174;margin:6px 0;overflow-wrap:anywhere}
 .research-status{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap;margin-left:6px}
@@ -57,7 +57,7 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 .research-table-wrap{overflow:auto}.research-table{width:100%;border-collapse:collapse;font-size:11px}.research-table th,.research-table td{text-align:left;padding:9px;border-bottom:1px solid #EDF0F4;vertical-align:top;overflow-wrap:anywhere}.research-table th{color:#748094;font-weight:800;background:#FAFBFC}
 .research-note{margin-top:16px;padding:13px 15px;background:#F8FAFC;border:1px solid #E6EAF0;border-radius:11px;color:#64748B;font-size:12px;line-height:1.6}
 .research-empty{padding:23px 18px;text-align:center;border:1px dashed #D9DFE8;border-radius:12px;background:#FCFCFD;color:#748094;font-size:12px}
-@media(max-width:1100px){.research-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n @media(max-width:900px){.research-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.research-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:900px){.research-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.research-form{grid-template-columns:1fr}.research-feature-grid,.research-result-grid{grid-template-columns:1fr}.research-field{width:calc(50% - 5px)}.research-panel{padding:14px}.research-result-wide{grid-column:auto}}
 @media(max-width:390px){.research-feature-grid{grid-template-columns:1fr}}
 </style>
@@ -200,7 +200,7 @@ function renderReport(r){
  results.innerHTML=
  '<div class="research-result-head"><div><p class="eyebrow">COMPLETED WEBSITE REPORT</p><h2>'+esc(r.url)+'</h2><p class="muted">'+esc(r.created_at)+' · '+pages.length+' pages checked</p></div><span class="research-pill">Scan complete</span></div>'+
  '<div class="research-save-row"><button type="button" class="research-save-button" id="researchSaveLead" data-report-id="'+esc(r.id)+'">＋ Add to Lead Database</button><span class="research-save-status" id="researchSaveStatus">Save this researched website as a new prospect.</span></div>'+
- '<div class="research-result-grid">'+
+ '<div class="research-report-layout">'+
   '<div class="research-score '+scoreState+'"><div><strong>'+(homeBlocked?'SEO checks unavailable':('Basic SEO check score: '+seoScore+' / 100'))+'</strong><small>'+(homeBlocked?'The website returned HTTP '+esc(home.status)+'. The scanner could not access its page content, so SEO fields cannot be judged.':(checks.filter(x=>x.pass).length+' of '+checks.length+' measurable checks passed. This is a limited scan indicator, not a Google ranking score.'))+'</small></div><span class="research-status '+scoreState+'">'+(homeBlocked?'Scan blocked':(scoreState==='good'?'Good basic setup':(scoreState==='warn'?'Needs improvement':'Many issues found')))+'</span></div>'+
   '<div class="research-legend"><span><i class="research-dot good"></i> Green: OK</span><span><i class="research-dot bad"></i> Red: Missing / issue</span><span><i class="research-dot warn"></i> Yellow: Review</span><span><i class="research-dot neutral"></i> Grey: Unknown</span></div>'+
   '<div class="research-result-grid">'+
