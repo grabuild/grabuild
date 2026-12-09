@@ -84,13 +84,13 @@ $csrf = csrf_token();
 .lead-controls{background:#fff;border:1px solid #E6EAF0;border-radius:15px;padding:16px 18px;box-shadow:0 8px 28px rgba(31,45,61,.05);margin-bottom:16px;min-width:0}
 .lead-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.lead-toolbar input{flex:1;min-width:140px}.lead-toolbar select{width:auto;min-width:125px}
 .lead-table-wrap{overflow:auto;border:1px solid #E6EAF0;border-radius:11px}
-.lead-table{border-collapse:separate;border-spacing:0;width:100%;min-width:1480px;font-size:12px}
-.lead-table th,.lead-table td{padding:10px 11px;border-bottom:1px solid #E8EDF3;text-align:left;vertical-align:middle;white-space:nowrap}
-.lead-table th{background:#F8FAFC;color:#64748B;font-size:10px;text-transform:uppercase;letter-spacing:.05em;position:sticky;top:0;z-index:1}
+.lead-table{border-collapse:separate;border-spacing:0;width:100%;min-width:1320px;font-size:12px}
+.lead-table th,.lead-table td{padding:7px 8px;border-bottom:1px solid #E8EDF3;text-align:left;vertical-align:middle;white-space:nowrap}
+.lead-table th{background:#F8FAFC;color:#64748B;font-size:10px;text-transform:uppercase;letter-spacing:.035em;position:sticky;top:0;z-index:1}
 .lead-table tbody tr{cursor:pointer;transition:filter .15s ease,box-shadow .15s ease}
 .lead-table tbody tr:hover{filter:brightness(.975);box-shadow:inset 3px 0 0 #64748B}
-.lead-table td strong{display:inline;font-size:12px}.lead-table td small{display:inline;color:#64748B;margin:0 0 0 7px}
-.lead-table td:first-child{min-width:190px}.lead-table td:nth-child(2){min-width:190px}.lead-table td:nth-child(3){min-width:135px}.lead-table td:nth-child(4){min-width:150px;max-width:190px;overflow:hidden;text-overflow:ellipsis}.lead-table td:nth-child(5){min-width:220px;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.lead-table td strong{display:inline;font-size:12px}.lead-table td small{display:inline;color:#64748B;margin:0 0 0 4px}
+.lead-table td:first-child{min-width:160px}.lead-table td:nth-child(2){min-width:160px}.lead-table td:nth-child(3){min-width:120px}.lead-table td:nth-child(4){min-width:125px;max-width:165px;overflow:hidden;text-overflow:ellipsis}.lead-table td:nth-child(5){min-width:175px;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .lead-table tr.status-row-new{background:#F7F8FA}
 .lead-table tr.status-row-contacted,.lead-table tr.status-row-email_sent{background:#EEF5FF}
 .lead-table tr.status-row-email_opened{background:#ECF9F0}
