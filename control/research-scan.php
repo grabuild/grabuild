@@ -445,13 +445,6 @@ try {
         }
         if (!$scan['queue']||count($scan['pages'])>=50) {
             $scan['status']='complete';
-            if (empty($scan['saved_to_history'])) {
-                $history=read_json('website_research_reports.json',[]);
-                array_unshift($history,['id'=>$id,'url'=>$scan['url'],'created_at'=>$scan['created_at'],'page_count'=>count($scan['pages']),'status'=>'complete']);
-                $history=array_slice($history,0,30);
-                write_json('website_research_reports.json',$history);
-                $scan['saved_to_history']=true;
-            }
         }
         wr_save_scan($id,$scan);
         wr_json(['ok'=>true,'status'=>$scan['status'],'done'=>count($scan['pages']),'queued'=>count($scan['queue']),'report'=>$scan['status']==='complete'?$scan:null]);
