@@ -82,7 +82,7 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 <div class="research-feature-grid">
 <article class="research-feature"><strong>01 · Website Information</strong><span>Website title, meta description, business name and industry</span></article>
 <article class="research-feature"><strong>02 · SEO Information</strong><span>Image ALT text, robots.txt and primary keyword Keyword Difficulty (KD)</span></article>
-<article class="research-feature"><strong>03 · Technology Information</strong><span>Detected CMS and Google Analytics</span></article>
+<article class="research-feature"><strong>03 · Technology Information</strong><span>CMS platforms, custom PHP / framework clues and Google Analytics</span></article>
 <article class="research-feature"><strong>04 · Business & Contact Information</strong><span>Business name, WhatsApp, email, phone, address, Contact/About pages and social profiles</span></article>
 <article class="research-feature"><strong>05 · Research Summary</strong><span>Detected technical SEO issues</span></article>
 </div>
@@ -133,6 +133,12 @@ function renderReport(r){
  const orphanCandidates=sitemapPages.filter(u=>{try{const x=new URL(u);const key=x.hostname.replace(/^www\./,'')+(x.pathname==='/'?'/':x.pathname.replace(/\/+$/,''));return !discoveredInternal.has(key);}catch(e){return false;}});
  const tech=pages.flatMap(p=>Object.entries(p.technology||{}).filter(([k,v])=>v===true).map(([k])=>k));
  const uniqueTech=[...new Set(tech)];
+ const cmsCandidates=pages.map(p=>p.cms).filter(c=>c&&c.label&&c.type!=='unknown');
+ const cmsCounts=new Map();cmsCandidates.forEach(c=>cmsCounts.set(c.label,(cmsCounts.get(c.label)||0)+1));
+ const homepageCms=home.cms&&home.cms.type!=='unknown'?home.cms:null;
+ const detectedCms=homepageCms||[...cmsCounts.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
+ const cmsLabel=detectedCms?(typeof detectedCms==='string'?detectedCms:detectedCms.label):'Unknown / Not enough evidence';
+ const cmsConfidence=detectedCms&&typeof detectedCms==='object'?detectedCms.confidence:(detectedCms?'Detected on scanned pages':'Unconfirmed');
  const servers=[...new Set(pages.map(p=>p.headers?.server).filter(Boolean))];
  const security=['strict-transport-security','content-security-policy','x-content-type-options','x-frame-options','referrer-policy','permissions-policy'];
  const sec=security.map(k=>[k,home.headers?.[k]?'Present':'Not detected']);
@@ -168,7 +174,7 @@ function renderReport(r){
  '<div class="research-result-grid">'+
  card('01 · Website Information','<p><b>Website title:</b> '+esc(home.title||'Not Found')+'</p><p><b>Meta description:</b> '+esc(description)+'</p><p><b>Business name:</b> '+esc(businessName)+'</p><p><b>Website category / industry:</b> Estimate only — '+esc(categoryEstimate)+'</p><p><b>Homepage URL:</b> '+link(r.url)+'</p>')+
  card('02 · SEO Information','<p><b>Images with ALT text:</b> '+allAlt.length+' / '+allImages.length+'</p><p><b>Images missing ALT:</b> '+noAlt.length+'</p><p><b>Robots.txt:</b> '+esc(r.robots||'Not checked')+'</p><p><b>Detected primary keyword (estimated):</b> '+esc(primaryKeyword)+'</p><p><b>Keyword Difficulty (KD):</b> '+esc(keywordDifficulty)+'</p><p><b>Note:</b> The primary keyword is inferred from visible page text; it is not verified search-demand data.</p>')+
- card('03 · Technology Information','<p><b>CMS:</b> '+esc(['wordpress','shopify','wix','webflow','joomla','drupal','squarespace','ghost','magento'].filter(k=>uniqueTech.includes(k)).join(', ')||'Not detected')+'</p><p><b>Google Analytics:</b> '+(uniqueTech.includes('ga4')?'Detected':'Not detected')+'</p>')+
+ card('03 · Technology Information','<p><b>CMS / Website Platform:</b> '+esc(cmsLabel)+'</p><p><b>Detection status:</b> '+esc(cmsConfidence)+'</p><p><b>Google Analytics:</b> '+(uniqueTech.includes('ga4')?'Detected':'Not detected')+'</p><p><small>CMS fingerprints are checked across scanned pages. Custom PHP or other custom-built labels are estimates based on public technical evidence, not server access.</small></p>')+
  card('04 · Business & Contact Information','<p><b>Business name:</b> '+esc(businessName)+'</p><p><b>WhatsApp:</b> '+(whatsapps.length?list(whatsapps,u=>link(u)):'Not Found')+'</p><p><b>Email address:</b> '+esc(allEmails.join(', ')||'Not Found')+'</p><p><b>Phone number:</b> '+esc(phones.join(', ')||'Not Found')+'</p><p><b>Business address:</b> '+esc(businessAddress)+'</p><p><b>Contact page:</b> '+(pages.find(p=>/contact|get-in-touch/i.test(p.url))?link(pages.find(p=>/contact|get-in-touch/i.test(p.url)).url):'Not Found among scanned pages')+'</p><p><b>About page:</b> '+(about?link(about.url):'Not Found among scanned pages')+'</p><p><b>Social media profiles:</b></p>'+list(socials,s=>link(s)))+
  card('05 · Research Summary','<p><b>Technical SEO issues:</b></p>'+list(weak,s=>esc(s)))+
 
