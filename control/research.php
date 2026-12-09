@@ -155,7 +155,7 @@ function renderReport(r){
  const keywords=[...wordCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,18).map(([word])=>word);
  const keywordSource=[home.title||'',...(home.h1||[]),...h2].join(' ').toLowerCase();
  const phraseCounts=new Map();
- for(const phrase of keywordSource.match(/[a-z][a-z-]*(?:\\s+[a-z][a-z-]*){1,4}/g)||[]){const clean=phrase.trim().replace(/\\s+/g,' ');if(clean.length>5&&!stopWords.has(clean.split(' ')[0]))phraseCounts.set(clean,(phraseCounts.get(clean)||0)+1);}
+ for(const phrase of keywordSource.match(/[a-z][a-z-]*(?:\s+[a-z][a-z-]*){1,4}/g)||[]){const clean=phrase.trim().replace(/\s+/g,' ');if(clean.length>5&&!stopWords.has(clean.split(' ')[0]))phraseCounts.set(clean,(phraseCounts.get(clean)||0)+1);}
  for(const [word,count] of wordCounts){if(count>=3)phraseCounts.set(word,(phraseCounts.get(word)||0)+count);}
  const primaryKeyword=[...phraseCounts.entries()].sort((a,b)=>b[1]-a[1]||a[0].length-b[0].length)[0]?.[0]||keywords[0]||'Not enough content to identify';
  const keywordDifficulty='Unavailable — a keyword data provider/API is required for a genuine KD score.';
@@ -170,7 +170,7 @@ function renderReport(r){
  card('02 · SEO Information','<p><b>Images with ALT text:</b> '+allAlt.length+' / '+allImages.length+'</p><p><b>Images missing ALT:</b> '+noAlt.length+'</p><p><b>Robots.txt:</b> '+esc(r.robots||'Not checked')+'</p><p><b>Detected primary keyword (estimated):</b> '+esc(primaryKeyword)+'</p><p><b>Keyword Difficulty (KD):</b> '+esc(keywordDifficulty)+'</p><p><b>Note:</b> The primary keyword is inferred from visible page text; it is not verified search-demand data.</p>')+
  card('03 · Technology Information','<p><b>CMS:</b> '+esc(['wordpress','shopify','wix','webflow','joomla','drupal','squarespace','ghost','magento'].filter(k=>uniqueTech.includes(k)).join(', ')||'Not detected')+'</p><p><b>Google Analytics:</b> '+(uniqueTech.includes('ga4')?'Detected':'Not detected')+'</p>')+
  card('04 · Business & Contact Information','<p><b>Business name:</b> '+esc(businessName)+'</p><p><b>WhatsApp:</b> '+(whatsapps.length?list(whatsapps,u=>link(u)):'Not Found')+'</p><p><b>Email address:</b> '+esc(allEmails.join(', ')||'Not Found')+'</p><p><b>Phone number:</b> '+esc(phones.join(', ')||'Not Found')+'</p><p><b>Business address:</b> '+esc(businessAddress)+'</p><p><b>Contact page:</b> '+(pages.find(p=>/contact|get-in-touch/i.test(p.url))?link(pages.find(p=>/contact|get-in-touch/i.test(p.url)).url):'Not Found among scanned pages')+'</p><p><b>About page:</b> '+(about?link(about.url):'Not Found among scanned pages')+'</p><p><b>Social media profiles:</b></p>'+list(socials,s=>link(s)))+
- card('05 · Research Summary','<p><b>Technical SEO issues:</b></p>'+list(weak,s=>esc(s))+'<p><b>Additional checks:</b></p>'+list(opportunity,s=>esc(s)))
+ card('05 · Research Summary','<p><b>Technical SEO issues:</b></p>'+list(weak,s=>esc(s)))+
 
 
 
