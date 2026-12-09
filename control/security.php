@@ -95,4 +95,4 @@ function sec_h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | EN
 </tbody></table></div>
 <p class="muted" style="margin-top:14px;font-size:12px">Logs are stored privately outside the public website directory. Up to the latest 1,000 events are retained. Times are shown in UTC.</p>
 <footer>Grabuild Control Panel · Security monitoring</footer>
-</main></div><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
+</main></div><script src="assets/sidebar.js?v=20261209-icons" defer></script></body></html>
