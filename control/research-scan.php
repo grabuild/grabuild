@@ -217,7 +217,66 @@ function wr_html_data(array $fetch, string $baseHost): array {
     $phones=[]; preg_match_all('/(?:\+?\d[\d\s().\-]{7,}\d)/',$text,$ph); foreach($ph[0]??[] as $v){$v=trim($v);if(strlen(preg_replace('/\D/','',$v))>=9)$phones[]=$v;}
     $social=[]; $whatsapp=[]; foreach($links as $l) { if(preg_match('~(facebook\.com|instagram\.com|linkedin\.com|x\.com|twitter\.com|youtube\.com|tiktok\.com)~i',$l['url']))$social[]=$l['url']; if(preg_match('~(wa\.me/|api\.whatsapp\.com/|whatsapp\.com/send)~i',$l['url']))$whatsapp[]=$l['url']; }
     $main=$val('//main'); $h1=[]; foreach($headings as $h)if($h['tag']==='h1')$h1[]=$h['text'];
-    return ['title'=>$title,'description'=>$meta['description']??'','meta'=>$meta,'headings'=>$headings,'h1'=>$h1,'canonical'=>$canonical,'robots_meta'=>$meta['robots']??'','images'=>$images,'links'=>$links,'schema'=>$schema,'schema_info'=>$schemaInfo,'text'=>substr($text,0,30000),'emails'=>array_values(array_unique($emails)),'phones'=>array_values(array_unique($phones)),'social'=>array_values(array_unique($social)),'whatsapp'=>array_values(array_unique($whatsapp)),'word_count'=>str_word_count(strip_tags($text)),'main_text'=>$main,'technology'=>['wordpress'=>(stripos($html,'wp-content')!==false||stripos($html,'wp-includes')!==false),'shopify'=>(stripos($html,'cdn.shopify.com')!==false),'wix'=>(stripos($html,'wixstatic.com')!==false),'webflow'=>(stripos($html,'webflow.js')!==false),'joomla'=>(stripos($html,'com_content')!==false),'drupal'=>(stripos($html,'drupal-settings-json')!==false),'squarespace'=>(stripos($html,'static.squarespace.com')!==false),'ghost'=>(stripos($html,'ghost.io')!==false),'magento'=>(stripos($html,'mage/cookies')!==false||stripos($html,'Magento_')!==false),'react'=>(stripos($html,'react')!==false||stripos($html,'__NEXT_DATA__')!==false),'nextjs'=>(stripos($html,'__NEXT_DATA__')!==false),'vue'=>(stripos($html,'vue')!==false),'angular'=>(stripos($html,'ng-version')!==false),'jquery'=>(stripos($html,'jquery')!==false),'bootstrap'=>(stripos($html,'bootstrap')!==false),'tailwind'=>(stripos($html,'tailwindcss')!==false),'gtm'=>(stripos($html,'googletagmanager.com')!==false),'ga4'=>(stripos($html,'gtag/js')!==false||stripos($html,'google-analytics.com')!==false),'facebook_pixel'=>(stripos($html,'connect.facebook.net')!==false),'hotjar'=>(stripos($html,'static.hotjar.com')!==false),'clarity'=>(stripos($html,'clarity.ms')!==false),'linkedin_insight'=>(stripos($html,'snap.licdn.com')!==false),'verification_meta'=>($meta['google-site-verification']??'')]];
+    $cms = wr_detect_cms($html, $fetch['headers'] ?? [], $fetch['url'] ?? '');
+    return ['cms'=>$cms,'title'=>$title,'description'=>$meta['description']??'','meta'=>$meta,'headings'=>$headings,'h1'=>$h1,'canonical'=>$canonical,'robots_meta'=>$meta['robots']??'','images'=>$images,'links'=>$links,'schema'=>$schema,'schema_info'=>$schemaInfo,'text'=>substr($text,0,30000),'emails'=>array_values(array_unique($emails)),'phones'=>array_values(array_unique($phones)),'social'=>array_values(array_unique($social)),'whatsapp'=>array_values(array_unique($whatsapp)),'word_count'=>str_word_count(strip_tags($text)),'main_text'=>$main,'technology'=>['wordpress'=>(stripos($html,'wp-content')!==false||stripos($html,'wp-includes')!==false),'shopify'=>(stripos($html,'cdn.shopify.com')!==false),'wix'=>(stripos($html,'wixstatic.com')!==false),'webflow'=>(stripos($html,'webflow.js')!==false),'joomla'=>(stripos($html,'com_content')!==false),'drupal'=>(stripos($html,'drupal-settings-json')!==false),'squarespace'=>(stripos($html,'static.squarespace.com')!==false),'ghost'=>(stripos($html,'ghost.io')!==false),'magento'=>(stripos($html,'mage/cookies')!==false||stripos($html,'Magento_')!==false),'react'=>(stripos($html,'react')!==false||stripos($html,'__NEXT_DATA__')!==false),'nextjs'=>(stripos($html,'__NEXT_DATA__')!==false),'vue'=>(stripos($html,'vue')!==false),'angular'=>(stripos($html,'ng-version')!==false),'jquery'=>(stripos($html,'jquery')!==false),'bootstrap'=>(stripos($html,'bootstrap')!==false),'tailwind'=>(stripos($html,'tailwindcss')!==false),'gtm'=>(stripos($html,'googletagmanager.com')!==false),'ga4'=>(stripos($html,'gtag/js')!==false||stripos($html,'google-analytics.com')!==false),'facebook_pixel'=>(stripos($html,'connect.facebook.net')!==false),'hotjar'=>(stripos($html,'static.hotjar.com')!==false),'clarity'=>(stripos($html,'clarity.ms')!==false),'linkedin_insight'=>(stripos($html,'snap.licdn.com')!==false),'verification_meta'=>($meta['google-site-verification']??'')]];
+}
+function wr_detect_cms(string $html, array $headers, string $url): array {
+    $haystack = strtolower($html . "\n" . $url);
+    $server = strtolower((string)($headers['server'] ?? ''));
+    $powered = strtolower((string)($headers['x-powered-by'] ?? ''));
+    $has = static function(array $patterns) use ($haystack): bool {
+        foreach ($patterns as $pattern) if (preg_match($pattern, $haystack)) return true;
+        return false;
+    };
+    $cms = [
+        'WordPress' => ['~wp-content/|wp-includes/|wp-json|name=["\\']generator["\\'][^>]+wordpress~i'],
+        'Shopify' => ['~cdn\\.shopify\\.com|shopify-section|myshopify\\.com~i'],
+        'Wix' => ['~wixstatic\\.com|wix-code|wixsite\\.com~i'],
+        'Webflow' => ['~webflow\\.js|website-files\\.com|data-wf-page~i'],
+        'Joomla' => ['~com_content|/media/system/js/|option=com_~i'],
+        'Drupal' => ['~drupal-settings-json|/sites/default/files/|drupal\\.js~i'],
+        'Squarespace' => ['~static\\.squarespace\\.com|squarespace-cdn\\.com~i'],
+        'Ghost' => ['~ghost\\.io|ghost-content|content/images/.*ghost~i'],
+        'Magento / Adobe Commerce' => ['~mage/cookies|magento_\\w+|static/version\\d+/frontend/|mage-cache~i'],
+        'PrestaShop' => ['~prestashop|/modules/ps_|content=\\"prestashop~i'],
+        'OpenCart' => ['~catalog/view/theme|index\\.php\\?route=|opencart~i'],
+        'BigCommerce' => ['~bigcommerce\\.com|cdn\\d+\\.bigcommerce\\.com|stencil-utils~i'],
+        'TYPO3' => ['~typo3conf/|typo3temp/|content=\\"typo3~i'],
+        'Blogger' => ['~blogger\\.com|blogspot\\.com|blogger\\.js~i'],
+        'HubSpot CMS' => ['~js\\.hs-scripts\\.com|hs-sites\\.com|hubspot\\.com/hs/hsstatic~i'],
+        'Duda' => ['~duda\\.co|dm-templates|dudaone~i'],
+    ];
+    foreach ($cms as $name => $patterns) {
+        if ($has($patterns)) return ['label'=>$name,'type'=>'cms','confidence'=>'Detected'];
+    }
+
+    $frameworks = [
+        'Laravel' => ['~laravel_session|livewire\\.js|csrf-token[^>]+laravel~i'],
+        'Symfony' => ['~symfony|_profiler|_wdt/|data-controller=\\"symfony~i'],
+        'CodeIgniter' => ['~ci_session|codeigniter|index\\.php/[^\\"]+~i'],
+        'Yii' => ['~yii\\.js|yii_csrf_token|yii\\\\csrf~i'],
+        'CakePHP' => ['~cakephp|cake\\.php|cake_csrf~i'],
+        'Django' => ['~csrfmiddlewaretoken|django\\.contrib|/static/admin/~i'],
+        'Ruby on Rails' => ['~rails-ujs|actioncable|csrf-param[^>]+authenticity_token~i'],
+        'ASP.NET' => ['~__viewstate|__eventvalidation|\\.aspx(?:[?#"]|$)~i'],
+        'Express.js' => ['~express\\.js|x-powered-by: express~i'],
+    ];
+    foreach ($frameworks as $name => $patterns) {
+        if ($has($patterns) || ($name === 'Express.js' && str_contains($powered, 'express'))) {
+            return ['label'=>'Custom application — '.$name,'type'=>'framework','confidence'=>'Likely'];
+        }
+    }
+
+    $phpEvidence = str_contains($powered, 'php')
+        || preg_match('~php(?:/|$)~i', $server)
+        || preg_match('~PHPSESSID|\\.php(?:[?#"\\s]|$)|application/x-www-form-urlencoded~i', $html);
+    if ($phpEvidence) return ['label'=>'Custom PHP (Likely)','type'=>'custom','confidence'=>'Likely'];
+
+    $otherEvidence = str_contains($powered, 'asp.net') || str_contains($powered, 'python')
+        || str_contains($powered, 'ruby') || str_contains($powered, 'node.js');
+    if ($otherEvidence) return ['label'=>'Other custom-built (Likely)','type'=>'custom','confidence'=>'Likely'];
+
+    return ['label'=>'Unknown / Not enough evidence','type'=>'unknown','confidence'=>'Unconfirmed'];
 }
 function wr_save_scan(string $id, array $data): bool {
     $file='website-research-'.$id.'.json';
