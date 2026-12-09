@@ -41,6 +41,16 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 .research-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:17px}
 .research-result-card{border:1px solid #E6EAF0;border-radius:12px;padding:16px;min-width:0;background:#fff}
 .research-result-card h3{font-size:14px;margin:0 0 11px}.research-result-card p{font-size:12px;color:#536174;margin:6px 0;overflow-wrap:anywhere}
+.research-status{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap;margin-left:6px}
+.research-status.good{background:#E8F7EE;color:#187A3D}.research-status.bad{background:#FDECEF;color:#B4233C}.research-status.warn{background:#FFF5DB;color:#946200}.research-status.neutral{background:#EEF1F5;color:#64748B}
+.research-field{padding:7px 9px;border-radius:8px;margin:7px 0!important;border:1px solid transparent}
+.research-field.good{background:#F0FAF3;border-color:#D4EFDC}.research-field.bad{background:#FFF3F4;border-color:#F5D5DA}.research-field.warn{background:#FFFAEC;border-color:#F5E8BD}.research-field.neutral{background:#F6F8FA;border-color:#E8ECF1}
+.research-score{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:16px 18px;margin:16px 0 4px;border:1px solid #DCE5E0;border-radius:12px;background:#F7FBF8}
+.research-score strong{font-size:24px}.research-score small{display:block;color:#64748B;font-size:11px;margin-top:4px}
+.research-score.good{background:#F0FAF3;border-color:#D4EFDC}.research-score.warn{background:#FFFAEC;border-color:#F5E8BD}.research-score.bad{background:#FFF3F4;border-color:#F5D5DA}
+.research-legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;font-size:11px;color:#64748B}
+.research-legend span{display:inline-flex;align-items:center;gap:5px}.research-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.research-dot.good{background:#22A35A}.research-dot.bad{background:#D6455D}.research-dot.warn{background:#D69A19}.research-dot.neutral{background:#98A2B3}
 .research-result-card ul{padding-left:18px;margin:7px 0}.research-result-card li{font-size:12px;color:#536174;margin:5px 0;overflow-wrap:anywhere}
 .research-result-card a{color:#B83F59;text-decoration:underline;overflow-wrap:anywhere}
 .research-result-wide{grid-column:1/-1}
@@ -119,6 +129,7 @@ const results=document.getElementById('researchResults');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=(items,fn)=>items&&items.length?'<ul>'+items.map(x=>'<li>'+fn(x)+'</li>').join('')+'</ul>':'<p>Not Found</p>';
 const link=u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a>';
+const statusField=(label,value,state,detail='')=>'<p class="research-field '+state+'"><b>'+esc(label)+':</b> '+value+' <span class="research-status '+state+'">'+({good:'OK',bad:'Needs work',warn:'Review',neutral:'Unknown'}[state])+'</span>'+(detail?'<br><small>'+esc(detail)+'</small>':'')+'</p>';
 async function api(action,data){
  const body=new URLSearchParams(Object.assign({action,csrf},data||{}));
  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','X-Requested-With':'XMLHttpRequest'},body,credentials:'same-origin'});
@@ -174,15 +185,34 @@ function renderReport(r){
  const purpose=description!=='Not Found'?description:(h1[0]||titles[0]||'Could not confidently infer the website purpose.');
  const weak=[];if(!home.title)weak.push('Homepage title was not found.');if(!home.description)weak.push('Homepage meta description was not found.');if(!h1.length)weak.push('No H1 heading was detected on scanned pages.');if(noAlt.length)weak.push(noAlt.length+' scanned images have missing ALT text.');if(!home.canonical)weak.push('Homepage canonical URL was not detected.');if(internalBroken.length)weak.push(internalBroken.length+' checked page(s) returned an HTTP error.');
  const opportunity=[];if(!about)opportunity.push('Create or improve a clear About page.');if(!servicePages.length)opportunity.push('Make important service pages easy to find.');if(!blogPages.length)opportunity.push('Publish helpful articles around customer questions.');if(noAlt.length)opportunity.push('Add descriptive ALT text to meaningful images.');if(!home.description)opportunity.push('Write a unique homepage meta description.');
+ const checks=[];
+ const titleLength=(home.title||'').trim().length, metaLength=(home.description||'').trim().length;
+ checks.push({label:'Title length',pass:titleLength>=30&&titleLength<=60});
+ checks.push({label:'Meta description length',pass:metaLength>=120&&metaLength<=160});
+ checks.push({label:'Homepage H1',pass:(home.h1||[]).length===1});
+ checks.push({label:'Canonical URL',pass:!!home.canonical});
+ if(allImages.length)checks.push({label:'Image ALT coverage',pass:noAlt.length===0});
+ const seoScore=checks.length?Math.round(checks.filter(x=>x.pass).length/checks.length*100):0;
+ const scoreState=seoScore>=80?'good':seoScore>=50?'warn':'bad';
+ const titleState=!home.title?'bad':(titleLength>=30&&titleLength<=60?'good':'warn');
+ const metaState=!home.description?'bad':(metaLength>=120&&metaLength<=160?'good':'warn');
+ const h1State=(home.h1||[]).length===1?'good':((home.h1||[]).length===0?'bad':'warn');
+ const altState=!allImages.length?'neutral':(noAlt.length===0?'good':(noAlt.length===allImages.length?'bad':'warn'));
+ const robotsState=(r.robots||'').toLowerCase().startsWith('checked')?'good':(r.robots&&r.robots!=='Not checked'?'warn':'neutral');
+ const analyticsState=uniqueTech.includes('ga4')?'good':'warn';
+ const cmsState=cmsLabel==='Unknown / Not enough evidence'?'neutral':'good';
  results.innerHTML=
  '<div class="research-result-head"><div><p class="eyebrow">COMPLETED WEBSITE REPORT</p><h2>'+esc(r.url)+'</h2><p class="muted">'+esc(r.created_at)+' · '+pages.length+' pages checked</p></div><span class="research-pill">Scan complete</span></div>'+
  '<div class="research-save-row"><button type="button" class="research-save-button" id="researchSaveLead" data-report-id="'+esc(r.id)+'">＋ Add to Lead Database</button><span class="research-save-status" id="researchSaveStatus">Save this researched website as a new prospect.</span></div>'+
  '<div class="research-result-grid">'+
- card('01 · Website Information','<p><b>Website title:</b> '+esc(home.title||'Not Found')+'</p><p><b>Meta description:</b> '+esc(description)+'</p><p><b>Business name:</b> '+esc(businessName)+'</p><p><b>Website category / industry:</b> Estimate only — '+esc(categoryEstimate)+'</p><p><b>Homepage URL:</b> '+link(r.url)+'</p>')+
- card('02 · SEO Information','<p><b>Images with ALT text:</b> '+allAlt.length+' / '+allImages.length+'</p><p><b>Images missing ALT:</b> '+noAlt.length+'</p><p><b>Robots.txt:</b> '+esc(r.robots||'Not checked')+'</p><p><b>Detected primary keyword (estimated):</b> '+esc(primaryKeyword)+'</p><p><b>Keyword Difficulty (KD):</b> '+esc(keywordDifficulty)+'</p><p><b>Note:</b> The primary keyword is inferred from visible page text; it is not verified search-demand data.</p>')+
- card('03 · Technology Information','<p><b>CMS / Website Platform:</b> '+esc(cmsLabel)+'</p><p><b>Detection status:</b> '+esc(cmsConfidence)+'</p><p><b>Google Analytics:</b> '+(uniqueTech.includes('ga4')?'Detected':'Not detected')+'</p><p><small>CMS fingerprints are checked across scanned pages. Custom PHP or other custom-built labels are estimates based on public technical evidence, not server access.</small></p>')+
- card('04 · Business & Contact Information','<p><b>Business name:</b> '+esc(businessName)+'</p><p><b>WhatsApp:</b> '+(whatsapps.length?list(whatsapps,u=>link(u)):'Not Found')+'</p><p><b>Email address:</b> '+esc(allEmails.join(', ')||'Not Found')+'</p><p><b>Phone number:</b> '+esc(phones.join(', ')||'Not Found')+'</p><p><b>Business address:</b> '+esc(businessAddress)+'</p><p><b>Contact page:</b> '+(pages.find(p=>/contact|get-in-touch/i.test(p.url))?link(pages.find(p=>/contact|get-in-touch/i.test(p.url)).url):'Not Found among scanned pages')+'</p><p><b>About page:</b> '+(about?link(about.url):'Not Found among scanned pages')+'</p><p><b>Social media profiles:</b></p>'+list(socials,s=>link(s)))+
- card('05 · Research Summary','<p><b>Technical SEO issues:</b></p>'+list(weak,s=>esc(s)))+
+  '<div class="research-score '+scoreState+'"><div><strong>Basic SEO check score: '+seoScore+' / 100</strong><small>'+checks.filter(x=>x.pass).length+' of '+checks.length+' measurable checks passed. This is a limited scan indicator, not a Google ranking score.</small></div><span class="research-status '+scoreState+'">'+(scoreState==='good'?'Good basic setup':(scoreState==='warn'?'Needs improvement':'Many issues found'))+'</span></div>'+
+  '<div class="research-legend"><span><i class="research-dot good"></i> Green: OK</span><span><i class="research-dot bad"></i> Red: Missing / issue</span><span><i class="research-dot warn"></i> Yellow: Review</span><span><i class="research-dot neutral"></i> Grey: Unknown</span></div>'+
+  '<div class="research-result-grid">'+
+  card('01 · Website Information',statusField('Website title',esc(home.title||'Not Found'),titleState,titleLength?titleLength+' characters; basic check: 30–60.':'Title is missing.')+statusField('Meta description',esc(description),metaState,metaLength?metaLength+' characters; basic check: 120–160.':'Meta description is missing.')+'<p><b>Business name:</b> '+esc(businessName)+'</p><p><b>Website category / industry:</b> Estimate only — '+esc(categoryEstimate)+'</p><p><b>Homepage URL:</b> '+link(r.url)+'</p>')+
+  card('02 · SEO Information',statusField('Homepage H1',esc((home.h1||[]).length+' detected'),h1State,'Basic check: one clear H1 on the homepage.')+statusField('Canonical URL',home.canonical?link(home.canonical):'Not Found',home.canonical?'good':'bad')+statusField('Image ALT text',esc(allAlt.length+' of '+allImages.length+' images have ALT text'),altState,noAlt.length?noAlt.length+' images are missing ALT text.':'')+statusField('Robots.txt',esc(r.robots||'Not checked'),robotsState)+'<p><b>Detected primary keyword (estimated):</b> '+esc(primaryKeyword)+'</p><p><b>Keyword Difficulty (KD):</b> '+esc(keywordDifficulty)+'</p><p><small>Primary keyword is inferred from visible text, not verified search-demand data.</small></p>')+
+  card('03 · Technology Information',statusField('CMS / Website Platform',esc(cmsLabel),cmsState,cmsConfidence)+statusField('Google Analytics 4',uniqueTech.includes('ga4')?'Detected':'Not detected',analyticsState,uniqueTech.includes('ga4')?'A GA4 tracking clue was found.':'No GA4 tracking clue was detected; analytics is for measurement, not a direct ranking factor.')+'<p><small>Custom PHP or other custom-built labels are estimates based on public technical evidence, not server access.</small></p>')+
+  card('04 · Business & Contact Information','<p><b>Business name:</b> '+esc(businessName)+'</p><p><b>WhatsApp:</b> '+(whatsapps.length?list(whatsapps,u=>link(u)):'Not Found')+'</p><p><b>Email address:</b> '+esc(allEmails.join(', ')||'Not Found')+'</p><p><b>Phone number:</b> '+esc(phones.join(', ')||'Not Found')+'</p><p><b>Business address:</b> '+esc(businessAddress)+'</p><p><b>Contact page:</b> '+(pages.find(p=>/contact|get-in-touch/i.test(p.url))?link(pages.find(p=>/contact|get-in-touch/i.test(p.url)).url):'Not Found among scanned pages')+'</p><p><b>About page:</b> '+(about?link(about.url):'Not Found among scanned pages')+'</p><p><b>Social media profiles:</b></p>'+list(socials,s=>link(s)))+
+  card('05 · Research Summary','<p><b>Technical SEO issues:</b></p>'+list(weak,s=>esc(s)))+
 
 
 
