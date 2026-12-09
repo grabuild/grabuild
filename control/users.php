@@ -162,4 +162,4 @@ search.addEventListener('input',()=>{
 });
 })();
 </script>
-<script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
+<script src="assets/sidebar.js?v=20261209-icons" defer></script></body></html>
