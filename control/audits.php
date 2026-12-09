@@ -113,4 +113,4 @@ usort($audits,fn($a,$b)=>strcmp((string)($b['created_at']??''),(string)($a['crea
   </div>
  </details>
  <?php endforeach;?>
-</section><?php endif;?><footer>Grabuild Admin · Audit requests</footer></main></div><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
+</section><?php endif;?><footer>Grabuild Admin · Audit requests</footer></main></div><script src="assets/sidebar.js?v=20261209-icons" defer></script></body></html>
