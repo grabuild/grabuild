@@ -199,4 +199,4 @@ document.getElementById('add-category').addEventListener('click',async()=>{const
 document.querySelectorAll('[data-filter]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));a.classList.add('active');document.querySelectorAll('.post-admin-item').forEach(item=>{item.hidden=a.dataset.filter!=='all'&&item.dataset.state!==a.dataset.filter;});}));
 updateCount();updateHistoryButtons();
 })();
-</script><script src="assets/sidebar.js?v=20261206-nav" defer></script></body></html>
+</script><script src="assets/sidebar.js?v=20261209-icons" defer></script></body></html>
