@@ -229,7 +229,7 @@ function wr_detect_cms(string $html, array $headers, string $url): array {
         return false;
     };
     $cms = [
-        'WordPress' => ['~wp-content/|wp-includes/|wp-json|name=["\\']generator["\\'][^>]+wordpress~i'],
+        'WordPress' => ['~wp-content/|wp-includes/|wp-json|name=[" ]generator[" ][^>]+wordpress~i'],
         'Shopify' => ['~cdn\\.shopify\\.com|shopify-section|myshopify\\.com~i'],
         'Wix' => ['~wixstatic\\.com|wix-code|wixsite\\.com~i'],
         'Webflow' => ['~webflow\\.js|website-files\\.com|data-wf-page~i'],
@@ -269,7 +269,7 @@ function wr_detect_cms(string $html, array $headers, string $url): array {
 
     $phpEvidence = str_contains($powered, 'php')
         || preg_match('~php(?:/|$)~i', $server)
-        || preg_match('~PHPSESSID|\\.php(?:[?#"\\s]|$)|application/x-www-form-urlencoded~i', $html);
+        || preg_match('~PHPSESSID|\\.php(?:[?#"\\s]|$)~i', $html);
     if ($phpEvidence) return ['label'=>'Custom PHP (Likely)','type'=>'custom','confidence'=>'Likely'];
 
     $otherEvidence = str_contains($powered, 'asp.net') || str_contains($powered, 'python')
