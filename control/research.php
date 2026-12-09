@@ -133,6 +133,7 @@ async function api(action,data){
 function showError(message){msg.textContent=message;msg.className='research-message error';}
 function renderReport(r){
  const pages=r.pages||[], home=pages.find(p=>new URL(p.url).pathname==='/')||pages[0]||{};
+ const homeBlocked=Number(home.status)>=400;
  const h1=pages.flatMap(p=>p.h1||[]), h2=pages.flatMap(p=>(p.headings||[]).filter(h=>h.tag==='h2').map(h=>h.text));
  const titles=pages.map(p=>p.title).filter(Boolean), allEmails=(r.contacts?.emails||[]), phones=(r.contacts?.phones||[]), socials=(r.contacts?.social||[]), whatsapps=(r.contacts?.whatsapp||[]);
  const allImages=pages.flatMap(p=>p.images||[]), noAlt=allImages.filter(i=>!i.alt||!i.alt.trim());
