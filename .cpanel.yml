@@ -4,4 +4,4 @@ deployment:
     - export DEPLOYPATH=/home/grabuild/public_html
     - /bin/cp -R admin audit blog content control css img js "$DEPLOYPATH"
     - /bin/cp robots.txt "$DEPLOYPATH/robots.txt"
-      - /bin/cp index.html "$DEPLOYPATH/index.html"
+    - /bin/cp index.html "$DEPLOYPATH/index.html"
