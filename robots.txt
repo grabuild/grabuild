@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /control/
+Disallow: /admin/
+
+Allow: /ads.txt
