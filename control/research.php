@@ -61,6 +61,58 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 @media(max-width:900px){.research-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.research-form{grid-template-columns:1fr}.research-feature-grid,.research-result-grid{grid-template-columns:1fr}.research-field{width:calc(50% - 5px)}.research-panel{padding:14px}.research-result-wide{grid-column:auto}}
 @media(max-width:390px){.research-feature-grid{grid-template-columns:1fr}}
+
+/* Website Research visual refresh */
+.main-content{background:#F7F8FA}
+.topbar{margin-bottom:22px}
+.topbar h1{letter-spacing:-.045em;font-size:clamp(27px,3vw,36px)}
+.topbar-subtitle{max-width:620px;line-height:1.65}
+.research-launch{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:clamp(22px,4vw,54px);align-items:center;overflow:hidden;padding:clamp(24px,4vw,42px);margin:20px 0 24px;border:1px solid #F2DDE2;border-radius:22px;background:linear-gradient(125deg,#FFF0F3 0%,#FFF9F7 48%,#FFFFFF 100%);box-shadow:0 16px 42px rgba(54,35,42,.055)}
+.research-launch:after{content:"";position:absolute;z-index:-1;width:320px;height:320px;right:23%;top:-230px;border:1px solid rgba(255,120,141,.2);border-radius:50%;box-shadow:0 0 0 35px rgba(255,120,141,.035),0 0 0 75px rgba(255,120,141,.025)}
+.research-kicker{display:inline-flex;align-items:center;gap:8px;color:#A83D54;font-size:10px;font-weight:850;letter-spacing:.14em}
+.research-kicker-dot{width:8px;height:8px;border-radius:50%;background:#FF788D;box-shadow:0 0 0 4px rgba(255,120,141,.14)}
+.research-launch-copy h2{margin:18px 0 13px;font-size:clamp(27px,3.3vw,43px);line-height:1.12;letter-spacing:-.055em;color:#202838}
+.research-launch-copy h2 em{font-style:normal;color:#C14C65}
+.research-launch-copy>p{max-width:470px;margin:0;color:#657084;font-size:14px;line-height:1.75}
+.research-capabilities{display:flex;gap:9px;flex-wrap:wrap;margin-top:25px}
+.research-capabilities span{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid rgba(222,190,197,.75);border-radius:9px;background:rgba(255,255,255,.7);color:#596477;font-size:10px;font-weight:700}
+.research-capabilities b{color:#C14C65;font-size:9px}
+.research-launch-form{min-width:0;padding:23px;border:1px solid #F0E3E6;border-radius:17px;background:rgba(255,255,255,.94);box-shadow:0 12px 32px rgba(60,42,47,.075)}
+.research-form-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:19px}
+.research-step{color:#B14A61;font-size:9px;font-weight:850;letter-spacing:.14em}
+.research-form-heading h3{margin:5px 0 0;color:#263247;font-size:19px;letter-spacing:-.03em}
+.research-scan-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#FFF0F3;color:#C14C65;font-size:22px}
+.research-launch .research-form{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.research-url-wrap label{display:block;margin:0 0 7px;color:#455166;font-size:11px;font-weight:750}
+.research-url-input{display:flex;align-items:center;gap:2px;min-width:0;padding:0 13px;border:1px solid #DDE2E9;border-radius:10px;background:#fff;transition:border-color .18s,box-shadow .18s}
+.research-url-input:focus-within{border-color:#FF788D;box-shadow:0 0 0 3px rgba(255,120,141,.13)}
+.research-url-input>span{flex:0 0 auto;color:#9AA3B2;font-size:12px}
+.research-url-input input{width:100%;min-width:0;height:48px;padding:0 4px;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#273246;font-size:13px}
+.research-launch .research-form button{display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;margin:0;padding:0 16px;border:0;border-radius:10px;background:#FF788D;color:#321B22;font-size:12px;font-weight:850;box-shadow:0 5px 13px rgba(210,83,108,.17);transition:transform .18s,background .18s}
+.research-launch .research-form button:hover{transform:translateY(-1px);background:#FF8B9D;box-shadow:0 7px 17px rgba(210,83,108,.2)}
+.research-launch .research-form button:disabled{opacity:.65;cursor:wait;transform:none}
+.research-launch .research-form button span:last-child{font-size:19px}
+.research-help{display:flex;align-items:center;gap:7px;margin-top:13px;color:#758094;font-size:10px;line-height:1.5}
+.research-help-icon{display:grid;place-items:center;flex:0 0 15px;width:15px;height:15px;border:1px solid #B8C0CC;border-radius:50%;font-size:9px;font-weight:800}
+.research-scan-facts{display:flex;gap:7px 13px;flex-wrap:wrap;margin-top:17px;padding-top:14px;border-top:1px solid #F0EDF0;color:#7A8493;font-size:9px}
+.research-scan-facts span{display:inline-flex;align-items:center;gap:4px}
+.research-scan-facts b{color:#B14A61;font-size:11px}
+.research-progress{margin-top:17px;padding:14px;background:#FFF7F8;border:1px solid #F2DDE2;border-radius:11px}
+.research-progress strong{color:#3A3540}.research-track{height:7px;background:#F0E3E6}.research-track span{background:linear-gradient(90deg,#FF788D,#D85B75);border-radius:99px}
+.research-results{padding:clamp(16px,2.4vw,26px);border-radius:18px;box-shadow:0 10px 30px rgba(31,45,61,.045)}
+.research-result-head h2{font-size:clamp(19px,2vw,25px);letter-spacing:-.035em}
+.research-result-card{padding:16px;border-radius:13px;box-shadow:0 3px 12px rgba(31,45,61,.025)}
+.research-result-card h3{font-size:12px;letter-spacing:-.01em;color:#263247}
+.research-field{padding:9px 10px;min-height:62px;border-radius:9px;font-size:11px!important}
+.research-status{font-size:9px}
+.copy-contact-button{padding:6px 10px!important;border-radius:8px!important}
+.research-score{padding:16px 18px;border-radius:13px}
+.research-score strong{font-size:clamp(19px,2.4vw,26px);letter-spacing:-.035em}
+.research-table th{font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.research-table td{font-size:11px}
+@media(max-width:900px){.research-launch{grid-template-columns:1fr;gap:24px}.research-launch-copy>p{max-width:620px}.research-capabilities{margin-top:17px}}
+@media(max-width:600px){.research-launch{padding:20px 15px;border-radius:16px}.research-launch-form{padding:17px}.research-launch-copy h2{font-size:29px}.research-capabilities{gap:6px}.research-capabilities span{font-size:9px}.research-scan-facts{gap:7px 10px}.research-results{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -75,15 +127,24 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 <main class="main-content">
 <header class="topbar"><div><p class="eyebrow">GRABUILD CONTROL · RESEARCH WORKSPACE</p><h1>Website Research</h1><p class="muted topbar-subtitle">Collect important public information from a website in one organised report.</p></div><span class="admin-pill"><?= research_h($adminEmail) ?></span></header>
 
-<section class="research-panel">
-<h2>Start a website scan</h2><p>Enter a public website address. You can enter a domain name or a full URL.</p>
-<form id="researchForm" class="research-form">
-<div><label for="researchUrl">Website URL</label><input id="researchUrl" name="url" type="text" inputmode="url" placeholder="https://example.com" required maxlength="2048" autocomplete="url"></div>
-<button id="researchStart" type="submit">Start Research Scan</button>
-</form>
-<div class="research-help">Fast scan · Up to 50 unique pages · Homepage, sitemap and internal links · Public pages only<br>Requires PHP cURL and DOM extensions on the hosting account.</div>
-<div id="researchMessage" class="research-message" role="alert"></div>
-<div id="researchProgress" class="research-progress" aria-live="polite"><strong id="researchProgressText">Preparing scan…</strong><div class="research-track"><span id="researchProgressBar"></span></div><p id="researchProgressDetail">The scanner is checking the website.</p></div>
+<section class="research-launch">
+<div class="research-launch-copy">
+ <span class="research-kicker"><span class="research-kicker-dot"></span> RESEARCH WORKSPACE</span>
+ <h2>Understand any website.<br><em>Find your next opportunity.</em></h2>
+ <p>Scan a public website to collect SEO signals, business details and contact information in one clear report.</p>
+ <div class="research-capabilities"><span><b>01</b> SEO checks</span><span><b>02</b> Business contacts</span><span><b>03</b> Technology signals</span></div>
+</div>
+<div class="research-launch-form">
+ <div class="research-form-heading"><div><span class="research-step">START A NEW SCAN</span><h3>Enter website address</h3></div><span class="research-scan-icon" aria-hidden="true">↗</span></div>
+ <form id="researchForm" class="research-form">
+  <div class="research-url-wrap"><label for="researchUrl">Website URL</label><div class="research-url-input"><span aria-hidden="true">https://</span><input id="researchUrl" name="url" type="text" inputmode="url" placeholder="example.com" required maxlength="2048" autocomplete="url" aria-describedby="researchUrlHelp"></div></div>
+  <button id="researchStart" type="submit"><span>Start Research Scan</span><span aria-hidden="true">→</span></button>
+ </form>
+ <div class="research-help" id="researchUrlHelp"><span class="research-help-icon">i</span> Enter a domain or full URL. Only public pages are scanned.</div>
+ <div class="research-scan-facts"><span><b>50</b> max pages</span><span>Homepage + sitemap + internal links</span><span>Fast scan</span></div>
+ <div id="researchMessage" class="research-message" role="alert"></div>
+ <div id="researchProgress" class="research-progress" aria-live="polite"><strong id="researchProgressText">Preparing scan…</strong><div class="research-track"><span id="researchProgressBar"></span></div><p id="researchProgressDetail">The scanner is checking the website.</p></div>
+</div>
 </section>
 
 <section id="researchResults" class="research-panel research-results" aria-live="polite"></section>
