@@ -2,7 +2,31 @@
 (function () {
   'use strict';
   var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Christmas greeting: once per browser session during the festive season.
+  function festiveGreeting() {
+    var now = new Date(), month = now.getMonth(), day = now.getDate();
+    if (!(month === 11 || (month === 0 && day <= 6))) return;
+    try { if (sessionStorage.getItem('grabuild-christmas-seen')) return; } catch (e) {}
+    var panel = document.createElement('div');
+    panel.setAttribute('role', 'status');
+    panel.setAttribute('aria-live', 'polite');
+    panel.style.cssText = 'position:fixed;bottom:24px;right:20px;z-index:9999;max-width:calc(100vw - 40px);width:330px;box-sizing:border-box;background:#fbfaf4;color:#111;border:1px solid #ff788d;border-radius:18px;padding:22px 38px 22px 20px;box-shadow:0 8px 32px rgba(0,0,0,.2);font-family:system-ui,sans-serif;';
+    var heading = document.createElement('strong');
+    heading.textContent = '🎄 Merry Christmas!';
+    heading.style.cssText = 'display:block;font-size:22px;line-height:1.25;margin-bottom:8px;';
+    var message = document.createElement('div');
+    message.textContent = 'Wishing you a joyful Christmas filled with peace, happiness and success. — Team Grabuild';
+    message.style.cssText = 'font-size:14px;line-height:1.5;';
+    var close = document.createElement('button');
+    close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label','Dismiss Christmas greeting');
+    close.style.cssText = 'position:absolute;top:8px;right:10px;border:0;background:transparent;color:#111;font-size:26px;cursor:pointer;';
+    close.addEventListener('click', function () { panel.remove(); });
+    panel.appendChild(heading); panel.appendChild(message); panel.appendChild(close);
+    document.body.appendChild(panel);
+    try { sessionStorage.setItem('grabuild-christmas-seen','1'); } catch (e) {}
+  }
   function start() {
+    festiveGreeting();
     if (motion.matches || document.getElementById('grabuild-snowfall')) return;
     var canvas = document.createElement('canvas');
     canvas.id = 'grabuild-snowfall';
