@@ -290,6 +290,39 @@
   gtag('config', 'G-227JHHWMK9');
 </script>
 
+<style id="growth-fire-effect">
+/* Animated fire around the Growth plan only. */
+#pricing .price-card.featured {
+  position:relative; isolation:isolate; overflow:visible;
+  border:2px solid #ffae32;
+  box-shadow:0 0 8px #ffb52e, 0 0 22px #ff5a18, 0 0 42px rgba(255,57,0,.55);
+}
+#pricing .price-card.featured::before {
+  content:""; position:absolute; inset:-5px; border-radius:inherit;
+  pointer-events:none; z-index:-1;
+  background:conic-gradient(from var(--fire-angle,0deg),#ff4d00,#ffb52e,#ff3600,#ffdb72,#ff4d00);
+  filter:blur(3px); opacity:.85;
+  animation:growth-fire-glow 2s ease-in-out infinite alternate;
+}
+#pricing .price-card.featured::after {
+  content:""; position:absolute; inset:-3px; border:2px solid #ffcb64;
+  border-radius:inherit; pointer-events:none;
+  box-shadow:0 -3px 9px #ff6b00, inset 0 0 7px rgba(255,100,0,.55);
+  animation:growth-fire-flicker .7s ease-in-out infinite alternate;
+}
+@keyframes growth-fire-glow {
+  0% {filter:blur(2px); opacity:.65; box-shadow:0 0 10px #ff5900;}
+  50% {filter:blur(4px); opacity:1; box-shadow:0 0 20px #ff3600;}
+  100% {filter:blur(3px); opacity:.85; box-shadow:0 0 13px #ff9d00;}
+}
+@keyframes growth-fire-flicker {
+  from {opacity:.55; box-shadow:0 -3px 8px #ff6b00,inset 0 0 5px rgba(255,100,0,.4);}
+  to {opacity:1; box-shadow:0 -6px 16px #ff8a00,inset 0 0 10px rgba(255,100,0,.6);}
+}
+@media (prefers-reduced-motion:reduce) {
+  #pricing .price-card.featured::before,#pricing .price-card.featured::after {animation:none;}
+}
+</style>
 </head>
 
 <body>
