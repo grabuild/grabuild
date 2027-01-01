@@ -322,23 +322,39 @@
   gtag('config', 'G-227JHHWMK9');
 </script>
 
-<style id="growth-fire-effect">
-/* Exterior-only glow: the card surface remains unchanged. */
+<style id="growth-aura-effect">
+/* A restrained animated aura around Growth SEO — the card surface stays unchanged. */
 #pricing .price-card.featured {
-  position:relative; isolation:isolate; overflow:visible;
+  position:relative;
+  isolation:isolate;
+  overflow:visible;
   border:2px solid #65B98A;
-  box-shadow:0 8px 30px rgba(23,107,67,.10), 0 0 0 4px rgba(101,185,138,.10);
+  box-shadow:0 8px 30px rgba(23,107,67,.10), 0 0 0 3px rgba(101,185,138,.09);
 }
 #pricing .price-card.featured::before {
-  content:""; position:absolute; inset:-5px; border-radius:inherit;
-  pointer-events:none; z-index:-1;
-  background:transparent;
-  border:1px solid rgba(101,185,138,.65);
-  box-shadow:0 0 14px 2px rgba(101,185,138,.22);
+  content:"";
+  position:absolute;
+  inset:-5px;
+  z-index:-1;
+  border:1px solid rgba(101,185,138,.48);
+  border-radius:inherit;
+  pointer-events:none;
+  box-shadow:0 0 16px 2px rgba(54,157,105,.16), 0 0 30px 5px rgba(91,163,205,.08);
+  animation:growthAura 4.8s ease-in-out infinite;
 }
 #pricing .price-card.featured::after { content:none; }
+@keyframes growthAura {
+  0%,100% {
+    opacity:.62;
+    box-shadow:0 0 13px 1px rgba(54,157,105,.13), 0 0 25px 4px rgba(91,163,205,.06);
+  }
+  50% {
+    opacity:1;
+    box-shadow:0 0 19px 3px rgba(54,157,105,.25), 0 0 36px 7px rgba(91,163,205,.13);
+  }
+}
 @media (prefers-reduced-motion:reduce) {
-  #pricing .price-card.featured::before,#pricing .price-card.featured::after {animation:none;}
+  #pricing .price-card.featured::before {animation:none;opacity:.85;}
 }
 </style>
 </head>
