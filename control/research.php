@@ -336,7 +336,7 @@ function renderReport(r){
  '<div class="research-result-head"><div><p class="eyebrow">COMPLETED WEBSITE REPORT</p><h2>'+esc(r.url)+'</h2><p class="muted">'+esc(r.created_at)+' · '+pages.length+' pages checked</p></div><span class="research-pill">Scan complete</span></div>'+
  '<div class="research-save-row"><button type="button" class="research-save-button" id="researchSaveLead" data-report-id="'+esc(r.id)+'">＋ Add to Lead Database</button><span class="research-save-status" id="researchSaveStatus">Save this researched website as a new prospect.</span></div>'+
  '<div class="research-report-layout">'+
-  '<div class="research-copy-excel-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="copy-contact-button" id="researchCopyExcel" data-copy-row="'+esc([['Business Name','Website','Email','Phone','Main Keyword','SEO Problem','CMS'],[businessName,r.url,allEmails.join('; '),whatsapps.join('; '),primaryKeyword,weak.join('\n'),cmsLabel]].map(row=>row.map(value=>{const cell=String(value??'');return /[\t\r\n"]/.test(cell)?'"'+cell.replace(/"/g,'""')+'"':cell;}).join('\t')).join('\n'))+'">Copy to Excel</button><span class="research-save-status" id="researchCopyExcelStatus">Paste into Excel with Ctrl + V.</span></div><button type="button" class="copy-contact-button" id="researchDeepToggle" aria-expanded="false">Deep Research</button></div>'+
+  '<div class="research-copy-excel-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="copy-contact-button" id="researchCopyExcel" data-copy-row="'+esc(btoa(unescape(encodeURIComponent(JSON.stringify([['Business Name','Website','Email','Phone','Main Keyword','SEO Problem','CMS'],[businessName,r.url,allEmails.join('; '),whatsapps.join('; '),primaryKeyword,weak.join('\\n'),cmsLabel]]))))+'">Copy to Excel</button><span class="research-save-status" id="researchCopyExcelStatus">Paste into Excel with Ctrl + V.</span></div><button type="button" class="copy-contact-button" id="researchDeepToggle" aria-expanded="false">Deep Research</button></div>'+
   '<div class="research-score '+scoreState+'"><div><strong>'+(homeBlocked?'SEO checks unavailable':('Basic SEO check score: '+seoScore+' / 100'))+'</strong><small>'+(homeBlocked?'The website returned HTTP '+esc(home.status)+'. The scanner could not access its page content, so SEO fields cannot be judged.':(checks.filter(x=>x.pass).length+' of '+checks.length+' measurable checks passed. This is a limited scan indicator, not a Google ranking score.'))+'</small></div><span class="research-status '+scoreState+'">'+(homeBlocked?'Scan blocked':(scoreState==='good'?'Good basic setup':(scoreState==='warn'?'Needs improvement':'Many issues found')))+'</span></div>'+
   '<div class="research-legend"><span><i class="research-dot good"></i> Green: OK</span><span><i class="research-dot bad"></i> Red: Missing / issue</span><span><i class="research-dot warn"></i> Yellow: Review</span><span><i class="research-dot neutral"></i> Grey: Unknown</span></div>'+
   '<div class="research-result-grid">'+
@@ -379,12 +379,17 @@ results.addEventListener('click',async e=>{
  }
  const excelButton=e.target.closest('#researchCopyExcel');
  if(excelButton){
-  const value=excelButton.dataset.copyRow||'';
+  const encoded=excelButton.dataset.copyRow||'';
   const status=document.getElementById('researchCopyExcelStatus');
   try{
-   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}
-   else{
-    const temp=document.createElement('textarea');temp.value=value;temp.setAttribute('readonly','');temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);temp.select();
+   const rows=JSON.parse(decodeURIComponent(escape(atob(encoded))));
+   const htmlEscape=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+   const html='<table><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+htmlEscape(cell).replace(/\\r?\\n/g,'<br>')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+   const plain=rows.map(row=>row.map(cell=>String(cell??'').replace(/\\r?\\n/g,'; ')).join('\\t')).join('\\n');
+   if(navigator.clipboard&&window.isSecureContext&&window.ClipboardItem){
+    await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
+   }else{
+    const temp=document.createElement('textarea');temp.value=plain;temp.setAttribute('readonly','');temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);temp.select();
     const copied=document.execCommand('copy');temp.remove();if(!copied)throw new Error('Copy was blocked by the browser.');
    }
    excelButton.textContent='Copied!';
