@@ -106,7 +106,8 @@ $functions = ['proc_open', 'shell_exec', 'exec', 'popen'];
 <a href="security.php">Security Monitor</a>
 <a href="acquisition.php">Client Acquisition</a>
 <a href="research.php">Website Research</a>
-<a class="active" href="nova-system-check.php">NOVA Server Check</a>
+<a href="nova-system-check.php">NOVA Server Check</a>
+<a href="nova-engine-status.php">NOVA Engine Status</a>
 </nav>
 <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>"><button class="logout" type="submit">Log out</button></form>
 </aside>
