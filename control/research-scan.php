@@ -103,6 +103,82 @@ function wr_fetch(string $url, int $timeout = 9): array {
     }
     throw new RuntimeException('Redirect handling failed.');
 }
+function wr_domain_age(string $host): array {
+    $domain = strtolower(preg_replace('/^www\\./i', '', trim($host)));
+    $unknown = ['status'=>'unavailable','registration_date'=>'','age'=>'Unavailable','expiry_date'=>'','detail'=>'Registration data was not available from RDAP.'];
+    if ($domain === '' || filter_var($domain, FILTER_VALIDATE_IP) || !str_contains($domain, '.')) return $unknown;
+    $current = 'https://rdap.org/domain/' . rawurlencode($domain);
+    for ($hop = 0; $hop <= 4; $hop++) {
+        $p = @parse_url($current);
+        if (!$p || strtolower((string)($p['scheme'] ?? '')) !== 'https' || empty($p['host']) || isset($p['user']) || isset($p['pass']) || (isset($p['port']) && (int)$p['port'] !== 443)) return $unknown;
+        $hostName = strtolower((string)$p['host']);
+        try { $ips = wr_host_ips($hostName); } catch (Throwable $e) { return $unknown; }
+        $resolve = [];
+        foreach ($ips as $ip) $resolve[] = $hostName . ':443:' . (str_contains($ip, ':') ? '[' . $ip . ']' : $ip);
+        $headers = []; $body = '';
+        $ch = curl_init($current);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 7, CURLOPT_MAXREDIRS => 0,
+            CURLOPT_USERAGENT => 'GrabuildWebsiteResearchBot/1.0 (+https://grabuild.com/)',
+            CURLOPT_HTTPHEADER => ['Accept: application/rdap+json, application/json'],
+            CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2, CURLOPT_PROXY => '',
+            CURLOPT_RESOLVE => $resolve,
+            CURLOPT_HEADERFUNCTION => static function($ch, $line) use (&$headers) {
+                $len = strlen($line); $parts = explode(':', $line, 2);
+                if (count($parts) === 2) $headers[strtolower(trim($parts[0]))] = trim($parts[1]);
+                return $len;
+            },
+            CURLOPT_WRITEFUNCTION => static function($ch, $chunk) use (&$body) {
+                if (strlen($body) + strlen($chunk) > 1048576) return 0;
+                $body .= $chunk; return strlen($chunk);
+            }
+        ]);
+        $ok = curl_exec($ch);
+        $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        if ($ok === false) return $unknown;
+        if (in_array($status, [301,302,303,307,308], true) && !empty($headers['location'])) {
+            if ($hop === 4) return $unknown;
+            $next = wr_absolute($current, $headers['location']);
+            if (!$next || strtolower((string)parse_url($next, PHP_URL_SCHEME)) !== 'https') return $unknown;
+            $current = $next;
+            continue;
+        }
+        if ($status !== 200) return $unknown;
+        $data = json_decode($body, true);
+        if (!is_array($data) || !is_array($data['events'] ?? null)) return $unknown;
+        $dates = [];
+        foreach ($data['events'] as $event) {
+            $action = strtolower((string)($event['eventAction'] ?? ''));
+            if (in_array($action, ['registration','creation'], true) && !isset($dates['registration'])) $dates['registration'] = (string)($event['eventDate'] ?? '');
+            if (in_array($action, ['expiration','registrar expiration'], true) && !isset($dates['expiration'])) $dates['expiration'] = (string)($event['eventDate'] ?? '');
+        }
+        if (empty($dates['registration'])) return $unknown;
+        try {
+            $registered = new DateTimeImmutable($dates['registration']);
+            $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+            if ($registered > $now) return $unknown;
+            $diff = $registered->diff($now);
+            $parts = [];
+            if ($diff->y) $parts[] = $diff->y . ' year' . ($diff->y === 1 ? '' : 's');
+            if ($diff->m) $parts[] = $diff->m . ' month' . ($diff->m === 1 ? '' : 's');
+            if (!$parts) $parts[] = max(0, $diff->d) . ' day' . ($diff->d === 1 ? '' : 's');
+            $expiry = '';
+            if (!empty($dates['expiration'])) {
+                try { $expiry = (new DateTimeImmutable($dates['expiration']))->format('d M Y'); } catch (Throwable $e) {}
+            }
+            return [
+                'status'=>'available',
+                'registration_date'=>$registered->format('d M Y'),
+                'age'=>implode(', ', $parts),
+                'expiry_date'=>$expiry,
+                'detail'=>'Domain registration date: ' . $registered->format('d M Y') . ($expiry !== '' ? ' · Expiry: ' . $expiry : '') . '. Source: RDAP.'
+            ];
+        } catch (Throwable $e) { return $unknown; }
+    }
+    return $unknown;
+}
 function wr_absolute(string $base, string $href): ?string {
     $href = trim($href);
     if ($href === '' || $href[0] === '#' || preg_match('~^(mailto:|tel:|javascript:|data:)~i', $href)) return null;
@@ -299,7 +375,7 @@ try {
         $url=wr_normalise_url($input);
         if (!$url) throw new RuntimeException('Enter a valid public HTTP or HTTPS website address.');
         $p=parse_url($url); $id=bin2hex(random_bytes(12));
-        $scan=['id'=>$id,'url'=>$url,'host'=>strtolower($p['host']),'created_at'=>gmdate('c'),'status'=>'running','queue'=>[$url],'seen'=>[wr_seen_key($url)=>true],'pages'=>[],'errors'=>[],'robots'=>'Not checked','sitemap_urls'=>[],'sitemap_pages'=>[],'internal_discovered'=>[],'contacts'=>['emails'=>[],'phones'=>[],'social'=>[],'whatsapp'=>[]],'external_links'=>[],'all_headings'=>[],'all_text'=>'','dns'=>[]];
+        $scan=['id'=>$id,'url'=>$url,'host'=>strtolower($p['host']),'created_at'=>gmdate('c'),'status'=>'running','queue'=>[$url],'seen'=>[wr_seen_key($url)=>true],'pages'=>[],'errors'=>[],'robots'=>'Not checked','sitemap_urls'=>[],'sitemap_pages'=>[],'internal_discovered'=>[],'contacts'=>['emails'=>[],'phones'=>[],'social'=>[],'whatsapp'=>[]],'external_links'=>[],'all_headings'=>[],'all_text'=>'','dns'=>[],'domain_age'=>wr_domain_age((string)$p['host'])];
         foreach(['A'=>DNS_A,'AAAA'=>DNS_AAAA,'MX'=>DNS_MX,'NS'=>DNS_NS,'TXT'=>DNS_TXT] as $label=>$type) if(function_exists('dns_get_record')){$r=@dns_get_record($scan['host'],$type);$scan['dns'][$label]=is_array($r)?array_slice($r,0,12):[];}
         wr_save_scan($id,$scan);
         wr_json(['ok'=>true,'id'=>$id,'message'=>'Scan started.']);
