@@ -105,6 +105,25 @@
   letter-spacing: .05em;
   text-transform: uppercase;
 }
+/* Distinct badge colours by pricing-plan position */
+.price-label--starter {
+  background: #F1F7D4;
+  color: #35451F;
+  border: 1px solid #D5E6A6;
+  box-shadow: 0 4px 14px rgba(90,110,50,.08);
+}
+.price-label--popular {
+  background: #FFE1E6;
+  color: #A52F4A;
+  border: 1px solid #FFB8C5;
+  box-shadow: 0 4px 14px rgba(185,79,101,.12);
+}
+.price-label--authority {
+  background: #E6EDFF;
+  color: #344F91;
+  border: 1px solid #C5D3F5;
+  box-shadow: 0 4px 14px rgba(52,79,145,.09);
+}
 .price-card h3 {
   margin: 0 0 8px;
   color: #20231F;
@@ -646,7 +665,7 @@
       </article>
 
       <article class="price-card featured reveal" data-delay="1">
-        <span class="price-label">Most popular</span>
+        <span class="price-label price-label--popular">Most popular</span>
         <h3>Growth SEO</h3>
         <div class="price-amount">£349 <small>/ month</small></div>
         <p class="price-description">
@@ -665,7 +684,7 @@
       </article>
 
       <article class="price-card reveal" data-delay="2">
-        <span class="price-label">For wider SEO support</span>
+        <span class="price-label price-label--authority">For wider SEO support</span>
         <h3>Authority SEO</h3>
         <div class="price-amount">£599 <small>/ month</small></div>
         <p class="price-description">
