@@ -883,3 +883,37 @@ main { display: block; }
   .hero-cta { width: 100%; }
   .hero-cta .btn2 { flex: 1 1 auto; justify-content: center; }
 }
+
+
+/* Main header: keep brand, navigation and actions on one desktop row */
+@media (min-width: 901px) {
+  .header-inner { gap: clamp(.55rem, 1.1vw, 1rem); }
+  .header-inner > .brand { flex: 0 0 auto; white-space: nowrap; gap: .5rem; }
+  .header-inner > .brand img { width: 38px !important; height: 38px !important; }
+  .header-inner > .brand small { font-size: .58rem; letter-spacing: .11em; }
+  #primaryNav { flex: 1 1 auto; min-width: 0; justify-content: flex-end; gap: clamp(.45rem, .9vw, .85rem); }
+  #primaryNav .nav-links { flex: 0 1 auto; min-width: 0; gap: clamp(.45rem, .85vw, .85rem); }
+  #primaryNav .nav-links a { font-size: clamp(.70rem, .78vw, .86rem); white-space: nowrap; }
+  #primaryNav > .btn2,
+  #primaryNav .member-header-actions .btn2 { padding: .65rem .8rem; font-size: .78rem; white-space: nowrap; }
+  #primaryNav .member-header-actions { flex: 0 0 auto; gap: .4rem; }
+}
+@media (max-width: 900px) {
+  .nav-toggle { display: inline-flex; flex: 0 0 44px; }
+  .header-inner { position: relative; }
+  .header-inner > .nav { display: none; }
+  .header-inner > .nav.open {
+    display: flex; flex-direction: column; align-items: stretch; gap: .65rem;
+    position: absolute; top: calc(100% + .65rem); left: 0; right: 0;
+    padding: 1rem; background: var(--paper); border: 1px solid var(--paper-line);
+    border-radius: var(--r); box-shadow: var(--shadow); z-index: 1001;
+  }
+  .header-inner > .nav.open .nav-links {
+    display: flex; flex-direction: column; align-items: stretch; gap: .25rem;
+    position: static; padding: 0; border: 0; box-shadow: none; background: transparent;
+  }
+  .header-inner > .nav.open .nav-links a { display: block; width: 100%; padding: .65rem 0; }
+  .header-inner > .nav.open > .btn2 { display: inline-flex; align-self: flex-start; margin-top: .25rem; }
+  .header-inner > .nav.open .member-header-actions { display: flex; flex-wrap: wrap; }
+  .header-inner > .nav.open .member-header-actions .btn2 { display: inline-flex; margin-top: 0; }
+}
