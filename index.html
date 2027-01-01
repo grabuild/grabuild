@@ -46,13 +46,19 @@
 
 <!-- Grabuild additions -->
 <style>
-/* Pricing */
+/* Pricing — calm, light and easy to read */
 .pricing-section {
-  background: #111;
-  color: #FBFAF4;
+  background: #FBFAF4;
+  color: #20231F;
+}
+.pricing-section .section-head .eyebrow {
+  color: #B94F65;
+}
+.pricing-section .section-head h2 {
+  color: #20231F;
 }
 .pricing-section .section-head p {
-  color: #d2d5c9;
+  color: #62665E;
 }
 .pricing-grid {
   display: grid;
@@ -65,25 +71,26 @@
   display: flex;
   flex-direction: column;
   padding: 30px;
-  border: 1px solid rgba(241,247,212,.18);
+  border: 1px solid #E7E4DA;
   border-radius: 20px;
-  background: #1b1d1b;
+  background: #FFFFFF;
+  box-shadow: 0 8px 28px rgba(32,35,31,.045);
   transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
 .price-card:hover {
   transform: translateY(-6px);
   border-color: #FF788D;
-  box-shadow: 0 16px 40px rgba(255,120,141,.12);
+  box-shadow: 0 16px 40px rgba(32,35,31,.09);
 }
 .price-card.featured {
-  border-color: #FF788D;
-  background: linear-gradient(155deg, #292126, #1b1d1b 65%);
+  border: 1px solid #FF788D;
+  background: linear-gradient(155deg, #FFF4F5, #FFFFFF 72%);
 }
 .price-label--starter {
   background: #F1F7D4;
   color: #24301B;
   border: 1px solid #D7E5A7;
-  box-shadow: 0 4px 14px rgba(241,247,212,.16);
+  box-shadow: 0 4px 14px rgba(90,110,50,.08);
 }
 .price-label {
   display: inline-block;
@@ -91,8 +98,8 @@
   padding: 7px 13px;
   margin-bottom: 18px;
   border-radius: 30px;
-  background: rgba(255,120,141,.14);
-  color: #FF9AAA;
+  background: #FFF0F2;
+  color: #A94359;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .05em;
@@ -100,25 +107,25 @@
 }
 .price-card h3 {
   margin: 0 0 8px;
-  color: #FBFAF4;
+  color: #20231F;
   font-size: 24px;
 }
 .price-amount {
   margin: 8px 0 14px;
-  color: #FF9AAA;
+  color: #B94F65;
   font-size: clamp(36px, 4vw, 48px);
   font-weight: 800;
   letter-spacing: -.05em;
 }
 .price-amount small {
-  color: #d2d5c9;
+  color: #6D7169;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
 }
 .price-description {
   min-height: 75px;
-  color: #d2d5c9;
+  color: #62665E;
   line-height: 1.65;
 }
 .price-features {
@@ -129,8 +136,8 @@
 .price-features li {
   position: relative;
   padding: 10px 0 10px 24px;
-  border-bottom: 1px solid rgba(241,247,212,.09);
-  color: #f1f1e9;
+  border-bottom: 1px solid #EEECE5;
+  color: #3E433C;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -138,7 +145,7 @@
   content: "✓";
   position: absolute;
   left: 0;
-  color: #FF9AAA;
+  color: #B94F65;
   font-weight: 800;
 }
 .price-card .btn2 {
@@ -148,7 +155,7 @@
 }
 .pricing-note {
   margin-top: 24px;
-  color: #c9cbbf;
+  color: #6D7169;
   font-size: 13px;
   line-height: 1.7;
   text-align: center;
