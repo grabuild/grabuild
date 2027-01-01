@@ -88,9 +88,12 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 .research-url-input:focus-within{border-color:#FF788D;box-shadow:0 0 0 3px rgba(255,120,141,.13)}
 .research-url-input>span{flex:0 0 auto;color:#9AA3B2;font-size:12px}
 .research-url-input input{width:100%;min-width:0;height:48px;padding:0 4px;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#273246;font-size:13px}
-.research-launch .research-form button{display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;margin:0;padding:0 16px;border:0;border-radius:10px;background:#FF788D;color:#321B22;font-size:12px;font-weight:850;box-shadow:0 5px 13px rgba(210,83,108,.17);transition:transform .18s,background .18s}
-.research-launch .research-form button:hover{transform:translateY(-1px);background:#FF8B9D;box-shadow:0 7px 17px rgba(210,83,108,.2)}
-.research-launch .research-form button:disabled{opacity:.65;cursor:wait;transform:none}
+.research-actions{display:grid;grid-template-columns:104px minmax(0,1fr);gap:9px}
+.research-launch .research-form .research-actions button{display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;margin:0;padding:0 16px;border:0;border-radius:10px;background:#FF788D;color:#321B22;font-size:12px;font-weight:850;box-shadow:0 5px 13px rgba(210,83,108,.17);transition:transform .18s,background .18s}
+.research-launch .research-form .research-actions button:hover{transform:translateY(-1px);background:#FF8B9D;box-shadow:0 7px 17px rgba(210,83,108,.2)}
+.research-launch .research-form .research-actions button:disabled{opacity:.65;cursor:wait;transform:none}
+.research-launch .research-form .research-actions #researchClear{justify-content:center;background:#F1F3F6;color:#475467;border:1px solid #E1E5EB;box-shadow:none}
+.research-launch .research-form .research-actions #researchClear:hover{background:#E8ECF1;box-shadow:none}
 .research-launch .research-form button span:last-child{font-size:19px}
 .research-help{display:flex;align-items:center;gap:7px;margin-top:13px;color:#758094;font-size:10px;line-height:1.5}
 .research-help-icon{display:grid;place-items:center;flex:0 0 15px;width:15px;height:15px;border:1px solid #B8C0CC;border-radius:50%;font-size:9px;font-weight:800}
@@ -138,7 +141,7 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
  <div class="research-form-heading"><div><span class="research-step">START A NEW SCAN</span><h3>Enter website address</h3></div><span class="research-scan-icon" aria-hidden="true">↗</span></div>
  <form id="researchForm" class="research-form">
   <div class="research-url-wrap"><label for="researchUrl">Website URL</label><div class="research-url-input"><span aria-hidden="true">https://</span><input id="researchUrl" name="url" type="text" inputmode="url" placeholder="example.com" required maxlength="2048" autocomplete="url" aria-describedby="researchUrlHelp"></div></div>
-  <button id="researchStart" type="submit"><span>Start Research Scan</span><span aria-hidden="true">→</span></button>
+  <div class="research-actions"><button id="researchClear" type="button" aria-label="Clear website URL">Clear</button><button id="researchStart" type="submit"><span>Start Research Scan</span><span aria-hidden="true">→</span></button></div>
  </form>
  <div class="research-help" id="researchUrlHelp"><span class="research-help-icon">i</span> Enter a domain or full URL. Only public pages are scanned.</div>
  <div class="research-scan-facts"><span><b>50</b> max pages</span><span>Homepage + sitemap + internal links</span><span>Fast scan</span></div>
@@ -159,7 +162,7 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 const csrf=<?= json_encode(csrf_token()) ?>;
 const endpoint='research-scan.php';
 const form=document.getElementById('researchForm'), input=document.getElementById('researchUrl');
-const start=document.getElementById('researchStart'), msg=document.getElementById('researchMessage');
+const start=document.getElementById('researchStart'), clear=document.getElementById('researchClear'), msg=document.getElementById('researchMessage');
 const progress=document.getElementById('researchProgress'), progressText=document.getElementById('researchProgressText');
 const progressDetail=document.getElementById('researchProgressDetail'), bar=document.getElementById('researchProgressBar');
 const results=document.getElementById('researchResults');
@@ -307,6 +310,13 @@ results.addEventListener('click',async e=>{
   const link=document.createElement('a');link.className='research-save-link';link.href='acquisition-leads.php';link.textContent='Open Lead Database →';
   status.insertAdjacentElement('afterend',link);
  }catch(error){button.disabled=false;button.textContent='＋ Add to Lead Database';status.textContent=error.message||'Could not save this lead.';}
+});
+clear.addEventListener('click',()=>{
+ input.value='';
+ msg.textContent='';msg.className='research-message';
+ progress.style.display='none';bar.style.width='0%';
+ results.innerHTML='';results.style.display='none';
+ input.focus();
 });
 form.addEventListener('submit',e=>{e.preventDefault();if(input.value.trim())runScan(input.value.trim());});
 
