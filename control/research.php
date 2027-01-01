@@ -241,6 +241,8 @@ const start=document.getElementById('researchStart'), clear=document.getElementB
 const progress=document.getElementById('researchProgress'), progressText=document.getElementById('researchProgressText');
 const progressDetail=document.getElementById('researchProgressDetail'), bar=document.getElementById('researchProgressBar');
 const results=document.getElementById('researchResults');
+// Attach the submit handler before report-rendering code so an unrelated UI error cannot trigger a full page reload.
+form.addEventListener('submit',function(event){event.preventDefault();if(input.value.trim())runScan(input.value.trim());});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=(items,fn)=>items&&items.length?'<ul>'+items.map(x=>'<li>'+fn(x)+'</li>').join('')+'</ul>':'<p>Not Found</p>';
 const link=u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a>';
@@ -435,7 +437,7 @@ clear.addEventListener('click',()=>{
  results.innerHTML='';results.style.display='none';
  input.focus();
 });
-form.addEventListener('submit',e=>{e.preventDefault();if(input.value.trim())runScan(input.value.trim());});
+
 
 })();
 </script>
