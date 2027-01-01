@@ -28,7 +28,7 @@ $inReviewAudits = count(array_filter($audits, fn($audit) => ($audit['status'] ??
 <title>Dashboard | Grabuild</title>
 <link rel="stylesheet" href="assets/style.css?v=20261206-nav">
 </head>
-<body>
+<body class="dashboard-page">
 <div class="app-shell">
 <aside class="sidebar">
   <a class="brand" href="../">GRABUILD<span>.</span></a>
