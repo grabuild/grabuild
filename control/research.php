@@ -106,9 +106,9 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 .research-result-head h2{font-size:clamp(19px,2vw,25px);letter-spacing:-.035em}
 .research-result-card{padding:16px;border-radius:13px;box-shadow:0 3px 12px rgba(31,45,61,.025)}
 /* Compact default research view; full technical details are available on demand. */
-.research-result-grid>.research-result-card:nth-child(1)>p:nth-of-type(n+3),
+.research-result-grid>.research-result-card:nth-child(1)>p:nth-of-type(n+5),
 .research-result-grid>.research-result-card:nth-child(2)>p:not(.research-field),
-.research-result-grid>.research-result-card:nth-child(3)>p:nth-of-type(n+5),
+.research-result-grid>.research-result-card:nth-child(3)>p:nth-of-type(n+6),
 .research-result-grid>.research-result-card:nth-child(4)>p:not(.research-field),
 .research-result-grid>.research-result-card:nth-child(5),
 .research-result-grid>.research-result-wide{display:none}
