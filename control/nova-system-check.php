@@ -30,6 +30,43 @@ $freeBytes = @disk_free_space($PRIVATE_DIR);
 $freeLabel = is_float($freeBytes) || is_int($freeBytes)
     ? number_format($freeBytes / 1024 / 1024 / 1024, 2) . ' GB'
     : 'Not reported';
+
+function nova_read_first(string $path): string {
+    if (!is_readable($path)) return '';
+    $value = @file_get_contents($path);
+    return is_string($value) ? trim($value) : '';
+}
+function nova_mem_value(string $key): ?float {
+    $raw = nova_read_first('/proc/meminfo');
+    if ($raw === '') return null;
+    if (preg_match('/^' . preg_quote($key, '/') . ':\\s+(\\d+)\\s+kB$/mi', $raw, $m)) return ((float)$m[1]) / 1024;
+    return null;
+}
+function nova_cgroup_limit(): ?float {
+    $paths = ['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory/memory.limit_in_bytes'];
+    foreach ($paths as $path) {
+        $v = nova_read_first($path);
+        if ($v !== '' && $v !== 'max' && is_numeric($v)) {
+            $n = (float)$v;
+            if ($n > 0 && $n < 9.0e18) return $n / 1024 / 1024;
+        }
+    }
+    return null;
+}
+$memTotal = nova_mem_value('MemTotal');
+$memAvailable = nova_mem_value('MemAvailable');
+$cgroupMem = nova_cgroup_limit();
+$cpuCount = 0;
+$cpuInfo = nova_read_first('/proc/cpuinfo');
+if ($cpuInfo !== '' && preg_match_all('/^processor\\s*:/mi', $cpuInfo, $cpuMatches)) $cpuCount = count($cpuMatches[0]);
+$arch = php_uname('m');
+$cpuQuota = nova_read_first('/sys/fs/cgroup/cpu.max');
+$cpuQuotaLabel = 'Not exposed';
+if ($cpuQuota !== '') {
+    $parts = preg_split('/\\s+/', $cpuQuota);
+    if (count($parts) >= 2) $cpuQuotaLabel = $parts[0] === 'max' ? 'No cgroup quota reported' : number_format((float)$parts[0] / max(1.0, (float)$parts[1]), 2) . ' CPU cores quota';
+}
+
 $load = function_exists('sys_getloadavg') ? sys_getloadavg() : false;
 $loadLabel = is_array($load) ? implode(' · ', array_map(static fn($v) => number_format((float)$v, 2), $load)) : 'Not exposed by host';
 $functions = ['proc_open', 'shell_exec', 'exec', 'popen'];
@@ -101,6 +138,12 @@ $functions = ['proc_open', 'shell_exec', 'exec', 'popen'];
 <div class="nova-check-row"><span>Private data directory writable</span><strong><?= nova_check_h(nova_status($privateWritable)) ?></strong></div>
 <div class="nova-check-row"><span>Free disk space at private data path</span><strong><?= nova_check_h($freeLabel) ?></strong></div>
 <div class="nova-check-row"><span>System load average</span><strong><?= nova_check_h($loadLabel) ?></strong></div>
+<div class="nova-check-row"><span>Detected architecture</span><strong><?= nova_check_h($arch) ?></strong></div>
+<div class="nova-check-row"><span>Visible CPU threads</span><strong><?= $cpuCount > 0 ? nova_check_h((string)$cpuCount) : 'Not exposed' ?></strong></div>
+<div class="nova-check-row"><span>Visible system RAM</span><strong><?= $memTotal !== null ? nova_check_h(number_format($memTotal / 1024, 2) . ' GB') : 'Not exposed' ?></strong></div>
+<div class="nova-check-row"><span>Currently available system RAM</span><strong><?= $memAvailable !== null ? nova_check_h(number_format($memAvailable / 1024, 2) . ' GB') : 'Not exposed' ?></strong></div>
+<div class="nova-check-row"><span>Container memory limit</span><strong><?= $cgroupMem !== null ? nova_check_h(number_format($cgroupMem / 1024, 2) . ' GB') : 'Not exposed' ?></strong></div>
+<div class="nova-check-row"><span>Container CPU quota</span><strong><?= nova_check_h($cpuQuotaLabel) ?></strong></div>
 </section>
 <section class="nova-check-card"><h3>What this page cannot verify</h3>
 <div class="nova-check-row"><span>Physical CPU model / core allocation</span><strong>Not exposed</strong></div>
