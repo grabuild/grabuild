@@ -216,7 +216,7 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
  <div class="research-form-heading"><div><span class="research-step">START A NEW SCAN</span><h3>Enter website address</h3></div><span class="research-scan-icon" aria-hidden="true">↗</span></div>
  <form id="researchForm" class="research-form">
   <div class="research-url-wrap"><label for="researchUrl">Website URL</label><div class="research-url-input"><span aria-hidden="true">https://</span><input id="researchUrl" name="url" type="text" inputmode="url" placeholder="example.com" required maxlength="2048" autocomplete="url" aria-describedby="researchUrlHelp"></div></div>
-  <div class="research-actions"><button id="researchClear" type="button" aria-label="Clear website URL">Clear</button><button id="researchStart" type="submit"><span>Start Research Scan</span><span aria-hidden="true">→</span></button></div>
+  <div class="research-actions"><button id="researchClear" type="button" aria-label="Clear website URL">Clear</button><button id="researchStart" type="button"><span>Start Research Scan</span><span aria-hidden="true">→</span></button></div>
  </form>
  <div class="research-help" id="researchUrlHelp"><span class="research-help-icon">i</span> Enter a domain or full URL. Only public pages are scanned.</div>
  <div class="research-scan-facts"><span><b>50</b> max pages</span><span>Homepage + sitemap + internal links</span><span>Fast scan</span></div>
@@ -435,7 +435,8 @@ clear.addEventListener('click',()=>{
  results.innerHTML='';results.style.display='none';
  input.focus();
 });
-form.addEventListener('submit',e=>{e.preventDefault();if(input.value.trim())runScan(input.value.trim());});
+start.addEventListener('click',e=>{e.preventDefault();if(!start.disabled&&input.value.trim())runScan(input.value.trim());});
+form.addEventListener('submit',e=>{e.preventDefault();if(!start.disabled&&input.value.trim())runScan(input.value.trim());});
 
 })();
 </script>
