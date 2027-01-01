@@ -389,3 +389,15 @@ body{background:#F3F5FB;color:#18233D}
  .sidebar-collapsed .sidebar .logout .nav-icon{width:17px;height:17px}
 }
 @media(max-width:520px){.sidebar-toggle{width:100%}.sidebar nav a{font-size:12px;padding:10px}.sidebar-collapsed .sidebar nav{display:none}}
+
+
+/* Dashboard page-title alignment */
+.dashboard-page .topbar h1{
+  font-size:clamp(30px,2.7vw,34px);
+  font-weight:700;
+  line-height:1.15;
+  letter-spacing:-.45px;
+  margin:0;
+  color:#202D55;
+}
+.dashboard-page .topbar .eyebrow{margin-bottom:7px}
