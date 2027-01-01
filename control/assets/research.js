@@ -150,8 +150,8 @@ results.addEventListener('click',async e=>{
   try{
    const rows=JSON.parse(decodeURIComponent(escape(atob(encoded))));
    const htmlEscape=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-   const html='<table><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+htmlEscape(cell).replace(/\\r?\\n/g,'<br>')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-   const plain=rows.map(row=>row.map(cell=>String(cell??'').replace(/\\r?\\n/g,'; ')).join('\\t')).join('\\n');
+   const html='<table><thead><tr>'+rows[0].map(cell=>'<th>'+htmlEscape(cell)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map(cell=>'<td>'+htmlEscape(String(cell??'').replace(/\r?\n/g,'; '))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+   const plain=rows.map(row=>row.map(cell=>String(cell??'').replace(/\r?\n/g,'; ').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
    if(navigator.clipboard&&window.isSecureContext&&window.ClipboardItem){
     await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
    }else{
