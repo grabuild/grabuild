@@ -105,6 +105,25 @@ function research_h($value): string { return htmlspecialchars((string)$value, EN
 .research-results{padding:clamp(16px,2.4vw,26px);border-radius:18px;box-shadow:0 10px 30px rgba(31,45,61,.045)}
 .research-result-head h2{font-size:clamp(19px,2vw,25px);letter-spacing:-.035em}
 .research-result-card{padding:16px;border-radius:13px;box-shadow:0 3px 12px rgba(31,45,61,.025)}
+/* Compact default research view; full technical details are available on demand. */
+.research-result-grid>.research-result-card:nth-child(1)>p:nth-of-type(n+3),
+.research-result-grid>.research-result-card:nth-child(2)>p:not(.research-field),
+.research-result-grid>.research-result-card:nth-child(3)>p:nth-of-type(n+5),
+.research-result-grid>.research-result-card:nth-child(4)>p:not(.research-field),
+.research-result-grid>.research-result-card:nth-child(5),
+.research-result-grid>.research-result-wide{display:none}
+.research-result-grid>.research-result-card:nth-child(3)>p:nth-of-type(4){display:none}
+.research-results.show-deep .research-result-grid>.research-result-card:nth-child(1)>p,
+.research-results.show-deep .research-result-grid>.research-result-card:nth-child(2)>p,
+.research-results.show-deep .research-result-grid>.research-result-card:nth-child(3)>p,
+.research-results.show-deep .research-result-grid>.research-result-card:nth-child(4)>p,
+.research-results.show-deep .research-result-grid>.research-result-card:nth-child(5),
+.research-results.show-deep .research-result-grid>.research-result-wide{display:block}
+.research-results.show-deep .research-result-grid>.research-result-card:nth-child(1) .research-field,
+.research-results.show-deep .research-result-grid>.research-result-card:nth-child(2) .research-field,
+.research-results.show-deep .research-result-grid>.research-result-card:nth-child(3) .research-field,
+.research-results.show-deep .research-result-grid>.research-result-card:nth-child(4) .research-field{display:inline-block}
+.research-results.show-deep .research-result-grid{margin-top:13px}
 .research-result-card h3{font-size:12px;letter-spacing:-.01em;color:#263247}
 .research-field{padding:9px 10px;min-height:62px;border-radius:9px;font-size:11px!important}
 .research-status{font-size:9px}
@@ -261,7 +280,7 @@ function renderReport(r){
  '<div class="research-result-head"><div><p class="eyebrow">COMPLETED WEBSITE REPORT</p><h2>'+esc(r.url)+'</h2><p class="muted">'+esc(r.created_at)+' · '+pages.length+' pages checked</p></div><span class="research-pill">Scan complete</span></div>'+
  '<div class="research-save-row"><button type="button" class="research-save-button" id="researchSaveLead" data-report-id="'+esc(r.id)+'">＋ Add to Lead Database</button><span class="research-save-status" id="researchSaveStatus">Save this researched website as a new prospect.</span></div>'+
  '<div class="research-report-layout">'+
-  '<div class="research-copy-excel-row"><button type="button" class="copy-contact-button" id="researchCopyExcel" data-copy-row="'+esc([businessName,r.url,allEmails.join('; '),phones.join('; '),primaryKeyword,weak.join('; ')].join('\t'))+'">Copy to Excel</button><span class="research-save-status" id="researchCopyExcelStatus">Copy this website’s details as one Excel row.</span></div>'+
+  '<div class="research-copy-excel-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="copy-contact-button" id="researchCopyExcel" data-copy-row="'+esc([businessName,r.url,allEmails.join('; '),whatsapps.join('; '),primaryKeyword,weak.join('; ')].join('\t'))+'">Copy to Excel</button><span class="research-save-status" id="researchCopyExcelStatus">Paste into Excel with Ctrl + V.</span></div><button type="button" class="copy-contact-button" id="researchDeepToggle" aria-expanded="false">Deep Research</button></div>'+
   '<div class="research-score '+scoreState+'"><div><strong>'+(homeBlocked?'SEO checks unavailable':('Basic SEO check score: '+seoScore+' / 100'))+'</strong><small>'+(homeBlocked?'The website returned HTTP '+esc(home.status)+'. The scanner could not access its page content, so SEO fields cannot be judged.':(checks.filter(x=>x.pass).length+' of '+checks.length+' measurable checks passed. This is a limited scan indicator, not a Google ranking score.'))+'</small></div><span class="research-status '+scoreState+'">'+(homeBlocked?'Scan blocked':(scoreState==='good'?'Good basic setup':(scoreState==='warn'?'Needs improvement':'Many issues found')))+'</span></div>'+
   '<div class="research-legend"><span><i class="research-dot good"></i> Green: OK</span><span><i class="research-dot bad"></i> Red: Missing / issue</span><span><i class="research-dot warn"></i> Yellow: Review</span><span><i class="research-dot neutral"></i> Grey: Unknown</span></div>'+
   '<div class="research-result-grid">'+
@@ -295,6 +314,13 @@ async function runScan(url){
  finally{start.disabled=false;start.textContent='Start Research Scan';}
 }
 results.addEventListener('click',async e=>{
+ const deepButton=e.target.closest('#researchDeepToggle');
+ if(deepButton){
+  const expanded=results.classList.toggle('show-deep');
+  deepButton.textContent=expanded?'Hide Deep Research':'Deep Research';
+  deepButton.setAttribute('aria-expanded',expanded?'true':'false');
+  return;
+ }
  const excelButton=e.target.closest('#researchCopyExcel');
  if(excelButton){
   const value=excelButton.dataset.copyRow||'';
